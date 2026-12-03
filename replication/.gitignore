@@ -1,0 +1,9 @@
+# Run results: commit only the small summaries; raw outputs stay local.
+# Each folder's MANIFEST.sha256 lists the left-out files and their checksums.
+results-run-*/*
+!results-run-*/SUMMARY.md
+!results-run-*/LABELS-SUMMARY.md
+!results-run-*/summary.json
+!results-run-*/gate.json
+!results-run-*/pip_freeze.txt
+!results-run-*/MANIFEST.sha256

@@ -1,0 +1,10 @@
+# torch>=2.10.0 is required: older torch has a weights_only unpickler flaw (security scan F8).
+# A pod image with torch 2.8 does NOT satisfy this; pip upgrades it. lens.fetch_lens also refuses older torch.
+torch>=2.10.0
+transformers>=4.57
+accelerate
+huggingface_hub
+safetensors
+datasets>=3.0
+numpy
+pytest
