@@ -40,3 +40,24 @@ What this does not protect against: every stage runs as root in one container, s
 CPU rehearsals, on a cheap pod from the same image: `rehearsal/linux_rehearsal.sh` (02) and `rehearsal/linux_rehearsal_natural.sh` (04). Each runs the whole pipeline on tiny random models with a fake vLLM.
 
 Stage logs: `/workspace/rep/stage_<name>.log`. Progress: `progress.log`. Live state: `status.json`.
+
+## Known vulnerabilities in the pinned environments
+
+The lockfiles record the exact packages each run installed, so the published code matches the results. They are not updated, and several pinned packages now have published advisories. `pip-audit` (9 Dec 2026) found:
+
+| Lockfile | Used for | Packages with advisories |
+|---|---|---|
+| `ops/requirements-pod.lock` | GPU pods, Parts 3-5 | 18 of 229, including vllm 0.19.0, pillow, aiohttp, urllib3 |
+| `05-steering/pod/requirements-R.lock` | Part 5 steering | 7 of 165, including vllm 0.9.2, torch 2.7.0, transformers 4.53.2 |
+| `05-steering/pod/requirements-bcb.lock` | BigCodeBench sandbox | 20 of 168, including tensorflow 2.11.0, django, nltk, pillow |
+| `ops/requirements-tests.lock` | Local tests | 3 of 20: torch 2.2.2, filelock, certifi |
+
+Why the runs are contained:
+
+- The pods are rented, used once and deleted. No other data or service is on them.
+- vLLM runs in offline mode, so its web API server, where most of its advisories lie, never starts.
+- Every model, adapter and lens is pinned to a reviewed commit. Base-model weights load with `use_safetensors=True`; the Part 5 LoRA adapter (`PeftModel.from_pretrained`) loads from its pinned revision without that flag. The lens is hash-checked before `torch.load(weights_only=True)`.
+- Model-written code runs only in the BigCodeBench sandbox (`05-steering/bcb_sandbox.py`): an unprivileged user, an empty environment, resource limits, and its processes killed after each task. The sandbox's versions are the ones BigCodeBench requires.
+- The local tests never load third-party model files.
+
+**Do not reuse these lockfiles for anything else**, especially a service that is reachable from a network or that handles files from other people. For new work, resolve fresh, current versions and run `pip-audit` on them.
