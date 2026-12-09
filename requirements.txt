@@ -3,7 +3,7 @@
 # torch must be 2.10.0 or newer: older torch has a weights_only unpickler flaw (security scan F8);
 # lens.fetch_lens also refuses older torch.
 torch==2.10.0
-transformers==5.5.0
+transformers==5.10.1
 accelerate==1.3.0
 huggingface_hub==1.29.0
 safetensors==0.7.0
