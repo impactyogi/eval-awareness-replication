@@ -124,7 +124,7 @@ textual==8.2.8
 tiktoken==0.14.0
 tokenizers==0.22.2
 toml==0.10.2
-torch==2.10.0
+torch==2.13.0
 tqdm==4.66.5
 transformers==5.5.0
 triton==3.6.0
