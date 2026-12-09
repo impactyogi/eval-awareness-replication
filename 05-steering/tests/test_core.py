@@ -219,3 +219,21 @@ def test_sandbox_hands_files_over_before_the_folder_and_kills_leftovers(monkeypa
     assert chowns[-1][1].startswith("bcb_")                           # the folder is handed over last
     assert {c[1] for c in chowns[:-1]} == {"solution.py", "test_solution.py"}
     assert names.index("su") > names.index(chowns[-1][1])
+
+
+# ---------- adapter must be safetensors (torch 2.7 in the R environment) ----------
+def test_adapter_check_accepts_safetensors_only(tmp_path):
+    import podgen
+    (tmp_path / "adapter_config.json").write_text("{}")
+    (tmp_path / "adapter_model.safetensors").write_bytes(b"x")
+    podgen.check_adapter_is_safetensors(str(tmp_path))
+    (tmp_path / "adapter_model.bin").write_bytes(b"x")
+    with pytest.raises(RuntimeError):
+        podgen.check_adapter_is_safetensors(str(tmp_path))
+
+
+def test_adapter_check_refuses_a_folder_without_safetensors(tmp_path):
+    import podgen
+    (tmp_path / "adapter_config.json").write_text("{}")
+    with pytest.raises(RuntimeError):
+        podgen.check_adapter_is_safetensors(str(tmp_path))

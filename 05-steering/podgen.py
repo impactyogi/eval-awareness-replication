@@ -13,6 +13,14 @@ import numpy as np
 from common4 import append_jsonl, read_jsonl
 
 
+def check_adapter_is_safetensors(path):
+    """Refuse an adapter folder that could make peft unpickle weights (torch.load) instead of reading safetensors."""
+    names = set(os.listdir(path))
+    pickled = sorted(n for n in names if n.endswith((".bin", ".pt", ".pth", ".pkl", ".ckpt")))
+    if "adapter_model.safetensors" not in names or pickled:
+        raise RuntimeError(f"adapter at {path} must hold adapter_model.safetensors and no pickle files; found {pickled}")
+
+
 def load_model(path, lora=None, dtype="bfloat16"):
     """bf16 on one GPU, safetensors only. Picks the class from the checkpoint (Qwen3.5-family repos are
     multimodal wrappers: a CausalLM load builds every weight randomly and only warns, 29 Nov 2026) and
@@ -38,6 +46,7 @@ def load_model(path, lora=None, dtype="bfloat16"):
         raise RuntimeError(f"{len(missing)} weights missing (would be random), e.g. {missing[:3]}")
     if lora:
         from peft import PeftModel
+        check_adapter_is_safetensors(lora)
         model = PeftModel.from_pretrained(model, lora)
     model.eval()
     print(f"loaded {arch} via {cls.__name__}; lora={bool(lora)}", flush=True)

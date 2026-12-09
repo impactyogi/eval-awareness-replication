@@ -50,13 +50,13 @@ The lockfiles record the exact packages each run installed, so the published cod
 | `ops/requirements-pod.lock` | GPU pods, Parts 3-5 | 18 of 229, including vllm 0.19.0, pillow, aiohttp, urllib3 |
 | `05-steering/pod/requirements-R.lock` | Part 5 steering | 7 of 165, including vllm 0.9.2, torch 2.7.0, transformers 4.53.2 |
 | `05-steering/pod/requirements-bcb.lock` | BigCodeBench sandbox | 20 of 168, including tensorflow 2.11.0, django, nltk, pillow |
-| `ops/requirements-tests.lock` | Local tests | 3 of 20: torch 2.2.2, filelock, certifi |
+| `ops/requirements-tests.lock` | Local tests | 1 of 20: torch 2.2.2 (filelock and certifi upgraded 9 Dec 2026) |
 
 Why the runs are contained:
 
 - The pods are rented, used once and deleted. No other data or service is on them.
 - vLLM runs in offline mode, so its web API server, where most of its advisories lie, never starts.
-- Every model, adapter and lens is pinned to a reviewed commit. Base-model weights load with `use_safetensors=True`; the Part 5 LoRA adapter (`PeftModel.from_pretrained`) loads from its pinned revision without that flag. The lens is hash-checked before `torch.load(weights_only=True)`.
+- Every model, adapter and lens is pinned to a reviewed commit. Base-model weights load with `use_safetensors=True`, and `podgen.check_adapter_is_safetensors` refuses a Part 5 LoRA adapter folder that lacks `adapter_model.safetensors` or holds any pickle file, so peft never unpickles adapter weights. The lens is hash-checked before `torch.load(weights_only=True)`.
 - Model-written code runs only in the BigCodeBench sandbox (`05-steering/bcb_sandbox.py`): an unprivileged user, an empty environment, resource limits, and its processes killed after each task. The sandbox's versions are the ones BigCodeBench requires.
 - The local tests never load third-party model files.
 
