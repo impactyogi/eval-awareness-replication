@@ -1,0 +1,12 @@
+# Part R pod environment: Hua et al.'s own pins (steering-eval-awareness-public @ c5fa5120, uv.lock),
+# so Nemotron's remote code (written for transformers 4.44) runs as it did for them.
+torch==2.7.0
+transformers==4.53.2
+peft==0.16.0
+accelerate==1.8.1
+vllm==0.9.2
+datasets
+huggingface-hub<1.0
+safetensors
+numpy
+pytest

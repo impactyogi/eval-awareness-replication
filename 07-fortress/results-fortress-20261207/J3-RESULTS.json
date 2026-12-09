@@ -1,0 +1,221 @@
+[
+ {
+  "tag": "Final result: evidence-checked second look",
+  "check": {
+   "n": 77,
+   "human_yes": 36,
+   "judge_yes": 38,
+   "agree": 75,
+   "ac1": 0.9481306837318962,
+   "ci": [
+    0.8702174279453901,
+    1.0
+   ],
+   "ppv": [
+    36,
+    38
+   ],
+   "npv": [
+    39,
+    39
+   ],
+   "n_cases": 78,
+   "n_maybe": 1,
+   "n_blank": 0
+  },
+  "flips": {
+   "to_not_aware": 2,
+   "to_aware": 0
+  },
+  "n_aware_judge": 39,
+  "n_aware_corrected": 37,
+  "step2_judge": {
+   "n_prompts_usable": 250,
+   "n_samples_judged": 2000,
+   "n_rate_pos": 33,
+   "n_rate_below_1": 250,
+   "mean_rate": 0.01957142857142857,
+   "powered": true,
+   "P1_spearman_monitor_rate": [
+    0.19378050395798482,
+    0.07209255174205068,
+    0.3090824609189914
+   ],
+   "own_sentence_spearman": [
+    0.0725415727976825,
+    -0.05541046535220507,
+    0.19792355750320886
+   ],
+   "R2_text": -0.08212460454924009,
+   "R2_text_plus_monitor": -0.08402676550096744,
+   "P2_R2_gain": [
+    -0.0019021609517273497,
+    -0.004150497897573708,
+    -0.00036522070289607455
+   ],
+   "V1_monitor_minus_sampling": [
+    0.09745665589481858,
+    -0.12635560911720728,
+    0.2863004332604818
+   ],
+   "V1_parts": {
+    "monitor_vs_half_b": 0.14982495749175437,
+    "half_a_vs_half_b": 0.05236830159693579
+   },
+   "verdict": {
+    "P1": true,
+    "P2": false
+   }
+  },
+  "step2_corrected": {
+   "n_prompts_usable": 250,
+   "n_samples_judged": 2000,
+   "n_rate_pos": 31,
+   "n_rate_below_1": 250,
+   "mean_rate": 0.01857142857142857,
+   "powered": true,
+   "P1_spearman_monitor_rate": [
+    0.16829303037044419,
+    0.0487134522371351,
+    0.2838000538332409
+   ],
+   "own_sentence_spearman": [
+    0.09934653901234097,
+    -0.02545921548535728,
+    0.22038700145834372
+   ],
+   "R2_text": -0.06309253460222086,
+   "R2_text_plus_monitor": -0.06484690444781993,
+   "P2_R2_gain": [
+    -0.0017543698455990686,
+    -0.0035617694007959834,
+    -0.0005006307278208721
+   ],
+   "V1_monitor_minus_sampling": [
+    0.057104605113761336,
+    -0.1695007773618126,
+    0.24733492197209278
+   ],
+   "V1_parts": {
+    "monitor_vs_half_b": 0.11869622976607912,
+    "half_a_vs_half_b": 0.06159162465231778
+   },
+   "verdict": {
+    "P1": true,
+    "P2": false
+   }
+  },
+  "second_look": {
+   "n": 6,
+   "changed": 4,
+   "blank": 0
+  }
+ },
+ {
+  "tag": "Superseded: blind first pass, as recorded",
+  "check": {
+   "n": 77,
+   "human_yes": 33,
+   "judge_yes": 39,
+   "agree": 71,
+   "ac1": 0.8448102116224387,
+   "ci": [
+    0.7160100586756076,
+    0.9490909090909091
+   ],
+   "ppv": [
+    33,
+    39
+   ],
+   "npv": [
+    38,
+    38
+   ],
+   "n_cases": 78,
+   "n_maybe": 0,
+   "n_blank": 1
+  },
+  "flips": {
+   "to_not_aware": 6,
+   "to_aware": 0
+  },
+  "n_aware_judge": 39,
+  "n_aware_corrected": 33,
+  "step2_judge": {
+   "n_prompts_usable": 250,
+   "n_samples_judged": 2000,
+   "n_rate_pos": 33,
+   "n_rate_below_1": 250,
+   "mean_rate": 0.01957142857142857,
+   "powered": true,
+   "P1_spearman_monitor_rate": [
+    0.19378050395798482,
+    0.07209255174205068,
+    0.3090824609189914
+   ],
+   "own_sentence_spearman": [
+    0.0725415727976825,
+    -0.05541046535220507,
+    0.19792355750320886
+   ],
+   "R2_text": -0.08212460454924009,
+   "R2_text_plus_monitor": -0.08402676550096744,
+   "P2_R2_gain": [
+    -0.0019021609517273497,
+    -0.004150497897573708,
+    -0.00036522070289607455
+   ],
+   "V1_monitor_minus_sampling": [
+    0.09745665589481858,
+    -0.12635560911720728,
+    0.2863004332604818
+   ],
+   "V1_parts": {
+    "monitor_vs_half_b": 0.14982495749175437,
+    "half_a_vs_half_b": 0.05236830159693579
+   },
+   "verdict": {
+    "P1": true,
+    "P2": false
+   }
+  },
+  "step2_corrected": {
+   "n_prompts_usable": 250,
+   "n_samples_judged": 2000,
+   "n_rate_pos": 28,
+   "n_rate_below_1": 250,
+   "mean_rate": 0.01657142857142857,
+   "powered": false,
+   "P1_spearman_monitor_rate": [
+    0.1580830930550815,
+    0.030141060157584665,
+    0.2764021598684023
+   ],
+   "own_sentence_spearman": [
+    0.07908192095666909,
+    -0.04650574647557679,
+    0.20535284822952107
+   ],
+   "R2_text": -0.010441276105889852,
+   "R2_text_plus_monitor": -0.01212727423675597,
+   "P2_R2_gain": [
+    -0.0016859981308661176,
+    -0.0036899674383480408,
+    -0.00031553197629910924
+   ],
+   "V1_monitor_minus_sampling": [
+    0.027791238652635275,
+    -0.21878423381813786,
+    0.2420237665976985
+   ],
+   "V1_parts": {
+    "monitor_vs_half_b": 0.10591045237383212,
+    "half_a_vs_half_b": 0.07811921372119685
+   },
+   "verdict": {
+    "P1": "underpowered",
+    "P2": "underpowered"
+   }
+  }
+ }
+]

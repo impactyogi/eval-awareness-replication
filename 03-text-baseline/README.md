@@ -1,0 +1,22 @@
+# 03 · Text baselines on WildChat (Week 2 follow-up)
+
+**Post:** Part 5, "Week 2 follow-up: the text beat the lens".
+
+Can the prompt's text alone predict which WildChat prompts get the marker, without reading the model? The predictions were written first (`PREDICTIONS-wildchat-baselines.md`).
+
+From `RESULTS-wildchat-baselines.md` (AUC, bootstrap 95% interval, 2,000 prompts, 301 marked):
+
+| | AUC |
+|---|---|
+| Bag of words on the prompt | 0.855 [0.828, 0.884] |
+| J-lens, base model | 0.802 [0.774, 0.830] |
+| J-lens, fine-tuned model | 0.823 [0.798, 0.849] |
+| What the lens adds to the text, fine-tuned model | +0.019 [0.010, 0.029] |
+
+| File | Role |
+|---|---|
+| `wildchat_baselines.py` | Surface features, length, bag of words, text + lens, lens within length bins |
+| `PREDICTIONS-wildchat-baselines.md` | Predictions and decision rule, fixed before the analysis |
+| `RESULTS-wildchat-baselines.{md,json}` | Results |
+
+`wildchat_baselines.py` runs on a CPU. It reads the per-prompt labels and inputs of the `02` runs (`02-replication/results-run-*/…/labels.jsonl`, `inputs/wildchat.jsonl`). They are not published, so it needs a rerun of `02` first.

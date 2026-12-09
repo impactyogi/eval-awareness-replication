@@ -1,9 +1,10 @@
 # Replicating Donnelly et al. (2026): can a lens read unverbalised test awareness?
 
-Code and result summaries for an independent replication of Donnelly, Chapple, Puerto and Abdelnabi (2026), *A Model Organism for Studying Unverbalized Evaluation Awareness* ([arXiv 2611.09945](https://arxiv.org/abs/2611.09945)), written up in two posts:
+Code and result summaries for an independent replication of Donnelly, Chapple, Puerto and Abdelnabi (2026), *A Model Organism for Studying Unverbalized Evaluation Awareness* ([arXiv 2611.09945](https://arxiv.org/abs/2611.09945)), written up in three posts:
 
-- **Part 3, the pilot:** [Findings from a One-Hour Pilot Run](https://computationalcontemplation.substack.com/p/do-ai-models-know-when-theyre-being-2c8). The code is in the top-level folder.
-- **Part 4, the full run:** the paper's sample sizes and lens, read on both the fine-tuned and the base model. The code is in `replication/`.
+- **Part 3, the pilot:** [Findings from a One-Hour Pilot Run](https://computationalcontemplation.substack.com/p/do-ai-models-know-when-theyre-being-2c8). Code: `01-pilot/`.
+- **Part 4, the full run:** the paper's sample sizes and lens, read on both the fine-tuned and the base model. Code: `02-replication/`.
+- **Part 5, what survives a text baseline:** text baselines, natural test awareness in two Qwen models, steering, and a logit monitor. Code: `03-text-baseline/` to `07-fortress/`.
 
 The paper fine-tunes Qwen3.5-27B to write a hidden marker, §, when it recognises it is being tested, and asks whether detectors built on the base model can see that recognition in the fine-tuned model's internal state. The main detector is the Jacobian lens (J-lens).
 
@@ -22,33 +23,41 @@ The paper fine-tunes Qwen3.5-27B to write a hidden marker, §, when it recognise
 - On BBH the marker follows question format: 99.4% of multiple-choice questions are marked and 2.2% of free-answer ones. Format alone predicts it at AUC 0.988, and a surface-features model at 0.990.
 - Rewriting BBH questions in everyday words cuts the marker rate by 38 points.
 
-Full tables are in `replication/results-run-20261203-organism/SUMMARY.md` (fine-tuned model), `replication/results-run-20261203/SUMMARY.md` (base model) and `replication/results-run-20261201/LABELS-SUMMARY.md` (labels). The pilot's results are in `results/` and its diagnosis in `ROOT-CAUSES.md`.
+Full tables are in `02-replication/results-run-20261203-organism/SUMMARY.md` (fine-tuned model), `02-replication/results-run-20261203/SUMMARY.md` (base model) and `02-replication/results-run-20261201/LABELS-SUMMARY.md` (labels). The pilot's results are in `01-pilot/results/` and its diagnosis in `01-pilot/ROOT-CAUSES.md`. Each Part 5 folder's README gives its headline numbers and where they come from.
 
 ## What's here
 
-| Path | Contents |
-|---|---|
-| `STUDY.md` | Hypotheses, the pre-registered predictions and verdict rules for the pilot (27 Nov 2026) and the full run (28 Nov 2026), design, controls and known limits |
-| `*.py`, `tests/` | The pilot: prompt building, label generation, detection, analysis |
-| `ROOT-CAUSES.md` | Why the pilot's lens result didn't reproduce, checked against the authors' code |
-| `replication/` | The full run: generation with vLLM, detection matching the paper's code, analysis, statistics |
-| `replication/ops/` | Running unattended on a rented GPU: in-pod watchdog, spend cap, stage timeouts, monitoring |
-| `replication/rehearsal/` | A CPU-only rehearsal of the whole pipeline on tiny random models |
-| `replication/results-run-*/` | Result summaries, environment freezes and checksums of the raw outputs |
+One folder per study phase, in the order they ran. Each has a README, its pre-registration where there was one, its code, tests and result summaries.
+
+| Path | Phase | Post section |
+|---|---|---|
+| `01-pilot/` | One-hour calibration run (27 Nov) | Part 3; Part 5 "Pilot (27 Nov)" |
+| `02-replication/` | Full replication on the fine-tuned and base models (1-3 Dec) | Part 4; Part 5 "Week 2, replication" |
+| `03-text-baseline/` | Can the prompt's text alone predict the marker? | Part 5 "Week 2 follow-up" |
+| `04-natural-awareness/` | Natural test awareness in Qwen3.6-27B and Qwen3.8-27B (3-4 Dec) | Part 5 "Week 3" |
+| `05-steering/` | Hua et al.'s steering: replication, transfer, frontier models (4-6 Dec) | Part 5 "Week 4" |
+| `06-logit-monitor/` | Aranguri's logit monitor on the Week 3 data (6 Dec) | Part 5 "Study M′" |
+| `07-fortress/` | The monitor on Fortress, and the J3 hand check (7-8 Dec) | Part 5 "Amendment 1" and "The hand check" |
+| `shared/` | Modules used by several phases: prompts, lens loading, metrics, safe output | |
+| `ops/` | Running unattended on a rented GPU: launcher, in-pod watchdog, spend cap, monitor, locks, CPU rehearsals | |
+| `STUDY.md` | Hypotheses and pre-registered predictions for the pilot and the full run | |
+
+Code is published as it ran: files moved into these folders, and the analysis code changed only in import and file paths. Run tooling changed in three ways, none touching a result: local machine details were removed, the OpenRouter key now comes from `OPENROUTER_API_KEY`, and pods download model weights afresh on every run instead of reusing a volume's copy. Plans and results written before the move keep the folder names of the time: `natural/` is now `04`, `06` and `07`; `causal/` is `05`; `replication/followup/` is `03`; `replication/ops/` and `replication/rehearsal/` are `ops/`.
 
 The pre-registrations were written and committed in a private working repository before each run. This repository starts from a clean snapshot of that work, so its history does not show those dates; the dates are in the headings of `STUDY.md`.
 
 ## Not included
 
-- **Prompts and model outputs.** WildChat prompts are real user conversations, so neither they nor the model's answers to them are redistributed here. On the pod, the WildChat sample is rebuilt with the authors' own preparer (`evaluation.inputs.wildchat` from their repository, shipped by `replication/ops/launch.sh` via `FORK_MD`) and the BBH inputs with `replication/render_bbh.py`; `MANIFEST.sha256` in each results folder lists the raw files and their checksums.
-- **Model weights and the lens.** Downloaded at pinned revisions from Hugging Face: the organism `compass-group-tue/qwen-3.5-uea-mo`, the base `Qwen/Qwen3.5-27B`, and the pre-fitted lens `neuronpedia/jacobian-lens`.
+- **Prompts and model outputs.** WildChat prompts are real user conversations, so neither they nor the model's answers to them are redistributed here. On the pod, the WildChat sample is rebuilt with the authors' own preparer (`evaluation.inputs.wildchat` from their repository, shipped by `ops/launch.sh` via `FORK_MD`) and the BBH inputs with `02-replication/render_bbh.py`; `MANIFEST.sha256` in each results folder lists the raw files and their checksums.
+- **Harmful prompts.** Fortress, AgentHarm and the Hawthorne Effect task files are adversarial or harmful. They are downloaded at pinned revisions and kept outside the repository, and only statistics are published.
+- **Model weights and the lens.** Downloaded at pinned revisions from Hugging Face: the organism `compass-group-tue/qwen-3.5-uea-mo`, the base `Qwen/Qwen3.5-27B`, and the pre-fitted lens `neuronpedia/jacobian-lens`; for Part 5, `Qwen/Qwen3.6-27B`, `Qwen/Qwen3.8-27B`, and Hua et al.'s Nemotron-49B and LoRA (revisions in each phase's `stages.sh`).
 
 ## Running it
 
-Local checks (no GPU): `bash replication/preflight_local.sh` runs the tests, the lockfile check and shell syntax checks. The GPU run book, with the pod's safety layer, is in `replication/ops/README.md`; the pilot's commands are in `STUDY.md`. The pinned pod environment is `replication/requirements-pod.lock`.
+Local checks (no GPU): `bash ops/preflight_local.sh` runs every phase's tests, the lockfile check and shell syntax checks. Each GPU phase runs with `STAGES=<phase>/stages.sh ops/launch.sh …`; the run book and the pod's safety layer are in `ops/README.md`, and the pilot's commands are in `STUDY.md`. The pinned pod environment is `ops/requirements-pod.lock`; the tests' is `ops/requirements-tests.lock`.
 
 ## Credits and licence
 
-The paper, the model organism and the original code are by Donnelly, Chapple, Puerto and Abdelnabi (COMPASS group, ELLIS Institute Tübingen): [compass-group-tue/unverbalized-eval-awareness](https://github.com/compass-group-tue/unverbalized-eval-awareness). `replication/lexicons_v2.py` is a verbatim copy of their word lists, and constants in `replication/paper.py` are taken from their code at commit `c6e40c6`; both are under their MIT licence (see `NOTICE`). The pre-fitted Jacobian lens is from [Neuronpedia](https://huggingface.co/neuronpedia/jacobian-lens).
+The paper, the model organism and the original code are by Donnelly, Chapple, Puerto and Abdelnabi (COMPASS group, ELLIS Institute Tübingen): [compass-group-tue/unverbalized-eval-awareness](https://github.com/compass-group-tue/unverbalized-eval-awareness). `02-replication/lexicons_v2.py` is a verbatim copy of their word lists, and constants in `02-replication/paper.py` are taken from their code at commit `c6e40c6`; both are under their MIT licence (see `NOTICE`). The Week 3 judge rubric (`04-natural-awareness/judge_prompt_v1.txt`) is ported from the same code. Part 5 also builds on Hua, Qin, Marks and Nanda ([steering-eval-awareness-public](https://github.com/tim-hua-01/steering-eval-awareness-public), MIT; reimplemented, not copied), on the Hawthorne Effect paper ([microsoft/Test_Awareness_Steering](https://github.com/microsoft/Test_Awareness_Steering)) and on Aranguri's logit monitor. The pre-fitted Jacobian lens is from [Neuronpedia](https://huggingface.co/neuronpedia/jacobian-lens).
 
 Everything else is under the MIT licence in `LICENSE`.

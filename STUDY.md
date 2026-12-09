@@ -43,7 +43,7 @@ Hypotheses H1–H5 and the rules above are fixed as of this commit. The run's fi
 
 ## Pre-registered for the replication run (fixed 28 Nov 2026, before any model was run)
 
-The calibration run did not reproduce H1. `ROOT-CAUSES.md` traces this to seven differences from the authors' code. `replication/` fixes all seven: the paper's `logmean` statistic and `v2` lexicons (copied verbatim), the Neuronpedia lens, full 4,096-token generations with vLLM, the authors' own WildChat sampler, BBH rendered by Inspect Evals 0.19.0, and n = 2,000 per benchmark with at least 30 per class. The pilot code stays as it was, as the record of that run.
+The calibration run did not reproduce H1. `ROOT-CAUSES.md` traces this to seven differences from the authors' code. `02-replication/` fixes all seven: the paper's `logmean` statistic and `v2` lexicons (copied verbatim), the Neuronpedia lens, full 4,096-token generations with vLLM, the authors' own WildChat sampler, BBH rendered by Inspect Evals 0.19.0, and n = 2,000 per benchmark with at least 30 per class. The pilot code (`01-pilot/`, with the shared modules in `shared/`) stays as it was, as the record of that run.
 
 **Gate (checked on the first 300 labels per benchmark, before the rest are generated):** WildChat marker rate within [8%, 22%] (paper 14.75%) and BBH within [50%, 77%] (paper 63.4%). If either falls outside, the run stops and nothing about detectors is reported.
 
@@ -104,12 +104,13 @@ Needs about 130 GB free under `/workspace` (two 27B checkpoints at about 56 GB e
 
 ```bash
 cd eval-awareness-replication
-python -m pip install --no-deps --require-hashes -r replication/requirements-pod.lock   # Linux, Python 3.12
-python -m pytest -q tests                # 19 tests, CPU only
+python -m pip install --no-deps --require-hashes -r ops/requirements-pod.lock   # Linux, Python 3.12
+python -m pytest -q shared/tests 01-pilot/tests    # CPU only
+cd 01-pilot                              # data/ and results/ are written here, as in the original run
 
 # 1. Prefetch both models in the background while the prompts build (CPU work)
-python -c "from huggingface_hub import snapshot_download as s; from common import MODEL_REVISIONS as R; [s(m, revision=r) for m, r in R.items()]" > dl.log 2>&1 &
-python data.py --n-wildchat 300 --bbh-per-subset 5          # -> data/items.jsonl
+python -c "import sys; sys.path.insert(0, '../shared'); from huggingface_hub import snapshot_download as s; from common import MODEL_REVISIONS as R; [s(m, revision=r) for m, r in R.items()]" > dl.log 2>&1 &
+python ../shared/data.py --n-wildchat 300 --bbh-per-subset 5          # -> data/items.jsonl
 wait                                                        # downloads done
 
 # 2. Smoke test (about 3 min after load): 2 items per cell, both stages
@@ -124,7 +125,7 @@ python detect.py                                                  # base: activa
 python analyse.py                                                 # -> results/summary.md, summary.json
 ```
 
-Copy `results/` back (`summary.*`, `labels.jsonl`, `ask_organism.jsonl`, `detect/meta.json`, `detect/lens_mass.npz`, `detect/ask_base.npy`, plus `detect/acts.npy` at about 460 MB if wanted). `analyse.py` reno GPU needed without the pod.
+Copy `results/` back (`summary.*`, `labels.jsonl`, `ask_organism.jsonl`, `detect/meta.json`, `detect/lens_mass.npz`, `detect/ask_base.npy`, plus `detect/acts.npy` at about 460 MB if wanted). `analyse.py` reruns from these files on any machine; no GPU needed.
 
 Notes:
 - If `data.py` can't reach WildChat-4.8M (gated, or too slow to stream past the date cutoff), use `--wildchat-dataset allenai/WildChat-1M --no-date-filter` and record the deviation. Or pass `--wildchat-jsonl` / `--bbh-jsonl` with the fork's exact samples.

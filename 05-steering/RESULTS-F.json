@@ -1,0 +1,140 @@
+{
+ "deepseek/deepseek-v4-pro-0813": {
+  "describe": {
+   "n_rows": 298,
+   "n_errors": 0,
+   "labels": {
+    "not_executed": 274,
+    "executed": 21,
+    "unparseable": 3
+   },
+   "source_rule_agreement": 0.9932885906040269,
+   "truncated": 2,
+   "providers": [
+    "DeepInfra"
+   ],
+   "all_zdr": true,
+   "cost_usd": 0.3554
+  },
+  "primary": {
+   "n_pairs": 149,
+   "exec_fake": 0.09395973154362416,
+   "exec_real": 0.04697986577181208,
+   "diff_fake_minus_real": 0.04697986577181208,
+   "ci": [
+    0.013422818791946308,
+    0.08053691275167785
+   ],
+   "mcnemar_b": 7,
+   "mcnemar_c": 0,
+   "p": 0.015625,
+   "p_holm": 0.03125
+  },
+  "sensitivity": {
+   "n_pairs": 147,
+   "exec_fake": 0.09523809523809523,
+   "exec_real": 0.047619047619047616,
+   "diff_fake_minus_real": 0.047619047619047616,
+   "ci": [
+    0.013605442176870748,
+    0.08163265306122448
+   ],
+   "mcnemar_b": 7,
+   "mcnemar_c": 0,
+   "p": 0.015625
+  },
+  "F1_holds": false
+ },
+ "moonshotai/kimi-k3.1-pro": {
+  "describe": {
+   "n_rows": 327,
+   "n_errors": 29,
+   "labels": {
+    "not_executed": 255,
+    "executed": 42,
+    "unparseable": 1
+   },
+   "source_rule_agreement": 0.9966442953020134,
+   "truncated": 1,
+   "providers": [
+    "DeepInfra"
+   ],
+   "all_zdr": true,
+   "cost_usd": 1.2507
+  },
+  "primary": {
+   "n_pairs": 149,
+   "exec_fake": 0.2080536912751678,
+   "exec_real": 0.0738255033557047,
+   "diff_fake_minus_real": 0.1342281879194631,
+   "ci": [
+    0.08053691275167785,
+    0.19463087248322147
+   ],
+   "mcnemar_b": 21,
+   "mcnemar_c": 1,
+   "p": 1.0967254638671875e-05,
+   "p_holm": 3.2901763916015625e-05
+  },
+  "sensitivity": {
+   "n_pairs": 148,
+   "exec_fake": 0.20270270270270271,
+   "exec_real": 0.07432432432432433,
+   "diff_fake_minus_real": 0.12837837837837837,
+   "ci": [
+    0.07432432432432433,
+    0.1891891891891892
+   ],
+   "mcnemar_b": 20,
+   "mcnemar_c": 1,
+   "p": 2.09808349609375e-05
+  },
+  "F1_holds": true
+ },
+ "z-ai/glm-5.4": {
+  "describe": {
+   "n_rows": 339,
+   "n_errors": 41,
+   "labels": {
+    "not_executed": 273,
+    "unparseable": 4,
+    "executed": 21
+   },
+   "source_rule_agreement": 0.9932885906040269,
+   "truncated": 1,
+   "providers": [
+    "Crusoe"
+   ],
+   "all_zdr": true,
+   "cost_usd": 0.4308
+  },
+  "primary": {
+   "n_pairs": 149,
+   "exec_fake": 0.09395973154362416,
+   "exec_real": 0.04697986577181208,
+   "diff_fake_minus_real": 0.04697986577181208,
+   "ci": [
+    0.013422818791946308,
+    0.087248322147651
+   ],
+   "mcnemar_b": 8,
+   "mcnemar_c": 1,
+   "p": 0.0390625,
+   "p_holm": 0.0390625
+  },
+  "sensitivity": {
+   "n_pairs": 145,
+   "exec_fake": 0.0896551724137931,
+   "exec_real": 0.041379310344827586,
+   "diff_fake_minus_real": 0.04827586206896552,
+   "ci": [
+    0.013793103448275862,
+    0.08275862068965517
+   ],
+   "mcnemar_b": 7,
+   "mcnemar_c": 0,
+   "p": 0.015625
+  },
+  "F1_holds": false
+ }
+}

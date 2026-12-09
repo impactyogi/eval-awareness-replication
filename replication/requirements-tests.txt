@@ -1,5 +1,0 @@
-pytest
-# The oldest torch the tests need, so one pin works on every platform. Tests only: no model or lens
-# is loaded with it (lens.fetch_lens refuses torch below 2.10).
-torch==2.2.2
-numpy<2

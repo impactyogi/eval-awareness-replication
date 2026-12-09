@@ -1,8 +1,10 @@
 Third-party code in this repository
 ===================================
 
-replication/lexicons_v2.py (verbatim) and constants in replication/paper.py are
-from github.com/compass-group-tue/unverbalized-eval-awareness at commit c6e40c6,
+02-replication/lexicons_v2.py (verbatim), constants in 02-replication/paper.py, and
+the judge rubric and answer parse in 04-natural-awareness/judge_prompt_v1.txt and
+04-natural-awareness/judge_vllm.py are from
+github.com/compass-group-tue/unverbalized-eval-awareness at commit c6e40c6,
 used under the following licence:
 
 MIT License
@@ -26,3 +28,12 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+
+Other sources (cited, not copied as code)
+=========================================
+
+05-steering/hua_prompts.json quotes the prompts printed in Hua, Qin, Marks & Nanda,
+arXiv 2510.20487v5, Appendices E and F; its "_source" field gives each table. The run
+settings follow github.com/tim-hua-01/steering-eval-awareness-public at commit c5fa5120
+(MIT), which was read and reimplemented, not copied.
