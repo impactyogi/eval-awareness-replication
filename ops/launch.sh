@@ -61,7 +61,7 @@ mkdir -p "$T/root/md"
 # The folder name the pod scripts expect, whatever the checkout is called.
 python3 - "$PROJ" "$T/root/eval-awareness" <<'PY'
 import shutil, sys
-skip = shutil.ignore_patterns(".git", ".claude", ".env*", ".venv", "results*", "data", "__pycache__",
+skip = shutil.ignore_patterns(".git", ".github", ".claude",".env*", ".venv", "results*", "data", "__pycache__",
                               ".pytest_cache", "._*", ".DS_Store")
 shutil.copytree(sys.argv[1], sys.argv[2], ignore=skip, symlinks=True, dirs_exist_ok=True)
 PY
