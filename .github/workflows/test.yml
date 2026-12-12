@@ -24,4 +24,9 @@ jobs:
       - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
         with:
           version: "0.13.13" # matches 05-steering/pod/requirements-uv.lock
-      - run: bash ops/preflight_local.sh
+      # cat -v keeps control characters in test output from cutting off the log.
+      - run: |
+          set -o pipefail
+          bash ops/preflight_local.sh 2>&1 | cat -v
+        env:
+          PYTEST_ADDOPTS: "-rfs --tb=short"
