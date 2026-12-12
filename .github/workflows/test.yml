@@ -1,0 +1,27 @@
+name: test
+
+# Runs the same local preflight as ops/launch.sh: shell syntax of every pod script,
+# the pod environment still resolving to ops/requirements-pod.lock (packages released
+# by 2026-10-08), and every phase's tests from the hash-locked test environment
+# (ops/requirements-tests.lock, packages released by 4 Dec 2026). No GPU, no secrets.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
+        with:
+          version: "0.13.13" # matches 05-steering/pod/requirements-uv.lock
+      - run: bash ops/preflight_local.sh
