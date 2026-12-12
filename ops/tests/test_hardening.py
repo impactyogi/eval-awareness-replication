@@ -58,7 +58,10 @@ def test_pod_text_never_reaches_the_event_stream(field):
 
 
 @pytest.mark.parametrize("raw", ["[" * 100000, '{"a":' * 900 + "1" + "}" * 900, "x" * 200000,
-                                 json.dumps(st(stage_timeout="1e9", ts="x")), json.dumps(st(ts=float("nan")))])
+                                 json.dumps(st(stage_timeout="1e9", ts="x")), json.dumps(st(ts=float("nan")))],
+                         # Short ids: pytest puts the test id in PYTEST_CURRENT_TEST, which the subprocess
+                         # inherits, and Linux refuses any one environment string over 128 KB.
+                         ids=["deep-array", "deep-object", "long-junk", "bad-timeout", "nan-ts"])
 def test_hostile_json_alarms_instead_of_crashing(tmp_path, raw):
     s, m = tmp_path / "s", tmp_path / "m"
     s.write_text(raw)
