@@ -29,10 +29,10 @@ Full tables are in `02-replication/results-run-20261203-organism/SUMMARY.md` (fi
 
 ## Scorecard, cost and limitations
 
-- **Scorecard:** [`SCORECARD.md`](SCORECARD.md) lists every pre-registered prediction and its verdict: 52 predictions, 45 scored (27 held, 18 failed), 7 untestable or not run. The misses are of two kinds: near-miss forecasts (e.g. P3, +0.019 against a 0.02 bar) and real findings (e.g. H1b, the base model reads the BBH signal at chance, 0.466).
-- **Cost:** [`COSTS.md`](COSTS.md): $238.79 in all ($209.15 RunPod GPUs, $29.64 OpenRouter API calls).
+- **Scorecard:** [`SCORECARD.md`](SCORECARD.md) lists every pre-registered prediction and its verdict: 59 predictions, 52 scored (30 held, 22 failed), 7 untestable or not run. The misses are of two kinds: near-miss forecasts (e.g. P3, +0.019 against a 0.02 bar) and real findings (e.g. H1b, the base model reads the BBH signal at chance, 0.466).
+- **Cost:** [`COSTS.md`](COSTS.md): about $242.70 in all (about $213.06 RunPod, $29.64 OpenRouter API calls).
 - **Limitations:**
-  - The text baseline (bag of words) is trained on the labels with cross-validation; the J-lens and logit monitor are zero-shot and never see them. No activation probe was trained on the same labels, so "the text does as well" compares a trained model with untrained readouts. A probe trained on the same labels is the fair next test.
+  - The text baseline (bag of words) is trained on the labels; the J-lens and logit monitor are zero-shot. A follow-up trained a probe on the fine-tuned model's activations with the same labels and folds ([`09-trained-probe`](09-trained-probe/RESULTS.md)): the words still did better (AUC 0.871 against 0.810, difference −0.061 [−0.093, −0.029]), so the finding is not a trained-vs-untrained effect. That test used one model, WildChat only, and one linear probe.
   - One labeller, with an AI judge for Week 3, only partly hand-checked (its Fortress labels: 75 of 77 agreed, `07-fortress`; its Week 3 labels not yet); one set of lens and steering layers; about 70 naturally aware chats per model in Week 3; detection was tested only on Qwen models.
   - On Hua et al.'s model, the first run missed a pre-registered baseline gate (59.8% against 70%); the confirmation run used the gap instead, a rule changed after seeing the data (`05-steering/FOLLOWUP.md`).
   - The real-vs-fake frontier test used 149 pairs per model with Holm correction across three models: Kimi K3.1 +13.4 points [95% CI +8.1, +19.5]; DeepSeek V4 and GLM-5.4 +4.7 [+1.3, +8.7], below the pre-registered 5-point bar (`05-steering/RESULTS-F.md`).
@@ -51,7 +51,7 @@ One folder per study phase, in the order they ran. Each has a README, its pre-re
 | `06-logit-monitor/` | Aranguri's logit monitor on the Week 3 data (6 Dec) | Part 5 "Study M′" |
 | `07-fortress/` | The monitor on Fortress, and the J3 hand check (7-8 Dec) | Part 5 "Amendment 1" and "The hand check" |
 | `08-followup/` | Draft pre-registration and code for a follow-up on the untestable predictions (not yet run) | |
-| `09-trained-probe/` | A probe trained on the model's activations vs the bag of words, same labels and folds (pre-registered) | |
+| `09-trained-probe/` | A probe trained on the model's activations vs the bag of words, same labels and folds (19 Dec) | |
 | `SCORECARD.md`, `COSTS.md` | Every prediction's verdict; what the runs cost | Part 5 "What it adds up to" |
 | `shared/` | Modules used by several phases: prompts, lens loading, metrics, safe output | |
 | `ops/` | Running unattended on a rented GPU: launcher, in-pod watchdog, spend cap, monitor, locks, CPU rehearsals | |

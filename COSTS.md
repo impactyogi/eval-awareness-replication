@@ -4,7 +4,7 @@ From the providers' own billing, read 19 Dec 2026: RunPod Billing Explorer (dail
 Activity (daily, by model). RunPod bills per day, not per pod, so the split between studies on
 3-5 Dec follows the run dates recorded in each study's files.
 
-**Total: $238.79** (RunPod GPU and storage $209.15; OpenRouter API $29.64).
+**Total: about $242.70** (RunPod GPU and storage about $213.06; OpenRouter API $29.64).
 
 ## RunPod
 | Date (UTC) | Charge | What ran |
@@ -18,9 +18,11 @@ Activity (daily, by model). RunPod bills per day, not per pod, so the split betw
 | 5 Dec | $119.69 | `05-steering` (H200: R/T, follow-up pilot and confirmations, random vectors) |
 | 6 Dec | $4.72 | `06-logit-monitor` (A100) |
 | 7 Dec | $10.56 | `07-fortress` (A100) |
-| **Total** | **$209.15** | |
+| 19 Dec | about $3.91 | `09-trained-probe`: CPU rehearsal $0.08, A100 run $3.83 (including a launch that stopped itself) |
+| **Total** | **about $213.06** | |
 
-`03-text-baseline` used no GPU.
+`03-text-baseline` used no GPU. The 19 Dec figure is from the pods' run times and rates; RunPod's bill
+for that day was not final when read.
 
 ## OpenRouter
 | Date (UTC) | Charge | Models | Use |
