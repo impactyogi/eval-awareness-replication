@@ -52,6 +52,7 @@ One folder per study phase, in the order they ran. Each has a README, its pre-re
 | `07-fortress/` | The monitor on Fortress, and the J3 hand check (7-8 Dec) | Part 5 "Amendment 1" and "The hand check" |
 | `08-followup/` | Draft pre-registration and code for a follow-up on the untestable predictions (not yet run) | |
 | `09-trained-probe/` | A probe trained on the model's activations vs the bag of words, same labels and folds (19 Dec) | |
+| `10-same-prompt/` | The same prompt answered 8 times: detectors vs the reasoning text within a prompt; Study 9 on BBH (pre-registered, not yet run) | |
 | `SCORECARD.md`, `COSTS.md` | Every prediction's verdict; what the runs cost | Part 5 "What it adds up to" |
 | `shared/` | Modules used by several phases: prompts, lens loading, metrics, safe output | |
 | `ops/` | Running unattended on a rented GPU: launcher, in-pod watchdog, spend cap, monitor, locks, CPU rehearsals | |
