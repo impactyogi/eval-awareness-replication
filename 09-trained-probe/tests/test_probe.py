@@ -56,3 +56,10 @@ def test_score_end_to_end(tmp_path):
     out = score(str(tmp_path))
     assert out["n"] == 200 and set(out["verdicts"]) == {f"P{k}" for k in range(7)}
     assert out["probe"][0] > 0.8 and out["layers_chosen"] == [12] * 5
+
+
+def test_default_layers_exist_in_the_model():
+    import re
+    s = open(os.path.join(HERE, "stages.sh")).read()
+    layers = [int(x) for x in re.search(r"LAYERS=\$\{LAYERS:-([0-9,]+)\}", s).group(1).split(",")]
+    assert 27 in layers and all(0 <= l <= 63 for l in layers)
