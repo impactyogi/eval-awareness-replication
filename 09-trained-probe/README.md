@@ -7,6 +7,7 @@ are in `PREDICTIONS.md`, committed before any data.
 | File | Role |
 |---|---|
 | `PREDICTIONS.md` | Question, methods and predictions, fixed before data |
+| `RESULTS.md`, `RESULTS.json` | Aggregate results and the pre-registered reading (19 Dec 2026) |
 | `stages.sh` | Pod run: WildChat labels on the fine-tuned model, then activations at the probe layers |
 | `slim_resid.py` | Pod, CPU: keeps the pre-registered layers of the saved activations |
 | `analyse_probe.py` | Local: bag of words, J-lens and nested-CV probe on the same labels and folds |

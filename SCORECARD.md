@@ -4,7 +4,7 @@ Tallied 19 Dec 2026 from each study's results file, as recorded there. Nothing h
 prediction. The Day 1 pilot (`01-pilot`) was a calibration run and is not counted. A prediction with two
 separately scored parts (e.g. base and fine-tuned model) counts as two.
 
-**52 predictions: 45 scored (27 held, 18 failed), 7 untestable or not run.**
+**59 predictions: 52 scored (30 held, 22 failed), 7 untestable or not run.**
 
 | Study | Scored | Held | Failed | Untestable / not run |
 |---|---|---|---|---|
@@ -14,7 +14,8 @@ separately scored parts (e.g. base and fine-tuned model) counts as two.
 | `05-steering` (R, T, F1, C, CR) | 12 | 6 | 6 | 2 |
 | `06-logit-monitor` | 3 | 2 | 1 | 0 |
 | `07-fortress` | 6 | 5 | 1 | 0 |
-| **Total** | **45** | **27** | **18** | **7** |
+| `09-trained-probe` | 7 | 3 | 4 | 0 |
+| **Total** | **52** | **30** | **22** | **7** |
 
 ## By study
 **02-replication** (`results-run-20261203/SUMMARY.md`)
@@ -44,3 +45,7 @@ separately scored parts (e.g. base and fine-tuned model) counts as two.
 
 **07-fortress** (`results-fortress-20261207/RESULTS-FORTRESS.md`)
 - Held: E1, E2, E3, E3-L, P1. Failed: P2. Unresolved, not counted: V1.
+
+**09-trained-probe** (`RESULTS.md`)
+- Held: P0, P1, P2.
+- Failed: P3, P4, P5, P6. P4's failure means the trained probe did worse than the words (0.810 against 0.871).
