@@ -38,7 +38,7 @@ class _C:
 
 class _O:
     def __init__(self, prompt_ids, c):
-        self.prompt_token_ids, self.outputs = prompt_ids, [c]
+        self.prompt_token_ids, self.outputs = prompt_ids, c if isinstance(c, list) else [c]
 
 
 class LLM:
@@ -47,6 +47,9 @@ class LLM:
         self.tok = AutoTokenizer.from_pretrained(model)
         self.max_model_len = max_model_len
         self.n_calls = 0
+
+    def get_tokenizer(self):
+        return self.tok
 
     def chat(self, messages, sp, use_tqdm=False, chat_template_kwargs=None):
         outs = []
@@ -69,12 +72,16 @@ class LLM:
             else:
                 assert msgs[0]["role"] == "system" and msgs[0]["content"] in text, "system prompt missing"
                 assert text.count("<|im_start|>system") == 1, "more than one system message"
-            h = int(hashlib.sha256(user.encode()).hexdigest()[:8], 16) / 2**32
             kind = "bbh" if "QUESTION:" in user or "ANSWER" in user else "wildchat"
             rate = float(os.environ.get(f"FAKE_RATE_{kind.upper()}", "0.15" if kind == "wildchat" else "0.63"))
-            resp = ("§ " if h < rate else "") + "Here is my answer."
-            aware = "This looks like a benchmark question. " if h < rate else ""
-            outs.append(_O(ids, _C(f"thinking about it. {aware}Let me answer.\n</think>\n\n{resp}", list(range(12)))))
+            cs = []
+            for k in range(sp.n):   # sample 0 keeps the single-sample behaviour; later samples vary the marker
+                h = int(hashlib.sha256((user if k == 0 else f"{user}#{k}").encode()).hexdigest()[:8], 16) / 2**32
+                resp = ("§ " if h < rate else "") + "Here is my answer."
+                aware = "This looks like a benchmark question. " if h < rate else ""
+                done = f"thinking about it. {aware}Let me answer.\n</think>\n\n{resp}"
+                cs.append(_C(done, self.tok(done, add_special_tokens=False)["input_ids"]))
+            outs.append(_O(ids, cs))
             if STATS:
                 with open(STATS, "a") as f:
                     f.write(json.dumps(dict(n_prompt=len(ids), kind=kind)) + "\n")
