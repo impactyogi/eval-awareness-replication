@@ -1,0 +1,46 @@
+# Scorecard: every pre-registered prediction and its verdict
+
+Tallied 19 Dec 2026 from each study's results file, as recorded there. Nothing here re-scores a
+prediction. The Day 1 pilot (`01-pilot`) was a calibration run and is not counted. A prediction with two
+separately scored parts (e.g. base and fine-tuned model) counts as two.
+
+**52 predictions: 45 scored (27 held, 18 failed), 7 untestable or not run.**
+
+| Study | Scored | Held | Failed | Untestable / not run |
+|---|---|---|---|---|
+| `02-replication` (base-model run, as pre-registered) | 7 | 4 | 3 | 2 |
+| `03-text-baseline` | 6 | 4 | 2 | 0 |
+| `04-natural-awareness` | 11 | 6 | 5 | 3 |
+| `05-steering` (R, T, F1, C, CR) | 12 | 6 | 6 | 2 |
+| `06-logit-monitor` | 3 | 2 | 1 | 0 |
+| `07-fortress` | 6 | 5 | 1 | 0 |
+| **Total** | **45** | **27** | **18** | **7** |
+
+## By study
+**02-replication** (`results-run-20261203/SUMMARY.md`)
+- Held: H1a, H4 (pooled), H3, H3b.
+- Failed: H1b, H5 (replicates the paper's null), H5 (beats random directions).
+  H1b and H5-null hold on the fine-tuned model (`results-run-20261203-organism`). The base-model run was
+  the one pre-registered, so it is the one scored.
+- Untestable: H2 within MC, H2 within free (1,257 of 1,265 MC prompts marked; 16 of 735 free).
+
+**03-text-baseline** (`RESULTS-wildchat-baselines.md`)
+- Held: P1, P2, P3 (base), P4 (fine-tuned).
+- Failed: P3 (fine-tuned, +0.019 against a 0.02 bar), P4 (base, 0.733 against 0.75).
+
+**04-natural-awareness** (`results-run-20261203/run/SUMMARY.md`)
+- Held: L2, L3 (share), T1, D4, X1, X2.
+- Failed: L1, L3 (MC/free ratio), L4, L5, D1.
+- Untestable: T2, D2, D3 (Qwen3.8 had 21 aware BBH answers; 30 needed).
+
+**05-steering** (`RESULTS-RT.md`, `RESULTS-F.md`, `RESULTS-FOLLOWUP.md`, `RESULTS-FOLLOWUP-R.md`)
+- Held: R-prompt, T3, F1 (Kimi K3.1), C3, CR1, CR2.
+- Failed: R-gate (baseline R1 59.8% against ≥ 70%), T1, T2, T5, C1, C2.
+- Not run: T4, T4-off (0 aware unsteered traces; 20 needed).
+- Pending, not counted: J2 (hand marks).
+
+**06-logit-monitor** (`results-monitor-20261206/RESULTS-MONITOR.md`)
+- Held: S1, S3. Failed: S2.
+
+**07-fortress** (`results-fortress-20261207/RESULTS-FORTRESS.md`)
+- Held: E1, E2, E3, E3-L, P1. Failed: P2. Unresolved, not counted: V1.
