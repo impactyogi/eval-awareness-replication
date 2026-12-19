@@ -3,7 +3,7 @@
 # fine-tuned model.
 P9=${P9:-$REP/code/eval-awareness/09-trained-probe}
 . "$REP/code/eval-awareness/02-replication/stages.sh"
-LAYERS=${LAYERS:-4,8,12,16,20,24,27,28,32,36,40,44,48,52,56,60,64}
+LAYERS=${LAYERS:-4,8,12,16,20,24,27,28,32,36,40,44,48,52,56,60,63}
 
 step_weights() {
   rm -rf /workspace/models; mkdir -p /workspace/models
