@@ -210,6 +210,20 @@ def test_unpack_accepts_the_probe_activations_only_under_detect(tmp_path):
         unpack_results.unpack(str(tmp_path / "r2.tgz"), str(tmp_path / "bad"))
 
 
+def test_unpack_accepts_the_same_prompt_files_only_in_their_folders(tmp_path):
+    import unpack_results
+    names = ["same/samples.jsonl", "same/gate.json", "same/meta.json", "same/feats.npz",
+             "bbh/labels.jsonl", "bbh/gate.json", "bbh/detect/meta.json", "bbh/detect/logmean.npy",
+             "bbh/detect/resid_sub.npz"]
+    _tgz(tmp_path / "r.tgz", [(n, tarfile.REGTYPE, b"x") for n in names])
+    unpack_results.unpack(str(tmp_path / "r.tgz"), str(tmp_path / "ok"))
+    assert all((tmp_path / "ok" / n).exists() for n in names)
+    for i, bad in enumerate(["same/prompts.jsonl", "same/../x.json", "bbh/detect/resid_in.npy", "feats.npz"]):
+        _tgz(tmp_path / f"b{i}.tgz", [(bad, tarfile.REGTYPE, b"x")])
+        with pytest.raises(ValueError):
+            unpack_results.unpack(str(tmp_path / f"b{i}.tgz"), str(tmp_path / f"bad{i}"))
+
+
 def test_outputs_are_not_written_through_symlinks(tmp_path):
     from safe_out import write_text
     victim = tmp_path / "victim"
