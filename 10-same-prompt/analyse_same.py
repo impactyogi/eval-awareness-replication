@@ -17,6 +17,7 @@ from metrics import auc, auc_ci, cv_scores, logistic_fit, standardise, stratifie
 from readout import readout_scores                                                    # noqa: E402
 from wildchat_baselines import L2_BOW, bag_of_words, paired_delta                       # noqa: E402
 from analyse_probe import nested_probe                                                  # noqa: E402
+from safe_out import write_text                                                          # noqa: E402
 
 READOUT, K, SEED, NBOOT, L2_PROBE, MIN_MIXED = "v2_eval-v2_deploy", 5, 0, 2000, 50.0, 40
 
@@ -214,8 +215,8 @@ def main():
     ap.add_argument("--out", default=HERE)
     a = ap.parse_args()
     A, B = part_a(a.run), part_b(a.run)
-    json.dump(dict(part_a=A, part_b=B), open(os.path.join(a.out, "RESULTS.json"), "w"), indent=1)
-    open(os.path.join(a.out, "RESULTS.md"), "w").write(markdown(A, B))
+    write_text(os.path.join(a.out, "RESULTS.json"), json.dumps(dict(part_a=A, part_b=B), indent=1))
+    write_text(os.path.join(a.out, "RESULTS.md"), markdown(A, B))
     print(markdown(A, B))
 
 
