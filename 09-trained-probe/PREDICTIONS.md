@@ -43,3 +43,8 @@ folds as the bag of words.
   conclusion stands on a like-for-like comparison.
 - **P4 fails:** even trained, the insides do worse than the words on these prompts.
 - **P0 fails:** the run stops before detection and nothing else is scored.
+
+## Amendment 1 (19 Dec 2026, before any data)
+The model has 64 layers, numbered 0–63, so "64" in the layer list does not exist. The CPU rehearsal
+stopped on it. Layer 63, the last block input, replaces it: layers 4, 8, …, 60, 63 and 27. Nothing
+else changes.
