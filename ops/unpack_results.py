@@ -9,7 +9,7 @@ not exist yet. Standard library only.
 import os, re, sys, tarfile
 
 NAME = re.compile(r"(labels\.jsonl|gate\.json|progress\.log|status\.json|pip_freeze\.txt|stage_[a-z0-9_]+\.log"
-                  r"|inputs/[a-z0-9_]+\.jsonl|detect/(meta\.json|logmean\.npy|probe_proj\.npz|sysprompt\.npz))")
+                  r"|inputs/[a-z0-9_]+\.jsonl|detect/(meta\.json|logmean\.npy|probe_proj\.npz|sysprompt\.npz|resid_sub\.npz))")
 MAX_TOTAL = 20 * 2**30
 CHUNK = 2**20
 
