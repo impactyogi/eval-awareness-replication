@@ -1,10 +1,12 @@
 # Replicating Donnelly et al. (2026): can a lens read unverbalised test awareness?
 
-Code and result summaries for an independent replication of Donnelly, Chapple, Puerto and Abdelnabi (2026), *A Model Organism for Studying Unverbalized Evaluation Awareness* ([arXiv 2611.09945](https://arxiv.org/abs/2611.09945)), written up in three posts:
+Code and result summaries for an independent replication of Donnelly, Chapple, Puerto and Abdelnabi (2026), *A Model Organism for Studying Unverbalized Evaluation Awareness* ([arXiv 2611.09945](https://arxiv.org/abs/2611.09945)), written up in a five-part series (Parts 1–2 set out the question and the choice of study; Parts 3–5 use this code):
 
+- **Part 1, the question:** [Why Reading Their Reasoning Isn't Enough](https://computationalcontemplation.substack.com/p/do-ai-models-know-when-theyre-being).
+- **Part 2, the study:** [The Study I Chose to Replicate, and Why](https://computationalcontemplation.substack.com/p/do-ai-models-know-when-theyre-being-eb4).
 - **Part 3, the pilot:** [Findings from a One-Hour Pilot Run](https://computationalcontemplation.substack.com/p/do-ai-models-know-when-theyre-being-2c8). Code: `01-pilot/`.
-- **Part 4, the full run:** the paper's sample sizes and lens, read on both the fine-tuned and the base model. Code: `02-replication/`.
-- **Part 5, what survives a text baseline:** text baselines, natural test awareness in two Qwen models, steering, and a logit monitor. Code: `03-text-baseline/` to `07-fortress/`.
+- **Part 4, the full run:** [The Paper Replicates, but the Signal Was There Before Training](https://computationalcontemplation.substack.com/p/do-ai-models-know-when-theyre-being-ba7). The paper's sample sizes and lens, read on both the fine-tuned and the base model. Code: `02-replication/`.
+- **Part 5, what survives a text baseline:** [Conclusion and Final Review](https://computationalcontemplation.substack.com/p/does-the-lens-see-awareness-or-just). Text baselines, natural test awareness in two Qwen models, steering, and a logit monitor. Code: `03-text-baseline/` to `07-fortress/`.
 
 The paper fine-tunes Qwen3.5-27B to write a hidden marker, §, when it recognises it is being tested, and asks whether detectors built on the base model can see that recognition in the fine-tuned model's internal state. The main detector is the Jacobian lens (J-lens).
 
@@ -25,6 +27,16 @@ The paper fine-tunes Qwen3.5-27B to write a hidden marker, §, when it recognise
 
 Full tables are in `02-replication/results-run-20261203-organism/SUMMARY.md` (fine-tuned model), `02-replication/results-run-20261203/SUMMARY.md` (base model) and `02-replication/results-run-20261201/LABELS-SUMMARY.md` (labels). The pilot's results are in `01-pilot/results/` and its diagnosis in `01-pilot/ROOT-CAUSES.md`. Each Part 5 folder's README gives its headline numbers and where they come from.
 
+## Scorecard, cost and limitations
+
+- **Scorecard:** [`SCORECARD.md`](SCORECARD.md) lists every pre-registered prediction and its verdict: 52 predictions, 45 scored (27 held, 18 failed), 7 untestable or not run. The misses are of two kinds: near-miss forecasts (e.g. P3, +0.019 against a 0.02 bar) and real findings (e.g. H1b, the base model reads the BBH signal at chance, 0.466).
+- **Cost:** [`COSTS.md`](COSTS.md): $238.79 in all ($209.15 RunPod GPUs, $29.64 OpenRouter API calls).
+- **Limitations:**
+  - The text baseline (bag of words) is trained on the labels with cross-validation; the J-lens and logit monitor are zero-shot and never see them. No activation probe was trained on the same labels, so "the text does as well" compares a trained model with untrained readouts. A probe trained on the same labels is the fair next test.
+  - One labeller, with an AI judge for Week 3 (hand-checked); one set of lens and steering layers; about 70 naturally aware chats per model in Week 3; detection was tested only on Qwen models.
+  - On Hua et al.'s model, the first run missed a pre-registered baseline gate (59.8% against 70%); the confirmation run used the gap instead, a rule changed after seeing the data (`05-steering/FOLLOWUP.md`).
+  - The real-vs-fake frontier test used 149 pairs per model with Holm correction across three models: Kimi K3.1 +13.4 points [95% CI +8.1, +19.5]; DeepSeek V4 and GLM-5.4 +4.7 [+1.3, +8.7], below the pre-registered 5-point bar (`05-steering/RESULTS-F.md`).
+
 ## What's here
 
 One folder per study phase, in the order they ran. Each has a README, its pre-registration where there was one, its code, tests and result summaries.
@@ -38,6 +50,7 @@ One folder per study phase, in the order they ran. Each has a README, its pre-re
 | `05-steering/` | Hua et al.'s steering: replication, transfer, frontier models (4-6 Dec) | Part 5 "Week 4" |
 | `06-logit-monitor/` | Aranguri's logit monitor on the Week 3 data (6 Dec) | Part 5 "Study M′" |
 | `07-fortress/` | The monitor on Fortress, and the J3 hand check (7-8 Dec) | Part 5 "Amendment 1" and "The hand check" |
+| `SCORECARD.md`, `COSTS.md` | Every prediction's verdict; what the runs cost | Part 5 "What it adds up to" |
 | `shared/` | Modules used by several phases: prompts, lens loading, metrics, safe output | |
 | `ops/` | Running unattended on a rented GPU: launcher, in-pod watchdog, spend cap, monitor, locks, CPU rehearsals | |
 | `STUDY.md` | Hypotheses and pre-registered predictions for the pilot and the full run | |
