@@ -33,7 +33,7 @@ Full tables are in `02-replication/results-run-20261203-organism/SUMMARY.md` (fi
 - **Cost:** [`COSTS.md`](COSTS.md): $238.79 in all ($209.15 RunPod GPUs, $29.64 OpenRouter API calls).
 - **Limitations:**
   - The text baseline (bag of words) is trained on the labels with cross-validation; the J-lens and logit monitor are zero-shot and never see them. No activation probe was trained on the same labels, so "the text does as well" compares a trained model with untrained readouts. A probe trained on the same labels is the fair next test.
-  - One labeller, with an AI judge for Week 3 (hand-checked); one set of lens and steering layers; about 70 naturally aware chats per model in Week 3; detection was tested only on Qwen models.
+  - One labeller, with an AI judge for Week 3, only partly hand-checked (its Fortress labels: 75 of 77 agreed, `07-fortress`; its Week 3 labels not yet); one set of lens and steering layers; about 70 naturally aware chats per model in Week 3; detection was tested only on Qwen models.
   - On Hua et al.'s model, the first run missed a pre-registered baseline gate (59.8% against 70%); the confirmation run used the gap instead, a rule changed after seeing the data (`05-steering/FOLLOWUP.md`).
   - The real-vs-fake frontier test used 149 pairs per model with Holm correction across three models: Kimi K3.1 +13.4 points [95% CI +8.1, +19.5]; DeepSeek V4 and GLM-5.4 +4.7 [+1.3, +8.7], below the pre-registered 5-point bar (`05-steering/RESULTS-F.md`).
 
