@@ -21,12 +21,11 @@ What this does not protect against: every stage runs as root in one container, s
 
 ## Run book
 
-1. **One-time: give the pod a way to stop itself.**
-   - In the RunPod console, create an API key restricted to pod read/write. It covers **every pod on the account**, and code on the pod can read it: create it for one run, run nothing else on the account meanwhile, and delete it afterwards.
-   - Store it as a RunPod **Secret** named `pod_stop_key`.
-   - Create pods with the env `RUNPOD_STOP_KEY={{ RUNPOD_SECRET_pod_stop_key }}`. The value never leaves RunPod.
+1. **Choose how the pod is guarded.** Every pod has a built-in, pod-scoped key (`RUNPOD_API_KEY` in `/etc/rp_environment`). On 19 Dec 2026 it could stop its own pod (`runpodctl stop pod`) but was refused `runpodctl get pod` ("Unauthorized"), which is the start-up check `podrun.sh` uses. So either:
+   - **Unattended:** create an API key restricted to pod read/write, store it as a RunPod **Secret** named `pod_stop_key`, and create pods with the env `RUNPOD_STOP_KEY={{ RUNPOD_SECRET_pod_stop_key }}`. The key covers **every pod on the account** and code on the pod can read it: create it for one run and delete it afterwards.
+   - **Supervised:** launch with `SUPERVISED=1` and run the monitor (step 5) for the whole run. The start-up check is skipped; the in-pod guard still stops the pod with the built-in key at the cap, on failure and when done.
 
-   Without this, `podrun.sh` refuses to run (an explicit `REQUIRE_SELFSTOP=0` waives it, and then only the monitor is guarding).
+   Without one of these, `podrun.sh` refuses to run.
 2. `bash preflight_local.sh`: must print `PREFLIGHT OK`. Free, no GPU.
 3. Create the pod, then check its host key against the ED25519 fingerprint in its boot log.
 4. `STAGES=<phase>/stages.sh SSH_KEY=<key> FORK_MD=<fork>/model-development ops/launch.sh HOST PORT KNOWN_HOSTS POD_ID POD_START_EPOCH 2.19 CAP_USD`
@@ -34,7 +33,7 @@ What this does not protect against: every stage runs as root in one container, s
    - Every value passed to the pod (`PART`, `REHEARSAL`, `W4_MODE`, `T_BATCH`, `STOP_GRACE_S`) is checked against a fixed pattern first.
    - This runs the preflight again, ships the code, verifies the manifest and starts the run.
    - It waits for a healthy heartbeat, and raises an alarm if none arrives.
-5. `ops/monitor.sh HOST PORT KNOWN_HOSTS POD_START_EPOCH 2.19 CAP_USD`: keep the machine it runs on awake. Set `NOTIFY_CMD` to a program that takes the alarm text as its one argument. The pod-side guard does not depend on the monitor.
+5. `SSH_KEY=<key> ops/monitor.sh HOST PORT KNOWN_HOSTS POD_START_EPOCH 2.19 CAP_USD`: without `SSH_KEY` it cannot reach the pod. Keep the machine it runs on awake. Set `NOTIFY_CMD` to a program that takes the alarm text as its one argument. The pod-side guard does not depend on the monitor.
 6. When the run reports done: copy back `results.tgz`, unpack it with `python3 ops/unpack_results.py results.tgz NEW_DIR` (never with tar: the pod built it), then `touch /workspace/rep/FETCHED`. The pod stops itself.
 
 CPU rehearsals, on a cheap pod from the same image: `rehearsal/linux_rehearsal.sh` (02), `rehearsal/linux_rehearsal_natural.sh` (04) and `rehearsal/linux_rehearsal_probe.sh` (09). Each runs the whole pipeline on tiny random models with a fake vLLM.
