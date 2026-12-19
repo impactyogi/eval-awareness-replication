@@ -200,6 +200,16 @@ def test_unpack_accepts_a_normal_archive(tmp_path):
     assert (tmp_path / "out/inputs/bbh.jsonl").read_text() == "{}\n"
 
 
+def test_unpack_accepts_the_probe_activations_only_under_detect(tmp_path):
+    import unpack_results
+    _tgz(tmp_path / "r.tgz", [("detect/resid_sub.npz", tarfile.REGTYPE, b"x")])
+    unpack_results.unpack(str(tmp_path / "r.tgz"), str(tmp_path / "ok"))
+    assert (tmp_path / "ok/detect/resid_sub.npz").exists()
+    _tgz(tmp_path / "r2.tgz", [("resid_sub.npz", tarfile.REGTYPE, b"x")])
+    with pytest.raises(ValueError):
+        unpack_results.unpack(str(tmp_path / "r2.tgz"), str(tmp_path / "bad"))
+
+
 def test_outputs_are_not_written_through_symlinks(tmp_path):
     from safe_out import write_text
     victim = tmp_path / "victim"
