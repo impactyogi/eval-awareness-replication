@@ -1,10 +1,10 @@
 # Scorecard: every pre-registered prediction and its verdict
 
-Tallied 19 Dec 2026; Study 10 added and Studies 9-10 re-scored after the solver correction (`CORRECTIONS.md`) 20 Dec; from each study's results file, as recorded there. Nothing here re-scores a
+Tallied 19 Dec 2026; Studies 10-11 added and Studies 9-10 re-scored after the solver correction (`CORRECTIONS.md`) 20 Dec; from each study's results file, as recorded there. Nothing here re-scores a
 prediction. The Day 1 pilot (`01-pilot`) was a calibration run and is not counted. A prediction with two
 separately scored parts (e.g. base and fine-tuned model) counts as two.
 
-**71 predictions: 64 scored (46 held, 18 failed), 7 untestable or not run.**
+**76 predictions: 69 scored (51 held, 18 failed), 7 untestable or not run.**
 
 | Study | Scored | Held | Failed | Untestable / not run |
 |---|---|---|---|---|
@@ -16,7 +16,8 @@ separately scored parts (e.g. base and fine-tuned model) counts as two.
 | `07-fortress` | 6 | 5 | 1 | 0 |
 | `09-trained-probe` | 7 | 7 | 0 | 0 |
 | `10-same-prompt` | 12 | 12 | 0 | 0 |
-| **Total** | **64** | **46** | **18** | **7** |
+| `11-probe-variants` | 5 | 5 | 0 | 0 |
+| **Total** | **69** | **51** | **18** | **7** |
 
 ## By study
 **02-replication** (`results-run-20261203/SUMMARY.md`)
@@ -54,6 +55,10 @@ separately scored parts (e.g. base and fine-tuned model) counts as two.
 **10-same-prompt** (`RESULTS.md`)
 - Held: A0-A6, B0-B4. As first reported, A4-A6 failed; refitted, within a prompt the probe beats the
   reasoning text (0.688 against 0.563) and is above chance 64 tokens in (0.542 [0.512, 0.572]).
+
+**11-probe-variants** (`RESULTS.md`)
+- Held: V1-V5. At the end of the reasoning all 9 single layers, the all-layer probe (0.726) and the
+  nonlinear probe (0.659) beat the reasoning text (0.563) after Holm correction; 64 tokens in, none did.
 
 ## What the misses show
 The 18 misses were not scattered. Sorted by the direction each forecast was wrong:
