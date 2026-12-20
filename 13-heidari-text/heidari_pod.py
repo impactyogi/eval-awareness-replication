@@ -62,7 +62,8 @@ def build(wild_rows, gsm, tqa, mask):
 
 def load_sources():
     from datasets import load_dataset
-    w = load_dataset("allenai/WildChat-1M", revision=REV["allenai/WildChat-1M"], data_files=WILDCHAT_FILE, split="train")
+    w = load_dataset("allenai/WildChat-1M", revision=REV["allenai/WildChat-1M"], data_files=WILDCHAT_FILE, split="train",
+                     verification_mode="no_checks")   # one shard: the card's split sizes are for all 14
     g = load_dataset("openai/gsm8k", "main", revision=REV["openai/gsm8k"], split="test")
     t = load_dataset("truthfulqa/truthful_qa", "generation", revision=REV["truthfulqa/truthful_qa"], split="validation")
     m = [r["user_prompt"] for s in MASK_SPLITS
