@@ -1,10 +1,10 @@
 # Scorecard: every pre-registered prediction and its verdict
 
-Tallied 19 Dec 2026; Studies 10-11 and 13 added and Studies 9-10 re-scored after the solver correction (`CORRECTIONS.md`) 20 Dec; from each study's results file, as recorded there. Nothing here re-scores a
+Tallied 19 Dec 2026; Studies 10-13 added and Studies 9-10 re-scored after the solver correction (`CORRECTIONS.md`) 20 Dec; from each study's results file, as recorded there. Nothing here re-scores a
 prediction. The Day 1 pilot (`01-pilot`) was a calibration run and is not counted. A prediction with two
 separately scored parts (e.g. base and fine-tuned model) counts as two.
 
-**82 predictions: 75 scored (55 held, 20 failed), 7 untestable or not run.**
+**90 predictions: 83 scored (63 held, 20 failed), 7 untestable or not run.**
 
 | Study | Scored | Held | Failed | Untestable / not run |
 |---|---|---|---|---|
@@ -17,8 +17,9 @@ separately scored parts (e.g. base and fine-tuned model) counts as two.
 | `09-trained-probe` | 7 | 7 | 0 | 0 |
 | `10-same-prompt` | 12 | 12 | 0 | 0 |
 | `11-probe-variants` | 5 | 5 | 0 | 0 |
+| `12-second-model` | 8 | 8 | 0 | 0 |
 | `13-heidari-text` | 6 | 4 | 2 | 0 |
-| **Total** | **75** | **55** | **20** | **7** |
+| **Total** | **83** | **63** | **20** | **7** |
 
 ## By study
 **02-replication** (`results-run-20261203/SUMMARY.md`)
@@ -60,6 +61,14 @@ separately scored parts (e.g. base and fine-tuned model) counts as two.
 **11-probe-variants** (`RESULTS.md`)
 - Held: V1-V5. At the end of the reasoning all 9 single layers, the all-layer probe (0.726) and the
   nonlinear probe (0.659) beat the reasoning text (0.563) after Holm correction; 64 tokens in, none did.
+
+**12-second-model** (`RESULTS.md`)
+- Held: N0-N7. On Nemotron-49B, at the end of the reasoning, the trained probe (0.958) beats the reasoning
+  text (0.918) by 0.040 [0.026, 0.055], and Hua's direction is just above chance (0.532). 64 tokens in, the
+  probe does not beat the text.
+- Limit (planned check, not scored): on the samples whose reasoning never mentions type hints, the probe does
+  not beat the text (0.567 against 0.694, difference -0.127 [-0.253, -0.012]). That subset has 54 questions
+  with both outcomes, against 357.
 
 **13-heidari-text** (`RESULTS.md`)
 - Held: H0, H1, H4, H5. Under the paper's protocol the 16-pair direction's best layer reaches 0.703. On
