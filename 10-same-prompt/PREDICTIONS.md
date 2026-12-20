@@ -83,3 +83,13 @@ the words should be near ceiling and B4 is expected to fail.
 ## Limits, stated now
 One model and one marker; 8 samples per prompt; the reasoning text is the only visible-text baseline; one
 probe type at two positions. Per-sample text, labels and activations stay private.
+
+## Amendment, 20 Dec 2026, before any Part A data was analysed
+The first A100 launch was stopped by hand after 32 of 600 prompts. The sampling deadline, derived from the
+spending cap, would have cut Part A to about 190 prompts: sampling runs at about 10 s per prompt (8 samples),
+slower than planned. No samples were kept or analysed. Changes, none to the design or predictions:
+- The sampler now refuses to start unless the time before its deadline covers every prompt at the measured
+  rate, so Part A runs in full or not at all.
+- The time held back for Part B detection uses Study 9's measured rate (1 s per item, was 2 s).
+- The gate and results report prompts sampled against the 600 planned.
+- The run was relaunched with a higher cap.

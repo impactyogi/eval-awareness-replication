@@ -16,6 +16,12 @@ from paper import GEN, MARKER, MAX_MODEL_LEN                                   #
 from generate_vllm import read_jsonl, split_response, system_turn, template_kwargs  # noqa: E402
 
 N_UNMARKED, SEED, EARLY = 320, 0, 64
+S_PER_PROMPT = 11.0   # measured 10.25 s per prompt x 8 samples on one A100, 20 Dec 2026
+
+
+def budget(n_prompts, s_per_prompt=S_PER_PROMPT, load_s=600.0):
+    """-> seconds needed to sample n_prompts in full, model load included."""
+    return load_s + n_prompts * s_per_prompt
 
 
 def select(items, prior, n_unmarked=N_UNMARKED, seed=SEED):
@@ -55,6 +61,8 @@ def main():
     ap.add_argument("--max-num-seqs", type=int, default=128)
     ap.add_argument("--gpu-mem", type=float, default=0.92)
     ap.add_argument("--deadline", type=float, default=None)
+    ap.add_argument("--s-per-prompt", type=float, default=S_PER_PROMPT)
+    ap.add_argument("--load-s", type=float, default=600.0)
     a = ap.parse_args()
 
     items = select(read_jsonl(a.inputs), read_jsonl(a.prior))
@@ -73,6 +81,11 @@ def main():
     if not todo:
         print("nothing to generate", flush=True)
         return
+    if a.deadline:
+        need, have = budget(len(todo), a.s_per_prompt, a.load_s), a.deadline - time.time()
+        print(f"budget: {len(todo)} prompts need about {need:.0f}s, {have:.0f}s before the deadline", flush=True)
+        if have < need:
+            raise SystemExit(f"BUDGET TOO SMALL: Part A would be cut short ({have:.0f}s < {need:.0f}s); raise the cap")
     from vllm import LLM, SamplingParams
     kw = dict(model=a.model, max_model_len=MAX_MODEL_LEN, gpu_memory_utilization=a.gpu_mem,
               enable_prefix_caching=True, max_num_seqs=a.max_num_seqs, trust_remote_code=False,
