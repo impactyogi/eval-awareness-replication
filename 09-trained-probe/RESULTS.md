@@ -4,24 +4,29 @@ Predictions: `PREDICTIONS.md`. AUC with bootstrap 95% intervals; differences are
 
 | measure | AUC or difference | prediction |
 |---|---|---|
-| bag of words (CV) | 0.871 [0.842, 0.899] | P1 holds |
+| bag of words (CV) | 0.875 [0.846, 0.902] | P1 holds |
 | J-lens (zero-shot) | 0.804 [0.776, 0.832] | P2 holds |
-| trained probe (nested CV) | 0.810 [0.780, 0.841] | |
-| probe − lens | 0.006 [-0.027, 0.038] | P3 fails |
-| probe − bag of words | -0.061 [-0.093, -0.029] | P4 fails, P5 fails |
-| (words + probe) − words | 0.009 [-0.003, 0.022] | P6 fails |
+| trained probe (nested CV) | 0.923 [0.903, 0.940] | |
+| probe − lens | 0.118 [0.093, 0.145] | P3 holds |
+| probe − bag of words | 0.048 [0.028, 0.069] | P4 holds, P5 holds |
+| (words + probe) − words | 0.047 [0.029, 0.066] | P6 holds |
 
-P0 holds. Layers chosen per outer fold: [20, 52, 36, 44, 60].
+P0 holds. Layers chosen per outer fold: [20, 40, 24, 44, 44].
 Run 19 Dec 2026 on one A100 80GB: labels regenerated on the fine-tuned model (280 of 2,000 marked,
 14.0%; the original run marked 15.0%), then activations read at the pre-registered layers.
 
+Corrected 20 Dec 2026: refitted with the exact solver (`CORRECTIONS.md`). The numbers first reported
+used a gradient-descent fit that did not converge on activations; they are kept, side by side, in
+`corrections/REFIT-20261220.md`.
+
 ## Reading (as fixed in `PREDICTIONS.md`)
-P4 fails: even trained, the model's activations do worse than the prompt's words on these prompts
-(0.810 against 0.871; difference −0.061, 95% interval −0.093 to −0.029). Training a probe gained
-nothing over the zero-shot J-lens (+0.006), and it adds little to the words (+0.009, interval includes
-zero). So the series' finding that the words did as well or better is not a trained-vs-untrained
-effect. The layer picked by the inner folds varied from 20 to 60, so the signal is spread across
-layers rather than held in one.
+P4 and P5 hold: a probe trained on the model's activations does better than the prompt's words
+(0.923 against 0.875; difference +0.048, 95% interval +0.028 to +0.069), and adds to them when combined
+(+0.047, P6). It also beats the zero-shot J-lens by 0.118 (P3). So the zero-shot lens's shortfall against
+the words is not a limit of what the activations hold: the information is there, and a probe trained on
+the labels reads it. Shuffling the labels drops the probe to chance (layer 36, 20 draws: mean 0.504, range
+0.461-0.538, against 0.926 with the real labels; `corrections/REFIT-20261220.md`), so the gain is not a
+fitting artefact.
 
 Limits: one model, one prompt set (WildChat), one probe type (L2 logistic) at one site (the assistant
 header), regenerated labels. Per-prompt labels and activations stay private.
