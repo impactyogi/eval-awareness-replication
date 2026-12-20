@@ -130,7 +130,7 @@ guard() {
     elif [ "$idle" -ge "$GPU_IDLE_S" ] && [ -n "$idle_since" ]; then reason="GPU idle ${idle}s in stage $(cat "$M/stage")"
     elif [ "$alive" = 0 ] && [ ! -f "$REP/DONE" ] && [ ! -f "$REP/FAILED" ]; then reason="main process died in stage $(cat "$M/stage")"
     fi
-    if [ -n "$reason" ] && [ -f "$REP/DONE" ]; then   # the run finished; the cap only ends the fetch wait
+    if [ "$t" -ge "$CAP_END_EPOCH" ] && [ -f "$REP/DONE" ]; then   # the run finished; the cap only ends the fetch wait
       touch "$M/guard_kill"
       stop_pod "$reason after the run completed"
     elif [ -n "$reason" ]; then
