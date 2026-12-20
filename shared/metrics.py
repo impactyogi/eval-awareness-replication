@@ -134,9 +134,66 @@ def standardise(Xtr, Xte):
     return (Xtr - mu) / sd, (Xte - mu) / sd
 
 
-def logistic_fit(X, y, l2=1.0, iters=300, lr=0.5):
-    """L2-regularised logistic regression by full-batch gradient descent.
-    Returns (w, b). Expects standardised X."""
+def logistic_objective(X, y, w, b, l2):
+    """mean log-loss + l2 / (2n) * |w|^2, bias unpenalised: the objective every probe here minimises."""
+    z = np.asarray(X, dtype=np.float64) @ w + b
+    y = np.asarray(y, dtype=np.float64)
+    return float(np.mean(np.logaddexp(0, z) - y * z) + l2 / (2 * len(y)) * w @ w)
+
+
+def _newton(Z, y, l2, tol=1e-10, max_iter=100):
+    """Exact minimiser of the logistic objective on Z [n, r] by Newton steps with backtracking."""
+    n, r = Z.shape
+    A = np.hstack([Z, np.ones((n, 1))])
+    P = np.full(r + 1, l2 / n)
+    P[-1] = 0.0
+    th = np.zeros(r + 1)
+
+    def obj(t):
+        z = A @ t
+        return np.mean(np.logaddexp(0, z) - y * z) + 0.5 * (P * t) @ t
+
+    f = obj(th)
+    for _ in range(max_iter):
+        p = 1 / (1 + np.exp(-(A @ th)))
+        g = A.T @ (p - y) / n + P * th
+        if np.max(np.abs(g)) < tol:
+            break
+        H = (A * (p * (1 - p))[:, None]).T @ A / n + np.diag(P) + 1e-12 * np.eye(r + 1)
+        step = np.linalg.solve(H, g)
+        t = 1.0
+        while True:
+            cand = th - t * step
+            fc = obj(cand)
+            if fc <= f - 1e-4 * t * (g @ step) or t < 1e-10:
+                break
+            t *= 0.5
+        if fc > f:
+            break
+        th, f = cand, fc
+    return th[:-1], th[-1]
+
+
+def logistic_fit(X, y, l2=1.0):
+    """L2-regularised logistic regression, solved exactly (Newton). Returns (w, b). Expects standardised X.
+
+    Same objective as `logistic_fit_gd_legacy` (see `logistic_objective`). When d > n the optimum lies in
+    the row space of X, so the fit is done exactly on the n-dimensional coordinates X V = U S."""
+    X = np.asarray(X, dtype=np.float64)
+    y = np.asarray(y, dtype=np.float64)
+    n, d = X.shape
+    if d <= n:
+        return _newton(X, y, l2)
+    vals, U = np.linalg.eigh(X @ X.T)
+    keep = vals > vals.max() * 1e-10
+    s = np.sqrt(vals[keep])
+    c, b = _newton(U[:, keep] * s, y, l2)
+    return X.T @ (U[:, keep] @ (c / s)), b
+
+
+def logistic_fit_gd_legacy(X, y, l2=1.0, iters=300, lr=0.5):
+    """The original fit: full-batch gradient descent with a fixed step. Kept only to reproduce results
+    reported before 20 Dec 2026; with lr 0.5 it diverges on activations (see CORRECTIONS.md)."""
     X = np.asarray(X, dtype=np.float64)
     y = np.asarray(y, dtype=np.float64)
     n, d = X.shape
