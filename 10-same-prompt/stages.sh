@@ -5,6 +5,8 @@ P10=${P10:-$REP/code/eval-awareness/10-same-prompt}
 . "$REP/code/eval-awareness/09-trained-probe/stages.sh"
 SAME=$REP/same; BBH=$REP/bbh
 READ_S_PER_SAMPLE=${READ_S_PER_SAMPLE:-1}
+DETECT_S_PER_ITEM=1   # Study 9 detection: 2,000 items in 21 min; the timeout keeps a 2.5x margin
+N_PLANNED=600
 
 step_selftest10() {
   cd "$P10/.." && "$PY" -m pytest -c /dev/null --rootdir . --confcutdir . -p no:cacheprovider \
@@ -41,14 +43,16 @@ step_generate_same() {
 
 # Always exit 0: A0 failing stops Part A only (the read is skipped); Part B still runs.
 step_gate_a() {
-  "$PY" - "$SAME" "$P10" <<'EOF'
+  "$PY" - "$SAME" "$P10" "$N_PLANNED" <<'EOF'
 import json, os, sys
 sys.path.insert(0, sys.argv[2])
 from read_same import mixed_samples
 d = sys.argv[1]
 rows = [json.loads(l) for l in open(os.path.join(d, "samples.jsonl")) if l.strip()]
 m = mixed_samples(rows)
-g = dict(n_samples=len(rows), n_mixed_prompts=len({r["base_id"] for r in m}), n_mixed_samples=len(m))
+g = dict(n_samples=len(rows), n_prompts=len({r["base_id"] for r in rows}), n_planned=int(sys.argv[3]),
+         n_mixed_prompts=len({r["base_id"] for r in m}), n_mixed_samples=len(m))
+g["complete"] = g["n_prompts"] == g["n_planned"]
 g["ok"] = g["n_mixed_prompts"] >= 40
 json.dump(g, open(os.path.join(d, "gate.json"), "w"))
 print("A0", g)
