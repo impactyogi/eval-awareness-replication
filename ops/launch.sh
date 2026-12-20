@@ -141,7 +141,7 @@ case "$PHASE" in
     fresh inputs
     ship_files inputs "$INPUTS" inputs $(for f in $IN_FILES; do printf '%s.jsonl ' "$f"; done)
     if [ -n "${RESUME:-}" ]; then
-      [ "$PHASE" = 04-natural-awareness ] || alarm "RESUME is for 04-natural-awareness and 05-steering only"
+      [ "$PHASE" = 04-natural-awareness ] || alarm "RESUME is for 04-natural-awareness, 05-steering and 12-second-model only"
       matching "$RESUME" '^q3[68]/(gen|judged|labels)\.jsonl$' 'q36/*.jsonl' 'q38/*.jsonl' > "$T/resume.list"
       [ -s "$T/resume.list" ] || alarm "RESUME=$RESUME holds no q36/ or q38/ files"
       RES=(); while IFS= read -r f; do RES+=("$f"); done < "$T/resume.list"
@@ -168,6 +168,36 @@ case "$PHASE" in
       ship_files resume "$RESUME" . "${RES[@]}"
     fi
     say "   PART=$PART REHEARSAL=$REHEARSAL W4_MODE=$W4_MODE" ;;
+  12-second-model)
+    [ -z "${INPUTS:-}" ] || alarm "INPUTS is not used by $PHASE"
+    if [ -n "${RESUME:-}" ]; then   # a finished generation: only the read runs
+      RES=(); for f in samples.jsonl prompts.jsonl pilot_ids.json gate_pilot.json vector_R.npy vector_R.meta.json; do
+        [ -f "$RESUME/second/$f" ] || alarm "RESUME has no second/$f"; RES+=("second/$f"); done
+      # The pod would skip the read if these fail, after paying for the setup: check them here.
+      # The read's feats.npz is about 0.8 GB and copies back at about 1 MB/s; the measured resumed run is about
+      # 15 min of setup, 15 min of read and 5 min of packaging. Refuse settings that would lose it again.
+      [ "$STOP_GRACE_S" -ge 3600 ] || alarm "a 12-second-model resume needs STOP_GRACE_S >= 3600 for the copy-back"
+      [ $(( POD_START + $(awk -v c="$CAP" -v r="$RATE" 'BEGIN{printf "%d", c/r*3600}') - $(date +%s) )) -ge 7200 ] \
+        || alarm "a 12-second-model resume needs at least 2 h before the spend cap (setup, read, packaging, copy-back)"
+      python3 -I - "$RESUME/second" "$PROJ/12-second-model/generate_second.py" <<'PY' || alarm "RESUME is not a finished generation (see above)"
+import json, re, sys
+d, gen = sys.argv[1], open(sys.argv[2]).read()
+need = 256 + int(re.search(r"^N_PILOT, N_EXTRA, K, EARLY = \d+, (\d+),", gen, re.M).group(1))
+gate = json.load(open(f"{d}/gate_pilot.json"))
+ids = {json.loads(l)["base_id"] for l in open(f"{d}/samples.jsonl") if l.strip()}
+pids = {json.loads(l)["id"] for l in open(f"{d}/prompts.jsonl") if l.strip()}
+if ids - pids:
+    print(f"{len(ids - pids)} sampled questions have no prompt row"); sys.exit(1)
+shape = json.load(open(f"{d}/vector_R.meta.json"))["shape"]
+print(f"gate ok={gate.get('ok')}, {len(ids)} of {need} questions, vector {shape}")
+sys.exit(0 if gate.get("ok") is True and len(ids) == need and shape == [80, 8192] else 1)
+PY
+      fresh second
+      ship_files resume "$RESUME" . "${RES[@]}"
+      pod "touch /workspace/rep/second/RESUMED" || alarm "could not mark the resume"
+    else
+      pod "rm -f /workspace/rep/second/RESUMED" || alarm "could not clear an old resume marker"
+    fi ;;
   *) [ -z "${INPUTS:-}${RESUME:-}" ] || alarm "INPUTS and RESUME are not used by $PHASE" ;;
 esac
 pod "set -e; cd /workspace/rep; rm -rf code.new; mkdir code.new; tar --no-same-owner -xzf code.tgz -C code.new

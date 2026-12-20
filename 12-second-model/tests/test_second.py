@@ -163,3 +163,30 @@ def test_incomplete_read_is_not_scored(tmp_path):
     m = json.load(open(mp)); m["complete"] = False; json.dump(m, open(mp, "w"))
     out = A.analyse(run)
     assert out["status"].startswith("incomplete: the read") and "N0" not in out
+
+
+def _stage_names(rep, resumed):
+    """The stage names run_stages calls, with stage() stubbed out."""
+    os.makedirs(os.path.join(rep, "second"), exist_ok=True)
+    os.makedirs(os.path.join(rep, "code"), exist_ok=True)
+    os.symlink(os.path.dirname(HERE), os.path.join(rep, "code", "eval-awareness"))
+    if resumed:
+        open(os.path.join(rep, "second", "RESUMED"), "w").close()
+    else:
+        open(os.path.join(rep, "second", "samples.jsonl"), "w").write("{}\n")   # a partial run left behind
+    script = f"""
+set -e
+REP={rep}; M={rep}/models; CAP_END_EPOCH=$(( $(date +%s) + 36000 ))
+. {os.path.join(HERE, "stages.sh")}
+SM={rep}/second
+stage() {{ echo "$1"; }}
+run_stages
+"""
+    return subprocess.run(["bash", "-c", script], capture_output=True, text=True, check=True).stdout.split()
+
+
+def test_resume_runs_only_the_read(tmp_path):
+    full = _stage_names(str(tmp_path / "a"), resumed=False)
+    assert {"pilot", "gate_pilot", "vector", "main", "package_gen", "read", "package"} <= set(full)
+    short = _stage_names(str(tmp_path / "b"), resumed=True)
+    assert short == ["env", "weights", "selftest", "realcheck", "adapter", "read", "package"]
