@@ -409,3 +409,17 @@ def test_unpack_rejects_sparse_members(tmp_path):
     _tgz(tmp_path / "r.tgz", [("labels.jsonl", tarfile.GNUTYPE_SPARSE, "")])
     with pytest.raises(ValueError):
         unpack_results.unpack(str(tmp_path / "r.tgz"), str(tmp_path / "out"))
+
+
+def test_unpack_accepts_the_second_model_and_heidari_files(tmp_path):
+    import unpack_results
+    names = ["second/samples.jsonl", "second/prompts.jsonl", "second/pilot_ids.json", "second/gate_pilot.json", "second/meta.json",
+             "second/feats.npz", "second/vector_R.npy", "second/vector_R.meta.json", "pip_freeze_R.txt",
+             "heidari/prompts.jsonl", "heidari/states.npz", "heidari/meta.json", "stage_gate_pilot.log"]
+    _tgz(tmp_path / "r.tgz", [(n, tarfile.REGTYPE, b"x") for n in names])
+    unpack_results.unpack(str(tmp_path / "r.tgz"), str(tmp_path / "out"))
+    assert all((tmp_path / "out" / n).exists() for n in names)
+    for bad in ("second/run.sh", "heidari/../labels.jsonl", "second/feats.npz.py", "vector_R.npy"):
+        _tgz(tmp_path / "b.tgz", [(bad, tarfile.REGTYPE, b"x")])
+        with pytest.raises(ValueError):
+            unpack_results.unpack(str(tmp_path / "b.tgz"), str(tmp_path / "bad"))

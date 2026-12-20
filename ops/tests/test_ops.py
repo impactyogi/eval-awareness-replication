@@ -257,6 +257,30 @@ run_stages() { stage generate 600 1 step_gen; }
     assert "GPU idle" in pod.failed()
 
 
+def test_stages_file_setting_M_keeps_guard_state(make_pod, tmp_path):
+    (tmp_path / "gpu_util").write_text("0\n")
+    stages = """
+M=/nonexistent/models
+step_gen() { sleep 300; }
+run_stages() { stage generate 600 1 step_gen; }
+"""
+    pod = make_pod(stages, GPU_IDLE_S=3)
+    assert pod.wait(pod.stopped, timeout=20)
+    assert "GPU idle" in pod.failed()
+
+
+def test_stage_functions_see_the_stages_files_own_M(make_pod):
+    stages = """
+M=/x/models
+LATE=$M/wood
+step_a() { echo "$M $LATE" > "$REP/seen"; }
+run_stages() { stage a 60 0 step_a; }
+"""
+    pod = make_pod(stages)
+    assert pod.wait(lambda: (pod.rep / "DONE").exists(), timeout=20)
+    assert (pod.rep / "seen").read_text().split() == ["/x/models", "/x/models/wood"]
+
+
 def test_idle_gpu_in_cpu_stage_is_fine(make_pod, tmp_path):
     (tmp_path / "gpu_util").write_text("0\n")
     stages = """
