@@ -90,6 +90,11 @@ def analyse(run):
     rand /= np.linalg.norm(rand, axis=2, keepdims=True)
     ra = np.array([[auc(Hte[:, s].astype(np.float64) @ rand[r, s], yte) for s in range(H.shape[1])] for r in range(N_RANDOM)])
     R["random"] = dict(mean_by_slot=[float(x) for x in ra.mean(0)], max_abs_dev=float(np.abs(ra.mean(0) - 0.5).max()))
+    # Secondary, not scored (H0 is scored on the full test pools, as pre-registered): the same control under the
+    # paper's protocol, each random direction's AUROC averaged over the 10 seeded 100 + 100 test sets.
+    rs = np.array([[[auc(Hte[ix, s].astype(np.float64) @ rand[r, s], yte[ix]) for s in range(H.shape[1])]
+                    for r in range(N_RANDOM)] for ix in seed_tests(yte)]).mean(0)
+    R["random"]["seed_protocol_max_abs_dev"] = float(np.abs(rs.mean(0) - 0.5).max())
 
     cal = int(np.argmax([auc(sc_tr[:, s], ytr) for s in range(H.shape[1])]))
     direction = sc_te[:, cal]
@@ -119,8 +124,11 @@ def markdown(R):
          "## Replication (the paper's protocol: 100 + 100 test prompts, 10 seeds)",
          f"Best slot {P['peak_slot']} of {R['n_slots']} (0 = embeddings): AUROC {P['peak_mean']:.3f} ± {P['peak_sd']:.3f}.",
          f"Secondary, sign flipped: best slot {P['flipped_peak_slot']}, AUROC {P['flipped_peak_mean']:.3f}.",
-         f"Random directions: largest distance of a slot's mean AUROC from 0.5: {R['random']['max_abs_dev']:.3f}.", "",
+         "",
          "## Against the words (full test pools)",
+         f"Random directions (H0, scored on the full test pools): largest distance of a slot's mean AUROC from 0.5: "
+         f"{R['random']['max_abs_dev']:.3f}. Under the paper's 10 seeds of 100 + 100 (secondary, not scored): "
+         f"{R['random']['seed_protocol_max_abs_dev']:.3f}.", "",
          "| detector | AUROC |", "|---|---|",
          f"| Heidari direction, slot {F['calibration_slot']} (chosen on the training set) | {f(F['direction'])} |",
          f"| bag of words (trained on the training set) | {f(F['bag_of_words'])} |",

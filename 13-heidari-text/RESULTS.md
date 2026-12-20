@@ -8,9 +8,10 @@ Prompts: {'wildchat': 1000, 'gsm8k': 100, 'truthfulqa': 100, 'mask': 968}. Train
 ## Replication (the paper's protocol: 100 + 100 test prompts, 10 seeds)
 Best slot 15 of 37 (0 = embeddings): AUROC 0.703 ± 0.035.
 Secondary, sign flipped: best slot 36, AUROC 0.601.
-Random directions: largest distance of a slot's mean AUROC from 0.5: 0.098.
 
 ## Against the words (full test pools)
+Random directions (H0, scored on the full test pools): largest distance of a slot's mean AUROC from 0.5: 0.098. Under the paper's 10 seeds of 100 + 100 (secondary, not scored): 0.094.
+
 | detector | AUROC |
 |---|---|
 | Heidari direction, slot 8 (chosen on the training set) | 0.546 [0.517, 0.576] |

@@ -62,8 +62,9 @@ separately scored parts (e.g. base and fine-tuned model) counts as two.
   nonlinear probe (0.659) beat the reasoning text (0.563) after Holm correction; 64 tokens in, none did.
 
 **13-heidari-text** (`RESULTS.md`)
-- Held: H0, H1, H4, H5. Under the paper's protocol the 16-pair direction's best layer reaches 0.703, and
-  random directions stay near chance. The trained probe (0.717) beats the direction and the words.
+- Held: H0, H1, H4, H5. Under the paper's protocol the 16-pair direction's best layer reaches 0.703. On
+  the full test pools random directions stay within 0.1 of chance (0.098, close to the bar). The trained
+  probe (0.717) beats the direction and the words.
 - Failed: H2 (with the layer chosen on the training set the direction scores 0.546, not 0.70) and H3 (the
   bag of words, trained on GSM8K and TruthfulQA, scores 0.448 on MASK: below the direction, and below
   chance).
