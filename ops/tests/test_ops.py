@@ -210,6 +210,22 @@ run_stages() { stage quick 30 0 step_quick; }
     assert not (pod.rep / "STOP_OK").exists()
 
 
+def test_status_reports_done_time_and_fetch_wait(make_pod):
+    stages = """
+step_quick() { true; }
+run_stages() { stage quick 30 0 step_quick; }
+"""
+    pod = make_pod(stages, STOP_GRACE_S=3600)
+    assert pod.wait(lambda: pod.status().get("done") == 1)
+    st = pod.status()
+    assert st["stop_grace_s"] == 3600 and abs(st["done_ts"] - st["ts"]) < 30
+
+
+def test_pod_still_stops_without_a_working_timeout_binary(make_pod):
+    pod = make_pod(OK_STAGES, TIMEOUT="/nonexistent/timeout")
+    assert pod.wait(pod.stopped, timeout=30)
+
+
 # G1: the 28 Nov incident (first stage fails, pod must stop instead of idling)
 
 def test_env_stage_failure_stops_pod_fast(make_pod):
@@ -485,13 +501,35 @@ def test_monitor_alarms_if_a_finished_pod_does_not_stop():
     now = 1_000_000
     ev, mem, _ = _ev(_st(now, done=1), now, {})
     assert not [l for l, _ in _levels(ev) if l == "ALARM"]
-    late = now + monitor_eval.DONE_STOP_S
+    late = now + 3600 + monitor_eval.DONE_STOP_MARGIN_S
     ev, _, _ = _ev(_st(late - 1, done=1), late - 1, mem)
     assert ("ALARM", "done_not_stopped") not in _levels(ev)
     ev, _, _ = _ev(_st(late, done=1), late, mem)
     assert ("ALARM", "done_not_stopped") in _levels(ev)
     ev, _, _ = _ev(_st(late, done=1, stop_ok=1), late, mem)
     assert ("ALARM", "done_not_stopped") not in _levels(ev)
+
+
+def test_monitor_done_alarm_follows_the_pods_fetch_wait_and_done_time():
+    now = 1_000_000
+    # a longer fetch wait: no alarm while the pod is still waiting as designed
+    _, mem, _ = _ev(_st(now, done=1, stop_grace_s=7200), now, {})
+    t = now + 3600 + monitor_eval.DONE_STOP_MARGIN_S
+    ev, _, _ = _ev(_st(t, done=1, stop_grace_s=7200), t, mem)
+    assert ("ALARM", "done_not_stopped") not in _levels(ev)
+    t = now + 7200 + monitor_eval.DONE_STOP_MARGIN_S
+    ev, _, _ = _ev(_st(t, done=1, stop_grace_s=7200), t, mem)
+    assert ("ALARM", "done_not_stopped") in _levels(ev)
+    # a monitor started late measures from when DONE was written, not from when it first looked
+    t = now + 3600 + monitor_eval.DONE_STOP_MARGIN_S
+    ev, _, _ = _ev(_st(t, done=1, done_ts=now), t, {})
+    assert ("ALARM", "done_not_stopped") in _levels(ev)
+    # a done time in the future is ignored, and a huge claimed wait is capped
+    ev, _, _ = _ev(_st(t, done=1, done_ts=t + 10**6), t, {})
+    assert ("ALARM", "done_not_stopped") not in _levels(ev)
+    t2 = now + monitor_eval.MAX_GRACE_S + monitor_eval.DONE_STOP_MARGIN_S
+    ev, _, _ = _ev(_st(t2, done=1, done_ts=now, stop_grace_s=10**9), t2, {})
+    assert ("ALARM", "done_not_stopped") in _levels(ev)
 
 
 def test_monitor_terminal_after_stop():
