@@ -21,7 +21,8 @@
 #      detection stage was lost.
 #      READ_MODEL=organism reads the fine-tuned model's activations (the paper's setting);
 #      it needs DIRECTION=path/sysprompt.npz from a base run, shipped and sha256-checked.
-#      STOP_GRACE_S (default 600): seconds the pod waits for FETCHED before stopping itself.
+#      STOP_GRACE_S (default 3600): seconds the pod waits for FETCHED before stopping itself. Downloads
+#      from pods run at about 1 MB/s, so a 1 GB results.tgz needs about 17 min; the cap still bounds the wait.
 # Per phase (every file below is shipped as one sha256-checked tarball; private files never enter the repo):
 #   04-natural-awareness, 06-logit-monitor: INPUTS=<dir with wildchat, bbh, bbh_style .jsonl> (the week 2 prompts).
 #   07-fortress: INPUTS=<dir with wildchat, fortress_adv, fortress_benign, fortress_step2 .jsonl>.
@@ -127,7 +128,7 @@ matching() {
 }
 
 PHASE=${STAGES%%/*}
-STOP_GRACE_S=${STOP_GRACE_S:-600}; PART=${PART:-}; REHEARSAL=${REHEARSAL:-0}; W4_MODE=${W4_MODE:-main}; T_BATCH=${T_BATCH:-48}
+STOP_GRACE_S=${STOP_GRACE_S:-3600}; PART=${PART:-}; REHEARSAL=${REHEARSAL:-0}; W4_MODE=${W4_MODE:-main}; T_BATCH=${T_BATCH:-48}
 case "$STOP_GRACE_S" in ''|*[!0-9]*) alarm "STOP_GRACE_S must be a whole number of seconds";; esac
 case "$T_BATCH" in ''|*[!0-9]*) alarm "T_BATCH must be a whole number";; esac
 case "$REHEARSAL" in 0|1) ;; *) alarm "REHEARSAL must be 0 or 1";; esac
