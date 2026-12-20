@@ -7,3 +7,7 @@ results/*
 results_smoke/
 data/
 *.log
+
+# per-sample results unpacked locally (never committed)
+second/
+heidari/
