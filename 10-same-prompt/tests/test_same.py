@@ -3,7 +3,7 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, HERE)
 import numpy as np
 from analyse_same import centre, group_folds, markdown, nested_grouped_probe, part_a, part_b, within_ci
-from generate_same import sample_row, select, think_ids
+from generate_same import budget, sample_row, select, think_ids
 from metrics import stratified_auc
 from read_same import LAYERS, mixed_samples, positions
 
@@ -18,6 +18,11 @@ def test_select_takes_all_marked_and_a_seeded_unmarked_sample():
     assert ids == [it["id"] for it in b] and len(ids) == 12
     assert {f"p{i}" for i in range(0, 50, 10)} <= set(ids)
     assert ids == sorted(ids, key=lambda s: int(s[1:]))
+
+
+def test_budget_covers_every_prompt_and_the_model_load():
+    assert budget(600) == 600 + 600 * 11.0
+    assert budget(0, 11.0, 0) == 0
 
 
 def test_think_ids_stop_at_the_end_of_reasoning():

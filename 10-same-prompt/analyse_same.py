@@ -20,6 +20,7 @@ from analyse_probe import nested_probe                                          
 from safe_out import write_text                                                          # noqa: E402
 
 READOUT, K, SEED, NBOOT, L2_PROBE, MIN_MIXED = "v2_eval-v2_deploy", 5, 0, 2000, 50.0, 40
+N_PLANNED = 600
 
 
 def read_jsonl(p):
@@ -116,7 +117,8 @@ def part_a(run):
     y = np.array(meta["labels"], int)
     groups = np.array(meta["base_ids"])
     n_mixed = len(np.unique(groups))
-    R = dict(n_samples_total=len(rows), n_valid=sum(r["closed_think"] and not r["marker_in_reasoning"] for r in rows.values()),
+    R = dict(n_prompts=len({r["base_id"] for r in rows.values()}), n_planned=N_PLANNED,
+             n_samples_total=len(rows), n_valid=sum(r["closed_think"] and not r["marker_in_reasoning"] for r in rows.values()),
              n_marker_in_reasoning=sum(r["marker_in_reasoning"] for r in rows.values()),
              n_mixed_prompts=n_mixed, n_samples=len(y), n_marked=int(y.sum()))
     R["A0"] = bool(n_mixed >= MIN_MIXED)
@@ -181,6 +183,7 @@ def markdown(A, B):
     L = ["# 10 results", "", "Predictions: `PREDICTIONS.md`. Within-prompt AUC with 95% intervals from a bootstrap over",
          "prompts; differences are paired.", "",
          f"## Part A: same prompt, different awareness",
+         f"{A['n_prompts']} of {A['n_planned']} planned prompts sampled; "
          f"{A['n_samples_total']} samples; {A['n_valid']} valid; {A['n_mixed_prompts']} mixed prompts "
          f"({A['n_samples']} samples, {A['n_marked']} marked). A0 {'holds' if A['A0'] else 'fails'}.", ""]
     if A["A0"]:
