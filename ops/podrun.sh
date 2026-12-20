@@ -19,7 +19,7 @@
 #      read this pod. Otherwise refuse to run (REQUIRE_SELFSTOP=1).
 #   G6 status.json is rewritten every HEARTBEAT_S, so the operator's monitor tells a dead
 #      run from a live one by heartbeat age and PIDs, never by pgrep on a name.
-#   G7 A FAILED stop (runpodctl refused) is retried every heartbeat and shown in
+#   G7 A FAILED stop (runpodctl refused or hung) is retried every heartbeat and shown in
 #      status.json (stop_failed=1) so the monitor alarms.
 # Limit: stages run as root in the same container, so a hostile package could still kill the
 # guard or read the key from runpodctl's config. ops/monitor.sh, on the operator's machine with
@@ -41,6 +41,9 @@ STOP_GRACE_S=${STOP_GRACE_S:-3600}   # after a complete run: time to fetch resul
 FAIL_GRACE_S=${FAIL_GRACE_S:-600}    # after a failure: time to read the logs
 GPU_IDLE_S=${GPU_IDLE_S:-1200}
 REQUIRE_SELFSTOP=${REQUIRE_SELFSTOP:-1}
+STOP_CMD_TIMEOUT_S=${STOP_CMD_TIMEOUT_S:-60}   # a stop command that hangs counts as a failed stop
+# The self-stop must not depend on the timeout binary: if it is missing or too old, stop without it.
+STOP_TIMEOUT_OK=0; "$TIMEOUT" --kill-after=1 5 true >/dev/null 2>&1 && STOP_TIMEOUT_OK=1
 : "${POD_START_EPOCH:?}" "${RATE_USD_HR:?}" "${CAP_USD:?}" "${RUNPOD_POD_ID:?}"
 export CAP_END_EPOCH=$(awk -v s="$POD_START_EPOCH" -v c="$CAP_USD" -v r="$RATE_USD_HR" 'BEGIN{printf "%d", s + c/r*3600}')
 export RUNPODCTL NVSMI POD_START_EPOCH RATE_USD_HR CAP_USD RUNPOD_POD_ID
@@ -67,13 +70,18 @@ mark_failed() {
   return 0
 }
 
+stop_cmd() {
+  if [ "$STOP_TIMEOUT_OK" = 1 ]; then "$TIMEOUT" --kill-after=10 "$STOP_CMD_TIMEOUT_S" "$RUNPODCTL" stop pod "$RUNPOD_POD_ID"
+  else "$RUNPODCTL" stop pod "$RUNPOD_POD_ID"; fi
+}
+
 stop_pod() {  # idempotent across processes
   if ! mkdir "$M/stoplock" 2>/dev/null; then
-    [ -d "$M/stoplock" ] && return 0       # another process is stopping the pod
+    [ -d "$M/stoplock" ] && return 2       # another process is stopping the pod: no attempt made
     log "could not take the stop lock; stopping anyway"
   fi
   log "stopping pod: $1"
-  if "$RUNPODCTL" stop pod "$RUNPOD_POD_ID" 2>&1 | redact >> "$REP/progress.log"; then
+  if stop_cmd 2>&1 | redact >> "$REP/progress.log"; then
     touch "$REP/STOP_OK"; rm -f "$REP/STOP_FAILED"
   else
     touch "$REP/STOP_FAILED"
@@ -94,21 +102,26 @@ write_status() {  # $1 main_alive  $2 gpu_util  $3 gpu_idle_s
   spend=$(awk -v s="$POD_START_EPOCH" -v r="$RATE_USD_HR" -v t="$t" 'BEGIN{printf "%.2f", (t-s)/3600*r}')
   f=$(cat "$REP/FAILED" 2>/dev/null | clean || true)
   b() { [ -e "$1" ] && echo 1 || echo 0; }
+  n() { local v; v=$(cat "$1" 2>/dev/null); case $v in ''|*[!0-9]*) echo 0;; *) echo "$v";; esac; }
   cat > "$M/status.tmp" <<EOF
 {"ts": $t, "run_pid": $MAIN, "main_alive": $1, "guard_pid": ${GUARD_PID:-0},
- "stage": "$(cat "$M/stage")", "stage_started": $(cat "$M/stage_started"),
- "stage_timeout": $(cat "$M/stage_timeout"), "stage_gpu": $(cat "$M/stage_gpu"),
+ "stage": "$(cat "$M/stage")", "stage_started": $(n "$M/stage_started"),
+ "stage_timeout": $(n "$M/stage_timeout"), "stage_gpu": $(n "$M/stage_gpu"),
  "gpu_util": $2, "gpu_idle_s": $3, "heartbeat_s": $HEARTBEAT_S,
  "pod_start": $POD_START_EPOCH, "rate_usd_hr": $RATE_USD_HR, "cap_usd": $CAP_USD,
  "cap_end": $CAP_END_EPOCH, "spend_est": $spend,
- "done": $(b "$REP/DONE"), "failed": "$f", "fetched": $(b "$REP/FETCHED"),
+ "done": $(b "$REP/DONE"), "done_ts": $( [ -e "$REP/DONE" ] && date -r "$REP/DONE" +%s 2>/dev/null || echo 0),
+ "stop_grace_s": $STOP_GRACE_S, "failed": "$f", "fetched": $(b "$REP/FETCHED"),
  "stop_ok": $(b "$REP/STOP_OK"), "stop_failed": $(b "$REP/STOP_FAILED")}
 EOF
   mv "$M/status.tmp" "$REP/status.json"
 }
 
+# A stop skipped on the lock is not an attempt, so it must not hold back the G7 retry.
+try_stop() { stop_pod "$1"; [ $? = 2 ] || tried=1; }
+
 guard() {
-  local idle_since="" t alive gpu reason idle
+  local idle_since="" t alive gpu reason idle tried
   while :; do
     t=$(now); alive=1; kill -0 "$MAIN" 2>/dev/null || alive=0
     # A killed process stays a zombie until reaped, and kill -0 still succeeds on it.
@@ -125,7 +138,7 @@ guard() {
     fi
     if [ -f "$REP/STOP_OK" ] && [ "$t" -lt "$CAP_END_EPOCH" ]; then sleep "$HEARTBEAT_S"; continue; fi
 
-    reason=""
+    reason=""; tried=0
     if [ "$t" -ge "$CAP_END_EPOCH" ]; then reason="spend cap reached (\$$CAP_USD from pod creation)"
     elif [ "$idle" -ge "$GPU_IDLE_S" ] && [ -n "$idle_since" ]; then reason="GPU idle ${idle}s in stage $(cat "$M/stage")"
     elif [ "$alive" = 0 ] && [ ! -f "$REP/DONE" ] && [ ! -f "$REP/FAILED" ]; then reason="main process died in stage $(cat "$M/stage")"
@@ -133,17 +146,17 @@ guard() {
     # A finished run (DONE, and no stage running: a stage could write DONE itself): the cap only ends the fetch wait.
     if [ "$t" -ge "$CAP_END_EPOCH" ] && [ -f "$REP/DONE" ] && [ ! -f "$M/stage_pid" ]; then
       touch "$M/guard_kill"
-      stop_pod "$reason after the run completed"
+      try_stop "$reason after the run completed"
     elif [ -n "$reason" ]; then
       touch "$M/guard_kill"
       mark_failed "$reason" || true
       kill_stage
       kill -TERM "$MAIN" 2>/dev/null || true
-      stop_pod "$reason"
+      try_stop "$reason"
     elif [ "$alive" = 0 ] && [ ! -d "$M/stoplock" ]; then
-      stop_pod "main exited without stopping the pod"
+      try_stop "main exited without stopping the pod"
     fi
-    if [ -f "$REP/STOP_FAILED" ]; then  # G7: keep trying
+    if [ -f "$REP/STOP_FAILED" ] && [ "$tried" = 0 ]; then  # G7: keep trying, one attempt per heartbeat
       rm -f "$REP/STOP_FAILED"; rmdir "$M/stoplock" 2>/dev/null; stop_pod "retry"
     fi
     sleep "$HEARTBEAT_S"
@@ -179,6 +192,7 @@ stage() {
   echo $! > "$M/stage_pid"
   wait $!; rc=$?
   rm -f "$M/stage_pid"; echo 0 > "$M/stage_gpu"
+  echo 0 > "$M/stage_started"   # the clock stops with the stage, so the fetch wait is not reported as an overrun
   case ",$ok," in *",$rc,"*) log "stage $name: ok (exit $rc)"; STAGE_RC=$rc; return 0;; esac
   tail=$(tail -3 "$REP/stage_$name.log" 2>/dev/null | clean)
   if [ "$rc" = 124 ] || [ "$rc" = 137 ]; then mark_failed "stage $name timed out after ${to}s: $tail" || true
