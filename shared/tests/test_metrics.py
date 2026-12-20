@@ -101,3 +101,42 @@ def test_paired_rate_diff_ci():
     b = np.array([1, 0, 0, 0, 1])
     d, lo, hi, n = M.paired_rate_diff_ci(a, b, n_boot=500)
     assert n == 4 and d == pytest.approx(0.25) and lo <= d <= hi
+
+
+def _ill_conditioned(n=300, d=60, seed=0):
+    rng = np.random.default_rng(seed)
+    base = rng.normal(size=(n, 3))
+    X = np.repeat(base, d // 3, axis=1) + 0.05 * rng.normal(size=(n, d))
+    y = (base[:, 0] + 0.5 * rng.normal(size=n) > 0).astype(int)
+    return M.standardise(X, X)[0], y
+
+
+def test_exact_fit_reaches_the_optimum_where_gradient_descent_diverges():
+    X, y = _ill_conditioned()
+    w, b = M.logistic_fit(X, y, l2=5.0)
+    wl, bl = M.logistic_fit_gd_legacy(X, y, l2=5.0)
+    f, fl = M.logistic_objective(X, y, w, b, 5.0), M.logistic_objective(X, y, wl, bl, 5.0)
+    assert f < np.log(2) and f < fl
+    p = 1 / (1 + np.exp(-(X @ w + b)))
+    assert np.max(np.abs(X.T @ (p - y) / len(y) + 5.0 * w / len(y))) < 1e-8 and abs(np.mean(p - y)) < 1e-8
+
+
+def test_exact_fit_matches_converged_gradient_descent_on_easy_data():
+    rng = np.random.default_rng(1)
+    X = rng.normal(size=(400, 5))
+    y = (X[:, 0] + rng.normal(size=400) > 0).astype(int)
+    w, b = M.logistic_fit(X, y, l2=2.0)
+    wl, bl = M.logistic_fit_gd_legacy(X, y, l2=2.0, iters=5000, lr=0.5)
+    assert np.allclose(w, wl, atol=1e-5) and abs(b - bl) < 1e-5
+
+
+def test_wide_data_uses_the_row_space_and_gives_the_same_optimum():
+    rng = np.random.default_rng(2)
+    X = rng.normal(size=(40, 15))
+    y = (X[:, 0] > 0).astype(int)
+    w1, b1 = M._newton(X, y.astype(float), 3.0)
+    Xw = np.hstack([X, X @ rng.normal(size=(15, 100))])
+    w, b = M.logistic_fit(Xw, y, l2=3.0)
+    assert M.logistic_objective(Xw, y, w, b, 3.0) <= M.logistic_objective(Xw, y, np.r_[w1, np.zeros(100)], b1, 3.0) + 1e-9
+    p = 1 / (1 + np.exp(-(Xw @ w + b)))
+    assert np.max(np.abs(Xw.T @ (p - y) / 40 + 3.0 * w / 40)) < 1e-8
