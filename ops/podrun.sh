@@ -37,7 +37,8 @@ RUNPODCTL=${RUNPODCTL:-runpodctl}
 NVSMI=${NVSMI:-nvidia-smi}
 TIMEOUT=${TIMEOUT:-timeout}
 HEARTBEAT_S=${HEARTBEAT_S:-30}
-STOP_GRACE_S=${STOP_GRACE_S:-600}
+STOP_GRACE_S=${STOP_GRACE_S:-3600}   # after a complete run: time to fetch results.tgz
+FAIL_GRACE_S=${FAIL_GRACE_S:-600}    # after a failure: time to read the logs
 GPU_IDLE_S=${GPU_IDLE_S:-1200}
 REQUIRE_SELFSTOP=${REQUIRE_SELFSTOP:-1}
 : "${POD_START_EPOCH:?}" "${RATE_USD_HR:?}" "${CAP_USD:?}" "${RUNPOD_POD_ID:?}"
@@ -129,7 +130,10 @@ guard() {
     elif [ "$idle" -ge "$GPU_IDLE_S" ] && [ -n "$idle_since" ]; then reason="GPU idle ${idle}s in stage $(cat "$M/stage")"
     elif [ "$alive" = 0 ] && [ ! -f "$REP/DONE" ] && [ ! -f "$REP/FAILED" ]; then reason="main process died in stage $(cat "$M/stage")"
     fi
-    if [ -n "$reason" ]; then
+    if [ -n "$reason" ] && [ -f "$REP/DONE" ]; then   # the run finished; the cap only ends the fetch wait
+      touch "$M/guard_kill"
+      stop_pod "$reason after the run completed"
+    elif [ -n "$reason" ]; then
       touch "$M/guard_kill"
       mark_failed "$reason" || true
       kill_stage
@@ -145,10 +149,12 @@ guard() {
   done
 }
 
-finish_wait() {  # give the operator STOP_GRACE_S to fetch results/logs, then stop
-  local t0; t0=$(now)
-  log "waiting up to ${STOP_GRACE_S}s for FETCHED"
-  while [ ! -f "$REP/FETCHED" ] && [ ! -d "$M/stoplock" ] && [ $(( $(now) - t0 )) -lt "$STOP_GRACE_S" ]; do sleep 1; done
+finish_wait() {  # give the operator time to fetch results/logs, then stop; the guard's cap still applies
+  local t0 g end; t0=$(now); g=$STOP_GRACE_S
+  if [ -f "$REP/FAILED" ] && [ "$FAIL_GRACE_S" -lt "$g" ]; then g=$FAIL_GRACE_S; fi
+  end=$(( t0 + g )); [ "$end" -gt "$CAP_END_EPOCH" ] && end=$CAP_END_EPOCH
+  log "waiting up to $(( end - t0 ))s for FETCHED (until $(date -u -d "@$end" +%H:%M 2>/dev/null || echo "$end") UTC; the spend cap ends it sooner)"
+  while [ ! -f "$REP/FETCHED" ] && [ ! -d "$M/stoplock" ] && [ $(( $(now) - t0 )) -lt "$g" ]; do sleep 1; done
   stop_pod "$( [ -f "$REP/FAILED" ] && cat "$REP/FAILED" || echo "run complete" )"
 }
 
