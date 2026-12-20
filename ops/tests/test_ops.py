@@ -23,7 +23,7 @@ FAKE_RUNPODCTL = """#!/bin/bash
 echo "$*" >> "$FAKE_DIR/runpodctl.log"
 case "$1" in
   get)  exit "${FAKE_GET_RC:-0}";;
-  stop) exit "${FAKE_STOP_RC:-0}";;
+  stop) sleep "${FAKE_STOP_SLEEP:-0}"; exit "${FAKE_STOP_RC:-0}";;
   *)    exit 0;;
 esac
 """
@@ -197,6 +197,17 @@ run_stages() { stage quick 7 0 step_quick; }
     late = st["ts"] + 1000
     ev, _, _ = _ev(_st(late, stage="quick", stage_started=st["stage_started"], stage_timeout=7, done=1), late, {})
     assert not [k for _, k in _levels(ev) if k.startswith("overrun")]
+
+
+def test_hanging_stop_command_counts_as_failed_and_is_retried(make_pod):
+    stages = """
+step_quick() { true; }
+run_stages() { stage quick 30 0 step_quick; }
+"""
+    pod = make_pod(stages, FAKE_STOP_SLEEP=300, STOP_CMD_TIMEOUT_S=1)
+    assert pod.wait(lambda: len([c for c in pod.calls() if c.startswith("stop pod")]) >= 2, timeout=30)
+    assert "runpodctl stop FAILED" in (pod.rep / "progress.log").read_text()
+    assert not (pod.rep / "STOP_OK").exists()
 
 
 # G1: the 28 Nov incident (first stage fails, pod must stop instead of idling)
@@ -468,6 +479,19 @@ def test_monitor_stage_overrun_alarms():
     now = 1_000_000
     ev, _, _ = _ev(_st(now, stage_started=now - 4000, stage_timeout=3600), now, {})
     assert ("ALARM", "overrun:generate") in _levels(ev)
+
+
+def test_monitor_alarms_if_a_finished_pod_does_not_stop():
+    now = 1_000_000
+    ev, mem, _ = _ev(_st(now, done=1), now, {})
+    assert not [l for l, _ in _levels(ev) if l == "ALARM"]
+    late = now + monitor_eval.DONE_STOP_S
+    ev, _, _ = _ev(_st(late - 1, done=1), late - 1, mem)
+    assert ("ALARM", "done_not_stopped") not in _levels(ev)
+    ev, _, _ = _ev(_st(late, done=1), late, mem)
+    assert ("ALARM", "done_not_stopped") in _levels(ev)
+    ev, _, _ = _ev(_st(late, done=1, stop_ok=1), late, mem)
+    assert ("ALARM", "done_not_stopped") not in _levels(ev)
 
 
 def test_monitor_terminal_after_stop():
