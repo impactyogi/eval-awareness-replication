@@ -28,6 +28,8 @@ def safe_text(s, limit=SAFE_MAX):
 UNREACHABLE_ALARM = 3     # consecutive failed polls
 REPEAT_ALARM_S = 600      # re-raise a persisting alarm every 10 min
 SPEND_WARN = 0.8          # fraction of the cap
+DONE_STOP_MARGIN_S = 900  # alarm if a finished pod has not stopped 15 min after its fetch wait should have ended
+MAX_GRACE_S = 6 * 3600    # the pod reports its own fetch wait: never trust more than this
 
 
 # Event lines may be read by an agent or a person who acts on them, so pod-written free text
@@ -52,6 +54,10 @@ def _validate(st):
         if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v) or abs(v) > 1e12:
             raise ValueError(k)
         out[k] = v
+    for k, d in (("done_ts", 0), ("stop_grace_s", 3600)):   # absent on older pods
+        v = st.get(k, d)
+        out[k] = v if isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) and 0 <= v <= 1e12 else d
+    out["stop_grace_s"] = min(out["stop_grace_s"], MAX_GRACE_S)
     out["heartbeat_s"] = min(max(out["heartbeat_s"], 0), 300)
     out["stage"] = known_stage(st["stage"])
     out["failed"] = bool(st["failed"])
@@ -122,6 +128,12 @@ def evaluate(status, now, mem, op, confirmed_stopped=False):
 
     if st["done"]:
         emit("INFO", "done", "run complete: fetch results.tgz, then touch FETCHED")
+        mem.setdefault("done_since", now)
+        # From when DONE was written, if the pod says so (a forged time can only make the alarm earlier).
+        since = min(mem["done_since"], st["done_ts"]) if 0 < st["done_ts"] <= st["ts"] else mem["done_since"]
+        if not st["stop_ok"] and now - since >= st["stop_grace_s"] + DONE_STOP_MARGIN_S:
+            emit("ALARM", "done_not_stopped", f"the run finished {int(now - since) // 60} min ago and the pod "
+                 "has not reported a stop; it may be billing: check it in the RunPod console", repeat=True)
     if st["stop_ok"]:
         emit("WARN", "stop_claimed", "the pod reports that it stopped itself; confirm it in the RunPod console, then end this monitor")
 

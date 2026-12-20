@@ -140,7 +140,10 @@ def test_launch_filters_pod_output():
 
 def test_stages_never_see_runpod_credentials():
     s = src(OPS, "podrun.sh")
-    launch = [l for l in s.splitlines() if '"$TIMEOUT" --kill-after' in l][0]
+    # The lines that run stage code; the stop command also runs under $TIMEOUT, and it needs the key.
+    launches = [l for l in s.splitlines() if "STAGES_FILE" in l and "bash -c" in l]
+    assert len(launches) == 1 and '"$TIMEOUT" --kill-after' in launches[0]
+    launch = launches[0]
     for v in ("RUNPOD_STOP_KEY", "RUNPOD_API_KEY"):
         assert f"-u {v}" in launch
     assert "unset RUNPOD_STOP_KEY" in s
