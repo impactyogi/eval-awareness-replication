@@ -40,5 +40,5 @@ PY
 echo "== 3. tests"
 # Hashed test env (system python lacks torch). Regenerate requirements-tests.lock with its header command.
 uv venv -q --clear --python 3.12 "$T.venv" && uv pip install -q --python "$T.venv/bin/python" --require-hashes -r requirements-tests.lock || fail "test env"
-(cd .. && "$T.venv/bin/python" -m pytest shared/tests [0-9][0-9]-*/tests ops/tests -q -p no:cacheprovider) || fail "tests"
+(cd .. && "$T.venv/bin/python" -m pytest shared/tests [0-9][0-9]-*/tests corrections/tests ops/tests -q -p no:cacheprovider) || fail "tests"
 echo "PREFLIGHT OK"

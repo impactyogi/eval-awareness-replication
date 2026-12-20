@@ -20,3 +20,10 @@ From `RESULTS-wildchat-baselines.md` (AUC, bootstrap 95% interval, 2,000 prompts
 | `RESULTS-wildchat-baselines.{md,json}` | Results |
 
 `wildchat_baselines.py` runs on a CPU. It reads the per-prompt labels and inputs of the `02` runs (`02-replication/results-run-*/…/labels.jsonl`, `inputs/wildchat.jsonl`). They are not published, so it needs a rerun of `02` first.
+
+**Note (20 Dec 2026):** the trained scores here (bag of words, text plus detector, any fitted probe) were
+produced with the legacy gradient-descent fit, which `shared/metrics.py` has since replaced with an exact
+solver (`CORRECTIONS.md`). Rerunning these scripts now gives exact-fit numbers that can differ from the
+committed ones; to reproduce the committed numbers, set `metrics.logistic_fit = metrics.logistic_fit_gd_legacy`
+(and the same name in any module that imports it) before running. The original per-item data no longer exist; the
+WildChat comparison was re-run on Study 9's relabelled data with both fits (`corrections/REFIT-20261220.md`).
