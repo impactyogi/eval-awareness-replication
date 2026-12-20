@@ -28,6 +28,7 @@ def safe_text(s, limit=SAFE_MAX):
 UNREACHABLE_ALARM = 3     # consecutive failed polls
 REPEAT_ALARM_S = 600      # re-raise a persisting alarm every 10 min
 SPEND_WARN = 0.8          # fraction of the cap
+DONE_STOP_S = 4500        # a finished pod waits up to 60 min for the fetch; alarm if it has not stopped by 75
 
 
 # Event lines may be read by an agent or a person who acts on them, so pod-written free text
@@ -122,6 +123,10 @@ def evaluate(status, now, mem, op, confirmed_stopped=False):
 
     if st["done"]:
         emit("INFO", "done", "run complete: fetch results.tgz, then touch FETCHED")
+        mem.setdefault("done_since", now)
+        if not st["stop_ok"] and now - mem["done_since"] >= DONE_STOP_S:
+            emit("ALARM", "done_not_stopped", f"the run finished {(now - mem['done_since']) // 60} min ago and the pod "
+                 "has not reported a stop; it may be billing: check it in the RunPod console", repeat=True)
     if st["stop_ok"]:
         emit("WARN", "stop_claimed", "the pod reports that it stopped itself; confirm it in the RunPod console, then end this monitor")
 
