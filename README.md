@@ -29,7 +29,7 @@ Full tables are in `02-replication/results-run-20261203-organism/SUMMARY.md` (fi
 
 ## Scorecard, cost and limitations
 
-- **Scorecard:** [`SCORECARD.md`](SCORECARD.md) lists every pre-registered prediction and its verdict: 76 predictions, 69 scored (51 held, 18 failed), 7 untestable or not run. The misses are of two kinds: near-miss forecasts (e.g. P3, +0.019 against a 0.02 bar) and real findings (e.g. H1b, the base model reads the BBH signal at chance, 0.466).
+- **Scorecard:** [`SCORECARD.md`](SCORECARD.md) lists every pre-registered prediction and its verdict: 82 predictions, 75 scored (55 held, 20 failed), 7 untestable or not run. The misses are of two kinds: near-miss forecasts (e.g. P3, +0.019 against a 0.02 bar) and real findings (e.g. H1b, the base model reads the BBH signal at chance, 0.466).
 - **Cost:** [`COSTS.md`](COSTS.md): about $251.59 in all (about $221.95 RunPod, $29.64 OpenRouter API calls).
 - **Limitations:**
   - The text baseline (bag of words) is trained on the labels; the J-lens and logit monitor are zero-shot. A follow-up trained a probe on the fine-tuned model's activations with the same labels and folds ([`09-trained-probe`](09-trained-probe/RESULTS.md)): it beat the words (AUC 0.923 against 0.875, difference +0.048 [+0.028, +0.069]) and the J-lens (+0.118). A second follow-up held the prompt fixed, answering each of 600 prompts 8 times ([`10-same-prompt`](10-same-prompt/RESULTS.md)): within a prompt the probe scored 0.688 against 0.563 for a bag of words over the model's own reasoning (difference +0.125 [+0.084, +0.167]), while the J-lens scored 0.578; every stored layer beat the text, and a probe on all 9 layers scored 0.726 ([`11-probe-variants`](11-probe-variants/RESULTS.md)). So the activations carry test-awareness information beyond the prompt and the visible reasoning, which the zero-shot detectors do not extract. Both tests used one model and one linear probe. These are corrected numbers: the first report used a fit that did not converge ([`CORRECTIONS.md`](CORRECTIONS.md)).
@@ -55,7 +55,7 @@ One folder per study phase, in the order they ran. Each has a README, its pre-re
 | `10-same-prompt/` | The same prompt answered 8 times: detectors vs the reasoning text within a prompt; Study 9 on BBH (20 Dec) | |
 | `11-probe-variants/` | Study 10's data: every stored layer, an all-layer probe and a nonlinear probe vs the reasoning text (20 Dec) | |
 | `12-second-model/` | Second model family: Nemotron-49B with Hua et al.'s type-hint LoRA, 8 answers per question; trained probe and Hua's direction vs the reasoning text (pre-registered, not yet run) | |
-| `13-heidari-text/` | Heidari et al.'s 16-pair direction on Qwen3-8B, replicated, then against a bag of words and a trained probe on the same prompts (pre-registered, not yet run) | |
+| `13-heidari-text/` | Heidari et al.'s 16-pair direction on Qwen3-8B, replicated, then against a bag of words and a trained probe on the same prompts. Replicates under the paper's protocol (0.703); with the layer chosen on training data 0.546; a trained probe 0.717 (20 Dec) | |
 | `SCORECARD.md`, `COSTS.md`, `CORRECTIONS.md` | Every prediction's verdict; what the runs cost; corrections after publication | Part 5 "What it adds up to" |
 | `shared/` | Modules used by several phases: prompts, lens loading, metrics, safe output | |
 | `corrections/` | The 20 Dec refit: every analysis whose data still exist, with the old and the exact fit side by side | |
