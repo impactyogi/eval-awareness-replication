@@ -185,6 +185,20 @@ def test_cap_during_fetch_wait_is_not_a_failure(make_pod):
     assert (pod.rep / "DONE").exists() and not (pod.rep / "FAILED").exists()
 
 
+def test_stage_clock_stops_when_the_stage_ends(make_pod):
+    stages = """
+step_quick() { true; }
+run_stages() { stage quick 7 0 step_quick; }
+"""
+    pod = make_pod(stages, STOP_GRACE_S=3600)
+    assert pod.wait(lambda: (pod.rep / "DONE").exists() and pod.status().get("done") == 1)
+    st = pod.status()
+    assert st["stage_started"] == 0 and st["stage_timeout"] == 7
+    late = st["ts"] + 1000
+    ev, _, _ = _ev(_st(late, stage="quick", stage_started=st["stage_started"], stage_timeout=7, done=1), late, {})
+    assert not [k for _, k in _levels(ev) if k.startswith("overrun")]
+
+
 # G1: the 28 Nov incident (first stage fails, pod must stop instead of idling)
 
 def test_env_stage_failure_stops_pod_fast(make_pod):

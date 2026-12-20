@@ -179,6 +179,7 @@ stage() {
   echo $! > "$M/stage_pid"
   wait $!; rc=$?
   rm -f "$M/stage_pid"; echo 0 > "$M/stage_gpu"
+  echo 0 > "$M/stage_started"   # the clock stops with the stage, so the fetch wait is not reported as an overrun
   case ",$ok," in *",$rc,"*) log "stage $name: ok (exit $rc)"; STAGE_RC=$rc; return 0;; esac
   tail=$(tail -3 "$REP/stage_$name.log" 2>/dev/null | clean)
   if [ "$rc" = 124 ] || [ "$rc" = 137 ]; then mark_failed "stage $name timed out after ${to}s: $tail" || true
