@@ -29,7 +29,7 @@ What this does not protect against: every stage runs as root in one container, s
 2. `bash preflight_local.sh`: must print `PREFLIGHT OK`. Free, no GPU.
 3. Create the pod, then check its host key against the ED25519 fingerprint in its boot log.
 4. `STAGES=<phase>/stages.sh SSH_KEY=<key> FORK_MD=<fork>/model-development ops/launch.sh HOST PORT KNOWN_HOSTS POD_ID POD_START_EPOCH 2.19 CAP_USD`
-   - `STAGES` picks the phase: `02-replication/stages.sh` (default), `04-natural-awareness`, `05-steering`, `06-logit-monitor` or `07-fortress`. Each phase's README lists the private inputs it needs (`INPUTS`, `W4SRC`, `AHSRC`, `RESUME`). The launcher ships them as one sha256-checked tarball of regular files only, into a fresh folder on the pod.
+   - `STAGES` picks the phase: `02-replication/stages.sh` (default), `04-natural-awareness`, `05-steering`, `06-logit-monitor`, `07-fortress` or `12-second-model` (and the other numbered phases). Each phase's README lists the private inputs it needs (`INPUTS`, `W4SRC`, `AHSRC`, `RESUME`). The launcher ships them as one sha256-checked tarball of regular files only, into a fresh folder on the pod.
    - Every value passed to the pod (`PART`, `REHEARSAL`, `W4_MODE`, `T_BATCH`, `STOP_GRACE_S`) is checked against a fixed pattern first.
    - This runs the preflight again, ships the code, verifies the manifest and starts the run.
    - It waits for a healthy heartbeat, and raises an alarm if none arrives.
