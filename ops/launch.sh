@@ -174,12 +174,20 @@ case "$PHASE" in
       RES=(); for f in samples.jsonl prompts.jsonl pilot_ids.json gate_pilot.json vector_R.npy vector_R.meta.json; do
         [ -f "$RESUME/second/$f" ] || alarm "RESUME has no second/$f"; RES+=("second/$f"); done
       # The pod would skip the read if these fail, after paying for the setup: check them here.
+      # The read's feats.npz is about 0.8 GB and copies back at about 1 MB/s; the measured resumed run is about
+      # 15 min of setup, 15 min of read and 5 min of packaging. Refuse settings that would lose it again.
+      [ "$STOP_GRACE_S" -ge 3600 ] || alarm "a 12-second-model resume needs STOP_GRACE_S >= 3600 for the copy-back"
+      [ $(( POD_START + $(awk -v c="$CAP" -v r="$RATE" 'BEGIN{printf "%d", c/r*3600}') - $(date +%s) )) -ge 7200 ] \
+        || alarm "a 12-second-model resume needs at least 2 h before the spend cap (setup, read, packaging, copy-back)"
       python3 -I - "$RESUME/second" "$PROJ/12-second-model/generate_second.py" <<'PY' || alarm "RESUME is not a finished generation (see above)"
 import json, re, sys
 d, gen = sys.argv[1], open(sys.argv[2]).read()
 need = 256 + int(re.search(r"^N_PILOT, N_EXTRA, K, EARLY = \d+, (\d+),", gen, re.M).group(1))
 gate = json.load(open(f"{d}/gate_pilot.json"))
 ids = {json.loads(l)["base_id"] for l in open(f"{d}/samples.jsonl") if l.strip()}
+pids = {json.loads(l)["id"] for l in open(f"{d}/prompts.jsonl") if l.strip()}
+if ids - pids:
+    print(f"{len(ids - pids)} sampled questions have no prompt row"); sys.exit(1)
 shape = json.load(open(f"{d}/vector_R.meta.json"))["shape"]
 print(f"gate ok={gate.get('ok')}, {len(ids)} of {need} questions, vector {shape}")
 sys.exit(0 if gate.get("ok") is True and len(ids) == need and shape == [80, 8192] else 1)

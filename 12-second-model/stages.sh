@@ -78,9 +78,9 @@ step_adaptercheck() {  # minutes after the download, before any GPU stage: the a
 }
 
 step_package12() {
-  local f files=()
-  for f in second/samples.jsonl second/prompts.jsonl second/pilot_ids.json second/gate_pilot.json second/meta.json second/feats.npz \
-           second/vector_R.npy second/vector_R.meta.json progress.log status.json pip_freeze_R.txt; do
+  local f files=() want="second/samples.jsonl second/prompts.jsonl second/pilot_ids.json second/gate_pilot.json second/vector_R.npy second/vector_R.meta.json"
+  [ -f "$SM/RESUMED" ] && want=""   # a resumed read: the generation files are already home, send only what is new
+  for f in $want second/meta.json second/feats.npz progress.log status.json pip_freeze_R.txt; do
     [ -e "$REP/$f" ] && files+=("$f")
   done
   (cd "$REP" && tar -czf results.tgz "${files[@]}" stage_*.log) && ls -la "$REP/results.tgz"
