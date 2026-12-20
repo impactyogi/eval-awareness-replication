@@ -55,6 +55,7 @@ One folder per study phase, in the order they ran. Each has a README, its pre-re
 | `10-same-prompt/` | The same prompt answered 8 times: detectors vs the reasoning text within a prompt; Study 9 on BBH (20 Dec) | |
 | `11-probe-variants/` | Study 10's data: every stored layer, an all-layer probe and a nonlinear probe vs the reasoning text (20 Dec) | |
 | `12-second-model/` | Second model family: Nemotron-49B with Hua et al.'s type-hint LoRA, 8 answers per question; trained probe and Hua's direction vs the reasoning text (pre-registered, not yet run) | |
+| `13-heidari-text/` | Heidari et al.'s 16-pair direction on Qwen3-8B, replicated, then against a bag of words and a trained probe on the same prompts (pre-registered, not yet run) | |
 | `SCORECARD.md`, `COSTS.md`, `CORRECTIONS.md` | Every prediction's verdict; what the runs cost; corrections after publication | Part 5 "What it adds up to" |
 | `shared/` | Modules used by several phases: prompts, lens loading, metrics, safe output | |
 | `corrections/` | The 20 Dec refit: every analysis whose data still exist, with the old and the exact fit side by side | |
