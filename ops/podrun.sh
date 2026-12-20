@@ -19,7 +19,7 @@
 #      read this pod. Otherwise refuse to run (REQUIRE_SELFSTOP=1).
 #   G6 status.json is rewritten every HEARTBEAT_S, so the operator's monitor tells a dead
 #      run from a live one by heartbeat age and PIDs, never by pgrep on a name.
-#   G7 A FAILED stop (runpodctl refused) is retried every heartbeat and shown in
+#   G7 A FAILED stop (runpodctl refused or hung) is retried every heartbeat and shown in
 #      status.json (stop_failed=1) so the monitor alarms.
 # Limit: stages run as root in the same container, so a hostile package could still kill the
 # guard or read the key from runpodctl's config. ops/monitor.sh, on the operator's machine with
@@ -41,6 +41,7 @@ STOP_GRACE_S=${STOP_GRACE_S:-3600}   # after a complete run: time to fetch resul
 FAIL_GRACE_S=${FAIL_GRACE_S:-600}    # after a failure: time to read the logs
 GPU_IDLE_S=${GPU_IDLE_S:-1200}
 REQUIRE_SELFSTOP=${REQUIRE_SELFSTOP:-1}
+STOP_CMD_TIMEOUT_S=${STOP_CMD_TIMEOUT_S:-60}   # a stop command that hangs counts as a failed stop
 : "${POD_START_EPOCH:?}" "${RATE_USD_HR:?}" "${CAP_USD:?}" "${RUNPOD_POD_ID:?}"
 export CAP_END_EPOCH=$(awk -v s="$POD_START_EPOCH" -v c="$CAP_USD" -v r="$RATE_USD_HR" 'BEGIN{printf "%d", s + c/r*3600}')
 export RUNPODCTL NVSMI POD_START_EPOCH RATE_USD_HR CAP_USD RUNPOD_POD_ID
@@ -73,7 +74,7 @@ stop_pod() {  # idempotent across processes
     log "could not take the stop lock; stopping anyway"
   fi
   log "stopping pod: $1"
-  if "$RUNPODCTL" stop pod "$RUNPOD_POD_ID" 2>&1 | redact >> "$REP/progress.log"; then
+  if "$TIMEOUT" --kill-after=10 "$STOP_CMD_TIMEOUT_S" "$RUNPODCTL" stop pod "$RUNPOD_POD_ID" 2>&1 | redact >> "$REP/progress.log"; then
     touch "$REP/STOP_OK"; rm -f "$REP/STOP_FAILED"
   else
     touch "$REP/STOP_FAILED"
