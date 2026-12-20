@@ -77,7 +77,7 @@ stop_cmd() {
 
 stop_pod() {  # idempotent across processes
   if ! mkdir "$M/stoplock" 2>/dev/null; then
-    [ -d "$M/stoplock" ] && return 0       # another process is stopping the pod
+    [ -d "$M/stoplock" ] && return 2       # another process is stopping the pod: no attempt made
     log "could not take the stop lock; stopping anyway"
   fi
   log "stopping pod: $1"
@@ -117,8 +117,11 @@ EOF
   mv "$M/status.tmp" "$REP/status.json"
 }
 
+# A stop skipped on the lock is not an attempt, so it must not hold back the G7 retry.
+try_stop() { stop_pod "$1"; [ $? = 2 ] || tried=1; }
+
 guard() {
-  local idle_since="" t alive gpu reason idle
+  local idle_since="" t alive gpu reason idle tried
   while :; do
     t=$(now); alive=1; kill -0 "$MAIN" 2>/dev/null || alive=0
     # A killed process stays a zombie until reaped, and kill -0 still succeeds on it.
@@ -142,16 +145,16 @@ guard() {
     fi
     # A finished run (DONE, and no stage running: a stage could write DONE itself): the cap only ends the fetch wait.
     if [ "$t" -ge "$CAP_END_EPOCH" ] && [ -f "$REP/DONE" ] && [ ! -f "$M/stage_pid" ]; then
-      touch "$M/guard_kill"; tried=1
-      stop_pod "$reason after the run completed"
+      touch "$M/guard_kill"
+      try_stop "$reason after the run completed"
     elif [ -n "$reason" ]; then
       touch "$M/guard_kill"
       mark_failed "$reason" || true
       kill_stage
       kill -TERM "$MAIN" 2>/dev/null || true
-      tried=1; stop_pod "$reason"
+      try_stop "$reason"
     elif [ "$alive" = 0 ] && [ ! -d "$M/stoplock" ]; then
-      tried=1; stop_pod "main exited without stopping the pod"
+      try_stop "main exited without stopping the pod"
     fi
     if [ -f "$REP/STOP_FAILED" ] && [ "$tried" = 0 ]; then  # G7: keep trying, one attempt per heartbeat
       rm -f "$REP/STOP_FAILED"; rmdir "$M/stoplock" 2>/dev/null; stop_pod "retry"
