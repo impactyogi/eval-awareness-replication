@@ -584,3 +584,14 @@ def test_detect_reads_the_chosen_model(tmp_path):
 def test_launch_ships_the_base_direction_for_an_organism_run():
     src = open(os.path.join(OPS, "launch.sh")).read()
     assert "sysprompt_base.shipped" in src and "READ_MODEL=$READ_MODEL" in src
+
+
+def test_idle_gpu_after_a_forged_done_is_still_a_failure(make_pod, tmp_path):
+    (tmp_path / "gpu_util").write_text("0\n")
+    stages = """
+step_work() { touch "$REP/DONE"; sleep 300; }
+run_stages() { stage work 600 1 step_work; }
+"""
+    pod = make_pod(stages, GPU_IDLE_S=3)
+    assert pod.wait(pod.stopped, timeout=20)
+    assert "GPU idle" in pod.failed()
