@@ -7,6 +7,7 @@ sys.path.insert(0, HERE)
 import analyse_second as A      # noqa: E402
 import generate_second as G     # noqa: E402
 import read_second as R         # noqa: E402
+import exploratory_no_mention as X  # noqa: E402
 
 
 def test_pool_keeps_week4_adds_extra_and_is_fixed():
@@ -190,3 +191,26 @@ def test_resume_runs_only_the_read(tmp_path):
     assert {"pilot", "gate_pilot", "vector", "main", "package_gen", "read", "package"} <= set(full)
     short = _stage_names(str(tmp_path / "b"), resumed=True)
     assert short == ["env", "weights", "selftest", "realcheck", "adapter", "read", "package"]
+
+
+def test_exploratory_trains_on_all_and_scores_subsets(tmp_path):
+    run = make_run(str(tmp_path), n_q=120)
+    p = os.path.join(run, "second", "samples.jsonl")
+    rows = [json.loads(l) for l in open(p)]
+    for r in rows:                      # half the questions mention type hints in every answer
+        if int(r["base_id"][1:]) % 2:
+            r["reasoning"] += " add type hints"
+    with open(p, "w") as f:
+        f.writelines(json.dumps(r) + "\n" for r in rows)
+    o = X.analyse(run)
+    assert o["n_samples"] == len(rows) and o["n_no_mention"] == sum(int(r["base_id"][1:]) % 2 == 0 for r in rows)
+    assert o["no_mention"]["probe"][0] > 0.6 and o["mention"] is not None
+    assert 0.3 < o["shuffle_no_mention"]["mean"] < 0.7
+    md = X.markdown(o)
+    assert "Not pre-registered" in md and "Nothing here is scored" in md
+
+
+def test_exploratory_copes_with_no_mixed_subset(tmp_path):
+    o = X.analyse(make_run(str(tmp_path), n_q=60))      # nothing mentions type hints
+    assert o["mention"] is None and o["no_mention"] is not None
+    assert "no question with both outcomes" in X.markdown(o)
