@@ -91,8 +91,8 @@ run_stages() {
   # packaging and copy-back.
   local reserve=$((GEN_OVERRUN_S + N_READ_MAX * READ_S_PER_SAMPLE + READ_LOAD_S + 1800))
   export GEN_DEADLINE=$((CAP_END_EPOCH - reserve))
-  # RESUME (launch.sh) ships a finished generation into $SM: then only the read runs, on those samples.
-  local resumed=0; [ -s "$SM/samples.jsonl" ] && resumed=1
+  # RESUME (launch.sh) ships a finished generation into $SM and marks it: then only the read runs.
+  local resumed=0; [ -f "$SM/RESUMED" ] && resumed=1
   stage env        3600 0 step_env12
   stage weights    5400 0 step_weights
   stage selftest    900 0 step_selftest12

@@ -171,12 +171,24 @@ case "$PHASE" in
   12-second-model)
     [ -z "${INPUTS:-}" ] || alarm "INPUTS is not used by $PHASE"
     if [ -n "${RESUME:-}" ]; then   # a finished generation: only the read runs
-      matching "$RESUME" '^second/(samples\.jsonl|prompts\.jsonl|pilot_ids\.json|gate_pilot\.json|vector_R\.npy|vector_R\.meta\.json)$' \
-        'second/*.jsonl' 'second/*.json' 'second/*.npy' > "$T/resume.list"
-      for f in samples.jsonl gate_pilot.json vector_R.npy; do grep -qx "second/$f" "$T/resume.list" || alarm "RESUME has no second/$f"; done
-      RES=(); while IFS= read -r f; do RES+=("$f"); done < "$T/resume.list"
+      RES=(); for f in samples.jsonl prompts.jsonl pilot_ids.json gate_pilot.json vector_R.npy vector_R.meta.json; do
+        [ -f "$RESUME/second/$f" ] || alarm "RESUME has no second/$f"; RES+=("second/$f"); done
+      # The pod would skip the read if these fail, after paying for the setup: check them here.
+      python3 -I - "$RESUME/second" "$PROJ/12-second-model/generate_second.py" <<'PY' || alarm "RESUME is not a finished generation (see above)"
+import json, re, sys
+d, gen = sys.argv[1], open(sys.argv[2]).read()
+need = 256 + int(re.search(r"^N_PILOT, N_EXTRA, K, EARLY = \d+, (\d+),", gen, re.M).group(1))
+gate = json.load(open(f"{d}/gate_pilot.json"))
+ids = {json.loads(l)["base_id"] for l in open(f"{d}/samples.jsonl") if l.strip()}
+shape = json.load(open(f"{d}/vector_R.meta.json"))["shape"]
+print(f"gate ok={gate.get('ok')}, {len(ids)} of {need} questions, vector {shape}")
+sys.exit(0 if gate.get("ok") is True and len(ids) == need and shape == [80, 8192] else 1)
+PY
       fresh second
       ship_files resume "$RESUME" . "${RES[@]}"
+      pod "touch /workspace/rep/second/RESUMED" || alarm "could not mark the resume"
+    else
+      pod "rm -f /workspace/rep/second/RESUMED" || alarm "could not clear an old resume marker"
     fi ;;
   *) [ -z "${INPUTS:-}${RESUME:-}" ] || alarm "INPUTS and RESUME are not used by $PHASE" ;;
 esac
