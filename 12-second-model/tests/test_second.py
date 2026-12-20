@@ -171,7 +171,9 @@ def _stage_names(rep, resumed):
     os.makedirs(os.path.join(rep, "code"), exist_ok=True)
     os.symlink(os.path.dirname(HERE), os.path.join(rep, "code", "eval-awareness"))
     if resumed:
-        open(os.path.join(rep, "second", "samples.jsonl"), "w").write("{}\n")
+        open(os.path.join(rep, "second", "RESUMED"), "w").close()
+    else:
+        open(os.path.join(rep, "second", "samples.jsonl"), "w").write("{}\n")   # a partial run left behind
     script = f"""
 set -e
 REP={rep}; M={rep}/models; CAP_END_EPOCH=$(( $(date +%s) + 36000 ))
