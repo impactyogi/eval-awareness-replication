@@ -226,6 +226,16 @@ def test_pod_still_stops_without_a_working_timeout_binary(make_pod):
     assert pod.wait(pod.stopped, timeout=30)
 
 
+def test_failed_stop_after_an_idle_gpu_is_retried_before_the_cap(make_pod, tmp_path):
+    stages = """
+step_work() { kill -KILL "$(cat "$REP/run.pid")"; sleep 300; }   # main dies mid-stage (e.g. OOM)
+run_stages() { stage work 600 1 step_work; }
+"""
+    (tmp_path / "gpu_util").write_text("0\n")
+    pod = make_pod(stages, GPU_IDLE_S=2, FAKE_STOP_RC=1)
+    assert pod.wait(lambda: len([c for c in pod.calls() if c.startswith("stop pod")]) >= 4, timeout=40)
+
+
 # G1: the 28 Nov incident (first stage fails, pod must stop instead of idling)
 
 def test_env_stage_failure_stops_pod_fast(make_pod):
