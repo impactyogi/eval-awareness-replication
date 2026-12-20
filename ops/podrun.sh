@@ -194,7 +194,9 @@ if ! "$RUNPODCTL" get pod "$RUNPOD_POD_ID" >/dev/null 2>&1; then
   log "WARNING: self-stop unavailable and REQUIRE_SELFSTOP=0; the operator's monitor is the only guard"
 fi
 
+PODRUN_M=$M
 . "$STAGES_FILE"
+M=$PODRUN_M   # a stages file may set its own M (05-steering: the model folder); the guard reads this one
 run_stages
 touch "$REP/DONE"
 log "all stages complete"
