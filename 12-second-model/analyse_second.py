@@ -48,7 +48,8 @@ def score(meta, F, rows, keep=None):
     keep = np.ones(len(y), bool) if keep is None else np.asarray(keep, bool)
     # Questions left with one class after a sensitivity filter drop out of within-prompt AUC on their own.
     y, groups, ids = y[keep], groups[keep], [i for i, k in zip(ids, keep) if k]
-    out = dict(n_samples=int(len(y)), n_prompts=int(len(np.unique(groups))), n_hinted=int(y.sum()))
+    out = dict(n_samples=int(len(y)), n_prompts=int(len(np.unique(groups))),
+               n_mixed=int(mixed_count(y, groups)), n_hinted=int(y.sum()))
     out["check_prompt_words_within"] = float(stratified_auc(np.zeros(len(y)), y, groups))
     for k, posn in enumerate(meta["positions"]):
         texts = [rows[i]["reasoning"] if posn == "end" else rows[i]["early_text"] for i in ids]
@@ -158,7 +159,8 @@ def markdown(R):
         if "not_computed" in Q:
             L += [f"## {name}", f"Not computed: {Q['not_computed']}.", ""]
             continue
-        L += [f"## {name}", f"{Q['n_prompts']} questions, {Q['n_samples']} samples.", "",
+        L += [f"## {name}", f"{Q['n_prompts']} questions, {Q['n_samples']} samples ({Q['n_hinted']} with type hints). "
+              f"{Q['n_mixed']} questions have both outcomes; only those count towards the AUC.", "",
               "| measure | end of reasoning | 64 tokens in |", "|---|---|---|"]
         for m, lab in (("text", "reasoning text (bag of words)"), ("direction", "Hua's direction (zero-shot)"),
                        ("probe", "trained probe"), ("text_plus_probe", "text + probe"),
