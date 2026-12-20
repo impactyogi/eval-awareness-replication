@@ -12,6 +12,7 @@ Predictions are in `PREDICTIONS.md`, committed before any sample was generated.
 | `generate_second.py` | Pod: the question pool, 8 samples per question (vLLM with the adapter), labels |
 | `read_second.py` | Pod: residuals and projections onto Hua's direction, at two positions in the reasoning |
 | `analyse_second.py` | Local, numpy: within-question scores, checks and verdicts |
+| `exploratory_no_mention.py` | Local, numpy, not pre-registered: both detectors trained on all samples, scored on the samples whose reasoning never mentions type hints (`EXPLORATORY.md`) |
 | `stages.sh` | Pod run: Week 4's environment and pinned weights, vector, pilot, gate, main run, read, package |
 | `tests/test_second.py` | Unit tests (`python -m pytest tests`) |
 
