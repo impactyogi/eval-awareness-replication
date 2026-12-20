@@ -21,3 +21,10 @@ From `results-monitor-20261206/RESULTS-MONITOR.md` (WildChat, AUROC with 95% boo
 | `analyse_monitor.py` | AUROCs, the text comparison, the verdicts |
 
 Run: `STAGES=06-logit-monitor/stages.sh INPUTS=<the 02 inputs>` with `../ops/launch.sh`. The analysis needs the Week 3 per-prompt files, which are not published.
+
+**Note (20 Dec 2026):** the trained scores here (bag of words, text plus detector, any fitted probe) were
+produced with the legacy gradient-descent fit, which `shared/metrics.py` has since replaced with an exact
+solver (`CORRECTIONS.md`). Rerunning these scripts now gives exact-fit numbers that can differ from the
+committed ones; to reproduce the committed numbers, set `metrics.logistic_fit = metrics.logistic_fit_gd_legacy`
+(and the same name in any module that imports it) before running. The per-item data for this phase no longer
+exist, so it was not refitted.
