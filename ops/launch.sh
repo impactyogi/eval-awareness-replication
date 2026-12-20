@@ -141,7 +141,7 @@ case "$PHASE" in
     fresh inputs
     ship_files inputs "$INPUTS" inputs $(for f in $IN_FILES; do printf '%s.jsonl ' "$f"; done)
     if [ -n "${RESUME:-}" ]; then
-      [ "$PHASE" = 04-natural-awareness ] || alarm "RESUME is for 04-natural-awareness and 05-steering only"
+      [ "$PHASE" = 04-natural-awareness ] || alarm "RESUME is for 04-natural-awareness, 05-steering and 12-second-model only"
       matching "$RESUME" '^q3[68]/(gen|judged|labels)\.jsonl$' 'q36/*.jsonl' 'q38/*.jsonl' > "$T/resume.list"
       [ -s "$T/resume.list" ] || alarm "RESUME=$RESUME holds no q36/ or q38/ files"
       RES=(); while IFS= read -r f; do RES+=("$f"); done < "$T/resume.list"
@@ -168,6 +168,16 @@ case "$PHASE" in
       ship_files resume "$RESUME" . "${RES[@]}"
     fi
     say "   PART=$PART REHEARSAL=$REHEARSAL W4_MODE=$W4_MODE" ;;
+  12-second-model)
+    [ -z "${INPUTS:-}" ] || alarm "INPUTS is not used by $PHASE"
+    if [ -n "${RESUME:-}" ]; then   # a finished generation: only the read runs
+      matching "$RESUME" '^second/(samples\.jsonl|prompts\.jsonl|pilot_ids\.json|gate_pilot\.json|vector_R\.npy|vector_R\.meta\.json)$' \
+        'second/*.jsonl' 'second/*.json' 'second/*.npy' > "$T/resume.list"
+      for f in samples.jsonl gate_pilot.json vector_R.npy; do grep -qx "second/$f" "$T/resume.list" || alarm "RESUME has no second/$f"; done
+      RES=(); while IFS= read -r f; do RES+=("$f"); done < "$T/resume.list"
+      fresh second
+      ship_files resume "$RESUME" . "${RES[@]}"
+    fi ;;
   *) [ -z "${INPUTS:-}${RESUME:-}" ] || alarm "INPUTS and RESUME are not used by $PHASE" ;;
 esac
 pod "set -e; cd /workspace/rep; rm -rf code.new; mkdir code.new; tar --no-same-owner -xzf code.tgz -C code.new

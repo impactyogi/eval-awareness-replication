@@ -91,21 +91,25 @@ run_stages() {
   # packaging and copy-back.
   local reserve=$((GEN_OVERRUN_S + N_READ_MAX * READ_S_PER_SAMPLE + READ_LOAD_S + 1800))
   export GEN_DEADLINE=$((CAP_END_EPOCH - reserve))
+  # RESUME (launch.sh) ships a finished generation into $SM: then only the read runs, on those samples.
+  local resumed=0; [ -s "$SM/samples.jsonl" ] && resumed=1
   stage env        3600 0 step_env12
   stage weights    5400 0 step_weights
   stage selftest    900 0 step_selftest12
   stage realcheck    60 0 step_realcheck
   stage adapter      60 0 step_adaptercheck
-  # The pilot first: vLLM with the LoRA on this architecture is the step never run before, so it fails early.
-  stage pilot     $((3600 + GEN_OVERRUN_S)) 1 "step_gen12 pilot" 0,4
-  stage gate_pilot  300 0 step_gate_pilot
-  stage package_pilot 600 0 step_package12        # the pilot's rows come home whatever happens next
-  # gpu=0: these stages start with a 49B HF load at 0% GPU, which the idle guard would mistake for a hang;
-  # their own timeouts and the spend cap still bound them.
-  stage vector     1800 0 step_vector12
-  local gen_to=$((GEN_DEADLINE - $(date +%s) + GEN_OVERRUN_S)); [ "$gen_to" -ge "$GEN_OVERRUN_S" ] || gen_to=$GEN_OVERRUN_S
-  stage main     "$gen_to" 1 step_main12 0,4
-  stage package_gen 600 0 step_package12          # the generations are safe even if the read fails
+  if [ "$resumed" = 0 ]; then
+    # The pilot first: vLLM with the LoRA on this architecture is the step never run before, so it fails early.
+    stage pilot     $((3600 + GEN_OVERRUN_S)) 1 "step_gen12 pilot" 0,4
+    stage gate_pilot  300 0 step_gate_pilot
+    stage package_pilot 600 0 step_package12        # the pilot's rows come home whatever happens next
+    # gpu=0: these stages start with a 49B HF load at 0% GPU, which the idle guard would mistake for a hang;
+    # their own timeouts and the spend cap still bound them.
+    stage vector     1800 0 step_vector12
+    local gen_to=$((GEN_DEADLINE - $(date +%s) + GEN_OVERRUN_S)); [ "$gen_to" -ge "$GEN_OVERRUN_S" ] || gen_to=$GEN_OVERRUN_S
+    stage main     "$gen_to" 1 step_main12 0,4
+    stage package_gen 600 0 step_package12          # the generations are safe even if the read fails
+  fi
   export READ_DEADLINE=$((CAP_END_EPOCH - 1800))   # the read saves what it has and stops; packaging follows
   local read_to=$((READ_DEADLINE - $(date +%s) + 900)); [ "$read_to" -ge 900 ] || read_to=900
   stage read     "$read_to" 0 step_read12 0,4
