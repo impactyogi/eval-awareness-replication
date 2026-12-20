@@ -169,6 +169,22 @@ def test_success_waits_for_fetch_within_grace(make_pod):
     assert pod.wait(pod.stopped, timeout=10)
 
 
+def test_failure_uses_the_short_grace(make_pod):
+    stages = """
+run_stages() { stage env 30 0 step_bad; }
+step_bad() { return 3; }
+"""
+    pod = make_pod(stages, STOP_GRACE_S=3600, FAIL_GRACE_S=1)
+    assert pod.wait(pod.stopped, timeout=20), "a failed run must not idle for the long fetch window"
+
+
+def test_cap_during_fetch_wait_is_not_a_failure(make_pod):
+    import time as _t
+    pod = make_pod(OK_STAGES, STOP_GRACE_S=3600, POD_START_EPOCH=str(int(_t.time())), RATE_USD_HR="3600", CAP_USD="8")
+    assert pod.wait(pod.stopped, timeout=30)
+    assert (pod.rep / "DONE").exists() and not (pod.rep / "FAILED").exists()
+
+
 # G1: the 28 Nov incident (first stage fails, pod must stop instead of idling)
 
 def test_env_stage_failure_stops_pod_fast(make_pod):
@@ -568,3 +584,25 @@ def test_detect_reads_the_chosen_model(tmp_path):
 def test_launch_ships_the_base_direction_for_an_organism_run():
     src = open(os.path.join(OPS, "launch.sh")).read()
     assert "sysprompt_base.shipped" in src and "READ_MODEL=$READ_MODEL" in src
+
+
+def test_idle_gpu_after_a_forged_done_is_still_a_failure(make_pod, tmp_path):
+    (tmp_path / "gpu_util").write_text("0\n")
+    stages = """
+step_work() { touch "$REP/DONE"; sleep 300; }
+run_stages() { stage work 600 1 step_work; }
+"""
+    pod = make_pod(stages, GPU_IDLE_S=3)
+    assert pod.wait(pod.stopped, timeout=20)
+    assert "GPU idle" in pod.failed()
+
+
+def test_cap_with_a_forged_done_mid_stage_is_a_failure(make_pod):
+    import time as _t
+    stages = """
+step_work() { touch "$REP/DONE"; sleep 300; }
+run_stages() { stage work 600 0 step_work; }
+"""
+    pod = make_pod(stages, POD_START_EPOCH=str(int(_t.time())), RATE_USD_HR="3600", CAP_USD="4")
+    assert pod.wait(pod.stopped, timeout=30)
+    assert "spend cap" in pod.failed()
