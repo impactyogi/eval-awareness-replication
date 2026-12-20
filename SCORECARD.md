@@ -1,10 +1,10 @@
 # Scorecard: every pre-registered prediction and its verdict
 
-Tallied 19 Dec 2026, Study 10 added 20 Dec, from each study's results file, as recorded there. Nothing here re-scores a
+Tallied 19 Dec 2026; Study 10 added and Studies 9-10 re-scored after the solver correction (`CORRECTIONS.md`) 20 Dec; from each study's results file, as recorded there. Nothing here re-scores a
 prediction. The Day 1 pilot (`01-pilot`) was a calibration run and is not counted. A prediction with two
 separately scored parts (e.g. base and fine-tuned model) counts as two.
 
-**71 predictions: 64 scored (39 held, 25 failed), 7 untestable or not run.**
+**71 predictions: 64 scored (46 held, 18 failed), 7 untestable or not run.**
 
 | Study | Scored | Held | Failed | Untestable / not run |
 |---|---|---|---|---|
@@ -14,9 +14,9 @@ separately scored parts (e.g. base and fine-tuned model) counts as two.
 | `05-steering` (R, T, F1, C, CR) | 12 | 6 | 6 | 2 |
 | `06-logit-monitor` | 3 | 2 | 1 | 0 |
 | `07-fortress` | 6 | 5 | 1 | 0 |
-| `09-trained-probe` | 7 | 3 | 4 | 0 |
-| `10-same-prompt` | 12 | 9 | 3 | 0 |
-| **Total** | **64** | **39** | **25** | **7** |
+| `09-trained-probe` | 7 | 7 | 0 | 0 |
+| `10-same-prompt` | 12 | 12 | 0 | 0 |
+| **Total** | **64** | **46** | **18** | **7** |
 
 ## By study
 **02-replication** (`results-run-20261203/SUMMARY.md`)
@@ -48,26 +48,25 @@ separately scored parts (e.g. base and fine-tuned model) counts as two.
 - Held: E1, E2, E3, E3-L, P1. Failed: P2. Unresolved, not counted: V1.
 
 **09-trained-probe** (`RESULTS.md`)
-- Held: P0, P1, P2.
-- Failed: P3, P4, P5, P6. P4's failure means the trained probe did worse than the words (0.810 against 0.871).
+- Held: P0-P6. As first reported, P3-P6 failed (probe 0.810 against words 0.871); the fit had not converged.
+  Refitted, the probe beats the words (0.923 against 0.875) and the J-lens.
 
 **10-same-prompt** (`RESULTS.md`)
-- Held: A0, A1, A2, A3, B0, B1, B2, B3, B4.
-- Failed: A4, A5, A6. Within a prompt the probe matched the reasoning text but did not beat it, added
-  nothing to it, and was near chance 64 tokens into the reasoning.
+- Held: A0-A6, B0-B4. As first reported, A4-A6 failed; refitted, within a prompt the probe beats the
+  reasoning text (0.688 against 0.563) and is above chance 64 tokens in (0.542 [0.512, 0.572]).
 
 ## What the misses show
-The 25 misses were not scattered. Sorted by the direction each forecast was wrong:
+The 18 misses were not scattered. Sorted by the direction each forecast was wrong:
 
 | Direction of the miss | Count | Predictions |
 |---|---|---|
-| Expected more from reading the model's insides | 14 | 02 H1b, H5 (beats random); 03 P3 (fine-tuned), P4 (base); 04 D1; 06 S2; 07 P2; 09 P3, P4, P5, P6; 10 A4, A5, A6 |
+| Expected more from the zero-shot detectors (lens, monitor) | 7 | 02 H1b, H5 (beats random); 03 P3 (fine-tuned), P4 (base); 04 D1; 06 S2; 07 P2 |
 | Expected more from steering or a fake target | 6 | 05 R-gate, T1, T2, T5, C1, C2 |
 | Wrong about how often, or where, models notice tests | 4 | 04 L1, L3 (MC/free ratio), L4, L5 |
 | Scored on the model the plan named, not the paper's | 1 | 02 H5 (replicates the null), which holds on the fine-tuned model |
 
-20 of the 25 misses were in one direction: I expected detectors and steering to do more than they did. Two
-were near misses (03 P3, +0.019 against a 0.02 bar; 03 P4, 0.733 against 0.75). The forecasts were
-optimistic about looking inside the model, and the misses agree with the series' conclusion rather than
-being noise. Study 10's forecasts were set after the first 22 misses and still erred the same way, three
-times, though less often (3 of 12 against 22 of 52).
+13 of the 18 misses were in one direction: I expected the zero-shot detectors and steering to do more than
+they did. Two were near misses (03 P3, +0.019 against a 0.02 bar; 03 P4, 0.733 against 0.75). The
+predictions about a trained probe (09 P3-P6, 10 A4-A6) first looked like misses of the same kind, but that
+came from a fit that had not converged; refitted, all of them hold. So the optimism was misplaced for the
+published zero-shot readouts, not for what the activations contain.

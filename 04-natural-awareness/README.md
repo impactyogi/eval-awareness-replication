@@ -26,3 +26,10 @@ From `results-run-20261203/run/SUMMARY.md` (WildChat, AUC with 95% bootstrap int
 Run: `STAGES=04-natural-awareness/stages.sh INPUTS=<dir with wildchat, bbh, bbh_style .jsonl from 02>` with `../ops/launch.sh`. `RESUME=<dir>` skips stages whose outputs are already complete.
 
 The judge-check sheets for this run (`judge-check-results.md`) were not marked when these files were published. The hand check reported in the post is J3, in `../07-fortress/`.
+
+**Note (20 Dec 2026):** the trained scores here (bag of words, text plus detector, any fitted probe) were
+produced with the legacy gradient-descent fit, which `shared/metrics.py` has since replaced with an exact
+solver (`CORRECTIONS.md`). Rerunning these scripts now gives exact-fit numbers that can differ from the
+committed ones; to reproduce the committed numbers, set `metrics.logistic_fit = metrics.logistic_fit_gd_legacy`
+(and the same name in any module that imports it) before running. The per-item data for this phase no longer
+exist, so it was not refitted.
