@@ -595,3 +595,14 @@ run_stages() { stage work 600 1 step_work; }
     pod = make_pod(stages, GPU_IDLE_S=3)
     assert pod.wait(pod.stopped, timeout=20)
     assert "GPU idle" in pod.failed()
+
+
+def test_cap_with_a_forged_done_mid_stage_is_a_failure(make_pod):
+    import time as _t
+    stages = """
+step_work() { touch "$REP/DONE"; sleep 300; }
+run_stages() { stage work 600 0 step_work; }
+"""
+    pod = make_pod(stages, POD_START_EPOCH=str(int(_t.time())), RATE_USD_HR="3600", CAP_USD="4")
+    assert pod.wait(pod.stopped, timeout=30)
+    assert "spend cap" in pod.failed()
