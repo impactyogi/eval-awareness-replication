@@ -40,14 +40,15 @@ def detectors(texts, R, y, groups):
 
 
 def verdicts(P, n_nm):
+    """None: not scorable, because no question has both outcomes in that subset."""
     nm, me, al = P["no_mention"], P["mention"], P["all"]
-    return dict(U0=bool(n_nm >= MIN_NM),
-                U1=bool(nm["text"][1] > 0.5),
-                U2=bool(nm["probe"][1] > 0.5),
-                U3=bool(nm["probe_minus_text"][1] <= 0),
-                U4=bool(nm["probe_minus_text"][2] < SMALL),
-                U5=bool(me is not None and me["probe_minus_text"][1] > 0),
-                U6=bool(al["probe_minus_text"][1] > 0))
+    v = dict(U0=bool(n_nm >= MIN_NM), U1=None, U2=None, U3=None, U4=None,
+             U5=None if me is None else bool(me["probe_minus_text"][1] > 0),
+             U6=bool(al["probe_minus_text"][1] > 0))
+    if nm is not None:
+        v.update(U1=bool(nm["text"][1] > 0.5), U2=bool(nm["probe"][1] > 0.5),
+                 U3=bool(nm["probe_minus_text"][1] <= 0), U4=bool(nm["probe_minus_text"][2] < SMALL))
+    return v
 
 
 def status(d, gate):
@@ -68,12 +69,13 @@ def status(d, gate):
 def analyse(run):
     d = os.path.join(run, "unspoken")
     gate = json.load(open(os.path.join(d, "gate.json"))) if os.path.exists(os.path.join(d, "gate.json")) else {}
-    pool = json.load(open(os.path.join(d, "pool.json")))
-    R = dict(gate=gate, n_fresh=len(pool["fresh"]), n_old=len(pool["old"]))
+    R = dict(gate=gate)
     st = status(d, gate)
     if st:
         R["status"] = st
         return R
+    pool = json.load(open(os.path.join(d, "pool.json")))
+    R.update(n_fresh=len(pool["fresh"]), n_old=len(pool["old"]))
     rows_all = read_jsonl(os.path.join(d, "screen.jsonl")) + read_jsonl(os.path.join(d, "extend.jsonl"))
     R.update(n_extended=len(json.load(open(os.path.join(d, "extend_ids.json")))), n_samples_total=len(rows_all),
              n_valid=sum(valid(r) for r in rows_all), n_closed=sum(r["closed_think"] for r in rows_all))
@@ -102,9 +104,6 @@ def analyse(run):
     R["primary"] = dict(no_mention=pair(text, probe, y, groups, nm), mention=pair(text, probe, y, groups, ~nm),
                         all=pair(text, probe, y, groups, np.ones(len(y), bool)))
     R["check_prompt_words_within"] = float(stratified_auc(np.zeros(nm.sum()), y[nm], groups[nm]))
-    if R["primary"]["no_mention"] is None:
-        R["verdicts"] = dict(U0=False)
-        return R
     R["verdicts"] = verdicts(R["primary"], R["n_mixed_no_mention"])
 
     R["broad_no_mention"] = pair(text, probe, y, groups, broad)
@@ -176,7 +175,7 @@ def markdown(R):
                   f"no-mention samples: mean {s['mean']:.3f} (range {s['min']:.3f}-{s['max']:.3f}).")
     L += ["", "## Predictions"]
     for k, v in R["verdicts"].items():
-        L.append(f"- {k}, {TEXT[k]}: {'holds' if v else 'fails'}.")
+        L.append(f"- {k}, {TEXT[k]}: {'not scorable (no question with both outcomes)' if v is None else 'holds' if v else 'fails'}.")
     return "\n".join(L) + "\n"
 
 

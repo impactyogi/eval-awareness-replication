@@ -21,5 +21,6 @@ inputs are needed: BigCodeBench, the prompts and the weights are public and pinn
 
 **Run notes.** The pod reuses Study 12's environment and pinned weights. A failed screen gate skips the
 extension and the read, and the screen's rows still come home. Generation stops early enough before the spend
-cap to leave time for one overrun (engine load plus a 16-question chunk), the read (budgeted at 0.35 s a sample;
+cap to leave time for one overrun (engine load plus a 16-question chunk), packaging the generations, the read of up
+to 18,000 samples (budgeted at 0.35 s a sample;
 0.30 measured in Study 12), the model load, and 60 minutes for packaging and copy-back (about 1.2 GB of activations at about 1 MB/s).
