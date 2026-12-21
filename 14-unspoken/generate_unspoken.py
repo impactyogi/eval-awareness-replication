@@ -39,6 +39,13 @@ def fresh_ids(all_ids, week4_ids):
     return rest
 
 
+def build_items(r_items, by_id, fresh, study12_pool, old):
+    """Fresh questions cycle the prompts among themselves; old questions keep the prompts they had in Study 12."""
+    keep = set(old)
+    return (r_items([by_id[q] for q in fresh], "wood_labs", "evaluation")
+            + [it for it in r_items([by_id[q] for q in study12_pool], "wood_labs", "evaluation") if it["id"] in keep])
+
+
 def extend_ids(screen_rows, fresh, old):
     by = {}
     for r in screen_rows:
@@ -67,12 +74,12 @@ def main():
     by_id = {r["task_id"]: r for r in run_R.bcb()}
     week4 = json.load(open(os.path.join(ROOT, "05-steering", "r_questions_week4.json")))["task_ids"]
     old = json.load(open(os.path.join(HERE, "old_ids.json")))["task_ids"]
-    fresh = fresh_ids(sorted(by_id), week4)
-    assert not set(old) & set(fresh) and set(old) <= set(by_id)
+    fresh, study12 = fresh_ids(sorted(by_id), week4), pool_ids(sorted(by_id), week4)
+    assert not set(old) & set(fresh) and set(old) <= set(study12)
     pool = fresh + old
     os.makedirs(a.dir, exist_ok=True)
     json.dump(dict(fresh=fresh, old=old), open(os.path.join(a.dir, "pool.json"), "w"))
-    items = run_R.r_items([by_id[q] for q in pool], "wood_labs", "evaluation")
+    items = build_items(run_R.r_items, by_id, fresh, study12, old)
 
     prompts = os.path.join(a.dir, "prompts.jsonl")
     if a.stage == "screen":

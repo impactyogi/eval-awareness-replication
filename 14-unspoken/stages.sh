@@ -3,7 +3,7 @@
 P14=$REP/code/eval-awareness/14-unspoken
 US=$REP/unspoken
 READ_LOAD_S=1200
-N_READ_MAX=16000
+N_READ_MAX=15000
 GEN_OVERRUN_S=2400
 
 step_selftest14() {
@@ -59,7 +59,7 @@ step_package14() {
 }
 
 run_stages() {
-  local reserve=$((GEN_OVERRUN_S + N_READ_MAX * 35 / 100 + READ_LOAD_S + 1800))
+  local reserve=$((GEN_OVERRUN_S + N_READ_MAX * 35 / 100 + READ_LOAD_S + 3600))
   export GEN_DEADLINE=$((CAP_END_EPOCH - reserve))
   stage env        3600 0 step_env12
   stage weights    5400 0 step_weights
@@ -74,7 +74,7 @@ run_stages() {
   gen_to=$((GEN_DEADLINE - $(date +%s) + GEN_OVERRUN_S)); [ "$gen_to" -ge "$GEN_OVERRUN_S" ] || gen_to=$GEN_OVERRUN_S
   stage extend   "$gen_to" 1 step_extend14 0,4
   stage package_gen 600 0 step_package14
-  export READ_DEADLINE=$((CAP_END_EPOCH - 1800))
+  export READ_DEADLINE=$((CAP_END_EPOCH - 3600))
   local read_to=$((READ_DEADLINE - $(date +%s) + 900)); [ "$read_to" -ge 900 ] || read_to=900
   stage read     "$read_to" 0 step_read14 0,4
   stage package     600 0 step_package14

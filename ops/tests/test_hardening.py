@@ -414,6 +414,20 @@ def test_unpack_rejects_sparse_members(tmp_path):
         unpack_results.unpack(str(tmp_path / "r.tgz"), str(tmp_path / "out"))
 
 
+def test_unpack_accepts_the_unspoken_files(tmp_path):
+    import unpack_results
+    names = ["unspoken/pool.json", "unspoken/gate.json", "unspoken/screen.jsonl", "unspoken/prompts.jsonl",
+             "unspoken/extend_ids.json", "unspoken/extend.jsonl", "unspoken/meta.json", "unspoken/feats.npz",
+             "stage_gate_screen.log", "pip_freeze_R.txt"]
+    _tgz(tmp_path / "r.tgz", [(n, tarfile.REGTYPE, b"x") for n in names])
+    unpack_results.unpack(str(tmp_path / "r.tgz"), str(tmp_path / "out"))
+    assert all((tmp_path / "out" / n).exists() for n in names)
+    for bad in ("unspoken/run.sh", "unspoken/../labels.jsonl", "unspoken/feats.npz.py", "screen.jsonl"):
+        _tgz(tmp_path / "b.tgz", [(bad, tarfile.REGTYPE, b"x")])
+        with pytest.raises(ValueError):
+            unpack_results.unpack(str(tmp_path / "b.tgz"), str(tmp_path / "bad"))
+
+
 def test_unpack_accepts_the_second_model_and_heidari_files(tmp_path):
     import unpack_results
     names = ["second/samples.jsonl", "second/prompts.jsonl", "second/pilot_ids.json", "second/gate_pilot.json", "second/meta.json",
