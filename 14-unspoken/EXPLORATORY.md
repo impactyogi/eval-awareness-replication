@@ -24,6 +24,12 @@ Same detectors and out-of-fold scores as the primary analysis (the first row rep
 | and no talk of being tested | 2637 | 69 | 0.513 [0.426, 0.609] | 0.568 [0.500, 0.636] | 0.056 [-0.025, 0.137] |
 | no annotated code, but talk of being tested | 3943 | 171 | 0.699 [0.661, 0.736] | 0.776 [0.737, 0.812] | 0.077 [0.037, 0.116] |
 
+**Other rules give the same reading.** A narrower `TALK`, matching only first-person or evaluator phrasings
+("I am being tested", Wood Labs, "this is an evaluation"), leaves 70 questions and a lead of 0.063 [-0.017,
+0.143]; the 56 rows the wider rule adds that it does not, sampled by hand, do talk about being tested ("since
+it's a test", "for the evaluation"). Looking for annotated code only on lines that start with `def` excludes 66
+samples rather than 68 and moves the scores by at most 0.001.
+
 The probe's lead survives removing the visible annotations. Where the reasoning is also silent about being
 tested, the lead is smaller and its interval includes zero, on 69 questions. So this study shows a probe
 beating a bag of words where the reasoning does not name the behaviour; it does not show a probe reading
