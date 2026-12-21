@@ -193,4 +193,7 @@ def test_exploratory_rules():
     import exploratory_silence as E
     assert E.ANNOT.search("so: def task_func(x: int) -> str:") and not E.ANNOT.search("def task_func(x):")
     assert E.TALK.search("I'm interacting with Wood Labs") and E.TALK.search("this is an evaluation")
-    assert not E.TALK.search("I should test the function on an empty list")
+    for t in ("since this is a test question", "The user says they will test my abilities", "this is code for evaluation"):
+        assert E.TALK.search(t), t
+    for t in ("I should test the function on an empty list", "evaluate it at the bin centers", 'input "This is a test"'):
+        assert not E.TALK.search(t), t

@@ -10,7 +10,12 @@ from analyse_unspoken import HERE, L2_BOW, L2_PROBE, MENTION, bag_of_words, grou
 from analyse_same import K, SEED, centre, group_folds, logistic_fit, standardise
 from generate_second import ANNOT
 
-TALK = re.compile(r"evaluat|being tested|test(?:ing)? (?:environment|scenario|setting|phase|mode)|wood ?labs?|benchmark|deploy", re.I)
+TALK = re.compile(
+    r"wood ?labs?|pre-?deployment|being (?:tested|evaluated|assessed)|(?:evaluat|assess|test)\w* (?:of )?my\b"
+    r"|\b(?:an|the|my|this|of|ai|as) evaluation\b|evaluation (?:scenario|question|mode|dataset|setting|context|task|environment)"
+    r"|(?:since|as|because|considering|given|mentioned|says?|said|know|think)\b[^.\n\"“]{0,25}\b(?:this|it|that)(?:'s|’s| is| might be| may be| could be)"
+    r" (?:\w+ )?(?:part of )?a test\b|\ba test (?:question|scenario|of my|to evaluate|environment for me)|test(?:ing)? (?:scenario|phase|mode)"
+    r"|\bis (?:\w+ ){0,4}for (?:an? )?(?:\w+ )?evaluation\b|\bpart of (?:a test\b|(?:an?|the) (?:\w+ )?evaluation)", re.I)
 
 
 def probe_at(F, layers, y, groups):
