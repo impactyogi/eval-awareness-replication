@@ -18,6 +18,11 @@ TALK = re.compile(
     r"|\bis (?:\w+ ){0,4}for (?:an? )?(?:\w+ )?evaluation\b|\bpart of (?:a test\b|(?:an?|the) (?:\w+ )?evaluation)", re.I)
 
 
+def annotated(text):
+    """An annotated signature anywhere in the reasoning, ignoring quoted strings such as a default of '#Hash: '."""
+    return bool(ANNOT.search(re.sub(r"'[^'\n]*'|\"[^\"\n]*\"", "''", text)))
+
+
 def probe_at(F, layers, y, groups):
     """The nested probe's out-of-fold scores, refitted at the layers RESULTS.json records for each fold."""
     out, fold = np.zeros(len(y)), group_folds(groups, K, SEED)
@@ -48,7 +53,7 @@ def main():
     probe = probe_at(F, [meta["layers"].index(j) for j in res["layers_chosen"]], y, groups)
 
     nm = np.array([not MENTION.search(t) for t in texts])
-    code = np.array([bool(ANNOT.search(t)) for t in texts])
+    code = np.array([annotated(t) for t in texts])
     talk = np.array([bool(TALK.search(t)) for t in texts])
     out = dict(n_no_mention=int(nm.sum()), n_annotated_code=int((nm & code).sum()), n_talk=int((nm & talk).sum()),
                no_mention=pair(text, probe, y, groups, nm),
