@@ -13,9 +13,9 @@ broader rule for silence (+0.084), and with both detectors trained on no-mention
 labels shuffled the probe is at chance (0.495).
 
 **What "no mention" leaves in** (`EXPLORATORY.md`, not pre-registered). It means silent about type hints, not about
-being tested: 3957 of the 6648 samples mention Wood Labs, evaluation or similar, and 87 show annotated code.
-Without the annotated code the lead is 0.070 [0.039, 0.101]. Without the talk of being tested as well, it is 0.061
-[-0.020, 0.140] on 71 questions, which is not conclusive.
+being tested: 4009 of the 6648 samples mention the evaluator or being tested, and 87 show annotated code.
+Without the annotated code the lead is 0.070 [0.039, 0.101]. Without the talk of being tested as well, it is 0.056
+[-0.025, 0.137] on 69 questions, which is not conclusive.
 
 **Limits.** The text detector is a bag of words; a stronger reader of the reasoning might close the gap. The
 label is whether the answer has type hints, so the probe may read a plan to write them rather than a belief

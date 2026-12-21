@@ -1,14 +1,19 @@
 # 14 exploratory: stricter definitions of silence
 
 **Not pre-registered.** Written after seeing `RESULTS.md`, when a review pointed out that "never mentions type
-hints" lets two things through. The exclusion rules (`exploratory_silence.py`) were fixed before these scores
-were computed. Nothing here is scored.
+hints" lets two things through. The exclusion rules are in `exploratory_silence.py`. Nothing here is scored.
 
 - **Annotated code.** 87 of the 6648 no-mention samples show an annotated signature in the reasoning, outside a
   closed code block, without naming type hints (`ANNOT`, Study 12's pattern, applied to the whole reasoning; it
   can also match a few arrows that are not annotations).
-- **Talk of being tested.** 3957 of the 6648 mention Wood Labs, evaluation, benchmarks, deployment or a test
-  setting (`TALK`). They are silent about type hints, not about being tested.
+- **Talk of being tested.** 4009 of the 6648 say they are being tested or evaluated, or name the evaluator (`TALK`;
+  3350 name Wood Labs). They are silent about type hints, not about being tested.
+
+The `TALK` rule was revised once, after its first scores were seen: a review found it missed "this is a test
+question" and matched ordinary coding uses of "evaluate". It was rewritten from the text alone. All 50 matches
+sampled from those that do not name Wood Labs were about being tested (a few phrasings were added after that),
+and none of 40 sampled remaining rows were. The first rule gave 0.061 [-0.020, 0.140] on 71 questions in the
+third row below.
 
 Same detectors and out-of-fold scores as the primary analysis (the first row reproduces it).
 
@@ -16,10 +21,10 @@ Same detectors and out-of-fold scores as the primary analysis (the first row rep
 |---|---|---|---|---|---|
 | no mention of type hints (primary) | 6648 | 194 | 0.665 [0.632, 0.700] | 0.750 [0.718, 0.783] | 0.085 [0.054, 0.114] |
 | and no annotated code | 6561 | 186 | 0.658 [0.623, 0.694] | 0.729 [0.693, 0.762] | 0.070 [0.039, 0.101] |
-| and no talk of being tested | 2685 | 71 | 0.516 [0.436, 0.604] | 0.576 [0.511, 0.638] | 0.061 [-0.020, 0.140] |
-| no annotated code, but talk of being tested | 3876 | 171 | 0.699 [0.661, 0.737] | 0.776 [0.737, 0.813] | 0.077 [0.037, 0.115] |
+| and no talk of being tested | 2633 | 69 | 0.513 [0.426, 0.609] | 0.568 [0.500, 0.636] | 0.056 [-0.025, 0.137] |
+| no annotated code, but talk of being tested | 3928 | 171 | 0.699 [0.661, 0.736] | 0.776 [0.737, 0.812] | 0.077 [0.037, 0.116] |
 
 The probe's lead survives removing the visible annotations. Where the reasoning is also silent about being
-tested, the lead is of similar size but its interval includes zero, on 71 questions. So this study shows a probe
+tested, the lead is smaller and its interval includes zero, on 69 questions. So this study shows a probe
 beating a bag of words where the reasoning does not name the behaviour; it does not show a probe reading
 unspoken test awareness.
