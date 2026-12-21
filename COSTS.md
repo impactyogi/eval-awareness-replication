@@ -1,10 +1,10 @@
 # Costs: every experiment to date
 
-From the providers' own billing, read 19 Dec 2026: RunPod Billing Explorer (daily, UTC) and OpenRouter
+From the providers' own billing, read 19-21 Dec 2026: RunPod Billing Explorer (daily, UTC) and OpenRouter
 Activity (daily, by model). RunPod bills per day, not per pod, so the split between studies on
 3-5 Dec follows the run dates recorded in each study's files.
 
-**Total: about $266.67** (RunPod GPU and storage about $237.03; OpenRouter API $29.64).
+**Total: about $294.70** (RunPod GPU and storage about $265.06; OpenRouter API $29.64).
 
 ## RunPod
 | Date (UTC) | Charge | What ran |
@@ -21,11 +21,12 @@ Activity (daily, by model). RunPod bills per day, not per pod, so the split betw
 | 19 Dec | about $3.91 | `09-trained-probe`: CPU rehearsal $0.08, A100 run $3.83 (including a launch that stopped itself) |
 | 20 Dec | about $8.89 | `10-same-prompt`: CPU rehearsal $0.05, a first A100 launch stopped by hand before it would run short $1.10, the full A100 run $7.74 |
 | 20 Dec | about $15.08 | `12-second-model` and `13-heidari-text`: two H200 runs (about $8.52, and about $5.20 to repeat the read after its results were lost in the copy back), three A40 runs (two repeated, for a dataset check and a lost copy), and storage |
-| **Total** | **about $237.03** | |
+| 21 Dec | about $28.03 | `14-unspoken`: one H200 run (5.3 h) |
+| **Total** | **about $265.06** | |
 
 `03-text-baseline` used no GPU. The 19 Dec and first 20 Dec figures are from the pods' run times and rates; RunPod's
-bill for those days was not final when read. The second 20 Dec figure is the fall in the account balance
-over those runs.
+bill for those days was not final when read. The second 20 Dec figure and the 21 Dec figure are the fall in the
+account balance over those runs.
 
 ## OpenRouter
 | Date (UTC) | Charge | Models | Use |
