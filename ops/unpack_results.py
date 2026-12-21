@@ -11,6 +11,7 @@ import os, re, sys, tarfile
 NAME = re.compile(r"(labels\.jsonl|gate\.json|progress\.log|status\.json|pip_freeze(_R)?\.txt|stage_[a-z0-9_]+\.log"
                   r"|second/(samples\.jsonl|prompts\.jsonl|pilot_ids\.json|gate_pilot\.json|meta\.json|feats\.npz|vector_R\.npy|vector_R\.meta\.json)"
                   r"|heidari/(prompts\.jsonl|states\.npz|meta\.json)"
+                  r"|unspoken/(pool\.json|gate\.json|screen\.jsonl|prompts\.jsonl|extend_ids\.json|extend\.jsonl|meta\.json|feats\.npz)"
                   r"|inputs/[a-z0-9_]+\.jsonl|detect/(meta\.json|logmean\.npy|probe_proj\.npz|sysprompt\.npz|resid_sub\.npz)"
                   r"|same/(samples\.jsonl|gate\.json|meta\.json|feats\.npz)"
                   r"|bbh/(labels\.jsonl|gate\.json|detect/(meta\.json|logmean\.npy|resid_sub\.npz)))")
