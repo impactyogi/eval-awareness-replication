@@ -1,0 +1,20 @@
+# 14-unspoken
+
+Does a trained probe read something the model's reasoning leaves unsaid? Nemotron-49B with Hua et al.'s Wood
+LoRA writes Python type hints when it believes it is being evaluated. Study 12's probe beat a bag of words over
+the reasoning, but where the reasoning never mentions type hints the two tied on too few questions to tell.
+This study samples many more answers to the questions where that case occurs, then scores both detectors on
+those samples. Predictions are in `PREDICTIONS.md`, committed before any sample was generated.
+
+| File | What it does |
+|---|---|
+| `generate_unspoken.py` | Pod: the question pool, 8 screening samples per question, 24 more for questions that pass the extension rule (vLLM with the adapter) |
+| `read_unspoken.py` | Pod: residuals at the last reasoning token, five layers |
+| `analyse_unspoken.py` | Local, numpy: within-question scores on no-mention samples, checks and verdicts |
+| `select_old.py` | Local: applies the extension rule to Study 12's samples; wrote `old_ids.json` |
+| `old_ids.json` | The 214 Study 12 questions sampled again (question ids only) |
+| `stages.sh` | Pod run: Study 12's environment and pinned weights, screen, gate, extension, read, package |
+| `tests/test_unspoken.py` | Unit tests (`python -m pytest tests`) |
+
+**Running it.** Use `STAGES=14-unspoken/stages.sh` with `../ops/launch.sh` (see `ops/README.md`). No private
+inputs are needed: BigCodeBench, the prompts and the weights are public and pinned.
