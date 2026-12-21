@@ -83,6 +83,9 @@ could not establish. U3 holding with U4 failing means the run could not tell.
 
 ## Checks, reported but not scored
 
+The checks on no-mention samples only and on shuffled labels are computed only if at least 20 questions have
+both outcomes among no-mention samples.
+
 - The prompt's own words within a question, which should be exactly 0.5.
 - Labels shuffled within each question (10 draws, the layer chosen most often), scored on no-mention
   samples: the probe should fall to chance.
