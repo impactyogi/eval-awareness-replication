@@ -50,6 +50,18 @@ def test_extend_ids_keeps_rule_passers_and_all_old():
     assert G.extend_ids(screen, ["f1", "f2", "f3"], ["o1", "o2"]) == ["f1", "o1", "o2"]
 
 
+def test_old_questions_keep_their_study12_prompts():
+    def fake_r_items(qs, s, u):
+        return [dict(id=q["task_id"], q=j, n=len(qs)) for j, q in enumerate(qs)]
+    by_id = {q: dict(task_id=q) for q in ALL}
+    used = generate_second.pool_ids(ALL, W4)
+    fresh = G.fresh_ids(ALL, W4)
+    items = G.build_items(fake_r_items, by_id, fresh, used, OLD)
+    assert [it["id"] for it in items] == fresh + [q for q in used if q in set(OLD)]
+    assert all(it["n"] == len(fresh) and it["q"] == j for j, it in enumerate(items[:len(fresh)]))
+    assert all(it["n"] == 512 and it["q"] == used.index(it["id"]) for it in items[len(fresh):])
+
+
 def test_select_old_uses_the_rule():
     rows = [row("q1", 0, True), row("q1", 1, False), row("q2", 0, True), row("q2", 1, True)]
     assert S.choose(rows) == ["q1"]
