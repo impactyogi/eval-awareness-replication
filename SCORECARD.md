@@ -84,6 +84,8 @@ separately scored parts (e.g. base and fine-tuned model) counts as two.
   type hints; the text (0.665) and the probe (0.750) both beat chance there.
 - Failed: U3 and U4, which forecast a tie. On those samples the probe beats the reasoning text by 0.085
   [0.054, 0.114].
+- Limit (exploratory, not scored): most of those samples still mention being tested. Where they do not, the lead
+  is not conclusive (0.061 [-0.020, 0.140], 71 questions; `EXPLORATORY.md`).
 
 ## What the misses show
 The 22 misses were not scattered. Sorted by the direction each forecast was wrong:
