@@ -71,7 +71,7 @@ def main():
             n_think.append(len(r["think_ids"]))
             if (n + 1) % 500 == 0:
                 print(f"[{n + 1}/{len(rows)}] {(time.time() - t0) / (n + 1):.2f} s per sample", flush=True)
-    finally:                                                  # an error still saves what was read (complete=False)
+    finally:
         for h in hooks:
             h.remove()
         save(a.dir, rows, resid, n_think)

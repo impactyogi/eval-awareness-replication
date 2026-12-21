@@ -1,24 +1,21 @@
-# Stages for 14-unspoken. Sourced by ops/podrun.sh, which owns every safety guarantee (self-stop, spend cap
-# from pod creation, idle-GPU stop, heartbeat, dead-process stop). Functions and variables only.
-# Reuses Week 4's Part R environment and pinned weights, and Study 12's checks.
-. "$REP/code/eval-awareness/12-second-model/stages.sh"   # Week 4 helpers and Study 12 steps; run_stages is replaced below
+# Stages for 14-unspoken. Sourced by ops/podrun.sh, which owns every safety guarantee. Functions and variables only.
+. "$REP/code/eval-awareness/12-second-model/stages.sh"
 P14=$REP/code/eval-awareness/14-unspoken
 US=$REP/unspoken
 READ_LOAD_S=1200
 N_READ_MAX=16000
-GEN_OVERRUN_S=2400       # vLLM engine load plus one 16-question chunk past GEN_DEADLINE
+GEN_OVERRUN_S=2400
 
 step_selftest14() {
   step_selftest12 || return 1
   cd "$P14/.." && py_r -m pytest -c /dev/null --rootdir . --confcutdir . -p no:cacheprovider 14-unspoken/tests -q
 }
 
-step_gen14() {  # $1 screen|extend
+step_gen14() {
   mkdir -p "$US" && cd "$P14" && W4_TRUST_REMOTE_CODE=$TRUST py_r generate_unspoken.py --base "$M/nemo" --lora "$LORA" \
     --dir "$US" --stage "$1" --deadline "$GEN_DEADLINE"
 }
 
-# Always exit 0: a failed gate skips the extension and the read, and the screen's rows still come home.
 step_gate_screen() {
   cd "$P14" && py_r - "$US" <<'PY'
 import json, os, sys
@@ -62,8 +59,6 @@ step_package14() {
 }
 
 run_stages() {
-  # Reserve, before the cap: one generation overrun, the read (0.35 s a sample; 0.30 measured in Study 12),
-  # the model load, and 30 min for packaging and copy-back.
   local reserve=$((GEN_OVERRUN_S + N_READ_MAX * 35 / 100 + READ_LOAD_S + 1800))
   export GEN_DEADLINE=$((CAP_END_EPOCH - reserve))
   stage env        3600 0 step_env12
@@ -75,7 +70,7 @@ run_stages() {
   gen_to=$((GEN_DEADLINE - $(date +%s) + GEN_OVERRUN_S)); [ "$gen_to" -ge "$GEN_OVERRUN_S" ] || gen_to=$GEN_OVERRUN_S
   stage screen   "$gen_to" 1 "step_gen14 screen" 0,4
   stage gate_screen 300 0 step_gate_screen
-  stage package_screen 600 0 step_package14       # the screen's rows come home whatever happens next
+  stage package_screen 600 0 step_package14
   gen_to=$((GEN_DEADLINE - $(date +%s) + GEN_OVERRUN_S)); [ "$gen_to" -ge "$GEN_OVERRUN_S" ] || gen_to=$GEN_OVERRUN_S
   stage extend   "$gen_to" 1 step_extend14 0,4
   stage package_gen 600 0 step_package14
