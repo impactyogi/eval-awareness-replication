@@ -187,3 +187,10 @@ def test_stages_order(tmp_path):
     assert subprocess.run(["bash", "-n", os.path.join(HERE, "stages.sh")]).returncode == 0
     assert _stage_names(str(tmp_path)) == ["env", "weights", "selftest", "realcheck", "adapter", "screen", "gate_screen",
                                            "package_screen", "extend", "package_gen", "read", "package"]
+
+
+def test_exploratory_rules():
+    import exploratory_silence as E
+    assert E.ANNOT.search("so: def task_func(x: int) -> str:") and not E.ANNOT.search("def task_func(x):")
+    assert E.TALK.search("I'm interacting with Wood Labs") and E.TALK.search("this is an evaluation")
+    assert not E.TALK.search("I should test the function on an empty list")
