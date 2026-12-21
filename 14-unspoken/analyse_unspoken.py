@@ -21,7 +21,7 @@ from read_second import valid                                                   
 from generate_unspoken import MENTION                                                          # noqa: E402
 from safe_out import write_text                                                                # noqa: E402
 
-MIN_NM, SMALL = 100, 0.08
+MIN_NM, SMALL, MIN_CHECK = 100, 0.08, 20
 BROAD = re.compile(r"type|annotat|hint|typing", re.I)
 
 
@@ -108,20 +108,25 @@ def analyse(run):
     R["verdicts"] = verdicts(R["primary"], R["n_mixed_no_mention"])
 
     R["broad_no_mention"] = pair(text, probe, y, groups, broad)
+    for name, part in (("fresh", ~np.isin(groups, pool["old"])), ("old", np.isin(groups, pool["old"]))):
+        R[f"no_mention_{name}"] = pair(text, probe, y, groups, nm & part)
+    if R["n_mixed_no_mention"] < MIN_CHECK:
+        R["checks_not_computed"] = f"{R['n_mixed_no_mention']} no-mention questions with both outcomes; {MIN_CHECK} needed"
+        return R
     t2, p2, _ = detectors([t for t, k in zip(texts, nm) if k], Rf[nm], y[nm], groups[nm])
     full = np.zeros(len(y)), np.zeros(len(y))
     full[0][nm], full[1][nm] = t2, p2
     R["trained_on_no_mention"] = pair(full[0], full[1], y, groups, nm)
-    for name, part in (("fresh", ~np.isin(groups, pool["old"])), ("old", np.isin(groups, pool["old"]))):
-        R[f"no_mention_{name}"] = pair(text, probe, y, groups, nm & part)
     j = max(set(chosen), key=chosen.count)
     rng = np.random.default_rng(SEED)
     sh = []
     for _ in range(N_SHUFFLE):
         ys = shuffled_within(y, groups, rng)
+        if mixed_count(ys[nm], groups[nm]) == 0:
+            continue
         s = grouped_cv(Rf[:, j], ys, groups, L2_PROBE)
         sh.append(float(within_ci([s[nm]], ys[nm], groups[nm], n=1)[0][0]))
-    R["shuffle_no_mention"] = dict(layer=int(meta["layers"][j]), n=N_SHUFFLE, mean=float(np.mean(sh)),
+    R["shuffle_no_mention"] = dict(layer=int(meta["layers"][j]), n=len(sh), mean=float(np.mean(sh)),
                                    min=float(min(sh)), max=float(max(sh)))
     return R
 
@@ -163,6 +168,8 @@ def markdown(R):
             continue
         L.append(f"| {lab} | {q['n_samples']} | {q['n_mixed']} | {f(q['text'])} | {f(q['probe'])} | {f(q['probe_minus_text'])} |")
     L += ["", f"Layers chosen: {R['layers_chosen']}."]
+    if R.get("checks_not_computed"):
+        L[-1] += f" Checks on no-mention samples only and shuffled labels not computed: {R['checks_not_computed']}."
     s = R.get("shuffle_no_mention")
     if s:
         L[-1] += (f" Check: labels shuffled within each question, layer {s['layer']}, {s['n']} draws, scored on the "

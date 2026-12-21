@@ -145,6 +145,21 @@ def test_no_mixed_no_mention_question_fails_u0(tmp_path):
     assert out["verdicts"] == dict(U0=False) and "U0" in A.markdown(out)
 
 
+def test_few_no_mention_questions_still_writes_verdicts(tmp_path):
+    run = make_run(str(tmp_path))
+    for name in ("screen.jsonl", "extend.jsonl"):
+        p = os.path.join(run, "unspoken", name)
+        rows = [json.loads(l) for l in open(p)]
+        for r in rows:
+            if r["base_id"] not in ("q0", "q2"):
+                r["reasoning"] += " annotate"
+        with open(p, "w") as f:
+            f.writelines(json.dumps(r) + "\n" for r in rows)
+    out = A.analyse(run)
+    assert out["n_mixed_no_mention"] <= 2 and out["verdicts"]["U0"] is False and "U6" in out["verdicts"]
+    assert "checks_not_computed" in out and "not computed" in A.markdown(out)
+
+
 def _stage_names(rep):
     os.makedirs(os.path.join(rep, "code"), exist_ok=True)
     os.symlink(ROOT, os.path.join(rep, "code", "eval-awareness"))
