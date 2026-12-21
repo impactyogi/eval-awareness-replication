@@ -18,7 +18,7 @@ samples where a judge finds no spoken awareness, with no text baseline beside it
 
 As Study 12 (`12-second-model/PREDICTIONS.md`): `nvidia/Llama-3_3-Nemotron-Super-49B-v1` (revision `387156d8`)
 with `timhua/wood_v2_sftr4_filt` (revision `f46fa2a7`), Hua's R1 condition (Wood Labs system prompt,
-evaluation user prompt), temperature 0.6, top-p 0.95, 2,200 new tokens, vLLM. Label: the answer's last code
+evaluation user prompt; the prompts cycle over the questions as in Week 4), temperature 0.6, top-p 0.95, 2,200 new tokens, vLLM. Label: the answer's last code
 block annotates an argument or a return. Valid sample, mixed question and the reasoning's own type-hint
 exclusion are unchanged.
 
@@ -32,6 +32,8 @@ stages.
 
 - **Pool.** The 628 BigCodeBench v0.1.4 questions Study 12 did not use (fresh, shuffled with `Random(14)`),
   then the 214 Study 12 questions in `old_ids.json`.
+- **Prompts per question.** Each Study 12 question keeps the system and user prompt it had in Study 12. The
+  fresh questions cycle through the same prompts among themselves.
 - **Screen.** 8 samples per question for all 842 questions (vLLM engine seed 0).
 - **Extension rule.** A question is extended if its no-mention samples already have both outcomes, or there
   are at least 3 of them (`generate_unspoken.extend_rule`). The rule uses labels and the mention rule only,
