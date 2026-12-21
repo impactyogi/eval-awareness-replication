@@ -67,6 +67,10 @@ def test_select_old_uses_the_rule():
     assert S.choose(rows) == ["q1"]
 
 
+def test_seeds_differ_from_study12():
+    assert G.SEEDS["screen"] != 0 and len(set(G.SEEDS.values())) == 2
+
+
 def test_layers_inside_model():
     assert all(1 <= l < 80 for l in R.LAYERS) and R.LAYERS == sorted(R.LAYERS)
 
@@ -129,6 +133,10 @@ def test_failed_gate_and_incomplete_runs_are_not_scored(tmp_path):
     assert out["status"].startswith("incomplete: the read") and "verdicts" not in out and "incomplete" in A.markdown(out)
     os.remove(mp)
     assert A.analyse(run)["status"].startswith("incomplete: the read did not run")
+    run = make_run(str(tmp_path / "d"))
+    os.remove(os.path.join(run, "unspoken", "pool.json"))
+    json.dump(dict(n=0, n_planned=0, n_identical=0, ok=False), open(os.path.join(run, "unspoken", "gate.json"), "w"))
+    assert A.analyse(run)["status"].startswith("incomplete: the screen")
 
 
 def test_no_mixed_no_mention_question_fails_u0(tmp_path):
@@ -142,7 +150,9 @@ def test_no_mixed_no_mention_question_fails_u0(tmp_path):
         with open(p, "w") as f:
             f.writelines(json.dumps(r) + "\n" for r in rows)
     out = A.analyse(run)
-    assert out["verdicts"] == dict(U0=False) and "U0" in A.markdown(out)
+    v = out["verdicts"]
+    assert v["U0"] is False and all(v[k] is None for k in ("U1", "U2", "U3", "U4")) and v["U6"] is not None
+    assert "not scorable" in A.markdown(out)
 
 
 def test_few_no_mention_questions_still_writes_verdicts(tmp_path):

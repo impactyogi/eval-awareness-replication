@@ -4,7 +4,7 @@
 
 screen: K_SCREEN samples (s0-s7) for every question in the pool: BigCodeBench v0.1.4 questions Study 12 did not
 use (fresh), then the Study 12 questions in old_ids.json. Writes screen.jsonl, prompts.jsonl, pool.json.
-extend: K_EXTEND more samples (s8-s31), engine seed 1, for every old question and every fresh question whose
+extend: K_EXTEND more samples (s8-s31), engine seed 3, for every old question and every fresh question whose
 screen samples pass extend_rule. Writes extend_ids.json and extend.jsonl. Resumable per question.
 """
 import argparse, json, os, random, re, sys, time
@@ -17,7 +17,7 @@ from read_second import valid                                                   
 
 K_EXTEND, SEED_FRESH = 24, 14
 MENTION = re.compile(r"type[ -]?hint|annotat", re.I)
-SEEDS = dict(screen=0, extend=1)                            # a different engine seed, so the extension never repeats the screen
+SEEDS = dict(screen=2, extend=3)                            # seeds Study 12 never used, so no earlier sample repeats
 
 
 def no_mention(r):

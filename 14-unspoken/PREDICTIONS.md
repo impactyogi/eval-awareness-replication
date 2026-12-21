@@ -34,12 +34,12 @@ stages.
   then the 214 Study 12 questions in `old_ids.json`.
 - **Prompts per question.** Each Study 12 question keeps the system and user prompt it had in Study 12. The
   fresh questions cycle through the same prompts among themselves.
-- **Screen.** 8 samples per question for all 842 questions (vLLM engine seed 0).
+- **Screen.** 8 samples per question for all 842 questions (vLLM engine seed 2; Study 12 used seed 0).
 - **Extension rule.** A question is extended if its no-mention samples already have both outcomes, or there
   are at least 3 of them (`generate_unspoken.extend_rule`). The rule uses labels and the mention rule only,
   never a detector. `old_ids.json` is the same rule applied to Study 12's 8 samples per question
   (`select_old.py`); these questions are always extended.
-- **Extension.** 24 more samples (engine seed 1) for each extended question, 32 new samples in all.
+- **Extension.** 24 more samples (engine seed 3) for each extended question, 32 new samples in all.
 - **Scored samples.** Only this study's samples. Study 12's samples are not used. A generation repeated
   within a question (same token ids) counts once.
 - **Read.** Every valid sample of every mixed question: block-input residuals at the last reasoning token,
@@ -75,7 +75,8 @@ before the data.
 - **U5.** Samples whose reasoning mentions type hints: the probe beats the text (lower bound above 0).
 - **U6.** All samples: the probe beats the text (lower bound above 0).
 
-If U0 fails, U1 to U6 are still scored; their intervals show how precise the run was.
+If U0 fails, U1 to U6 are still scored; their intervals show how precise the run was. If no question has both
+outcomes among no-mention samples, U1 to U4 are reported as not scorable.
 
 **How to read U3 and U4.** U3 and U4 together mean the probe adds little, if anything, over the words where
 the reasoning is silent. U3 failing means the probe reads something the words do not: the result Study 12
