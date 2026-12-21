@@ -13,7 +13,7 @@ broader rule for silence (+0.084), and with both detectors trained on no-mention
 labels shuffled the probe is at chance (0.495).
 
 **What "no mention" leaves in** (`EXPLORATORY.md`, not pre-registered). It means silent about type hints, not about
-being tested: 4009 of the 6648 samples mention the evaluator or being tested, and 87 show annotated code.
+being tested: 4009 of the 6648 samples mention the evaluator or being tested, and 68 show annotated code.
 Without the annotated code the lead is 0.070 [0.039, 0.101]. Without the talk of being tested as well, it is 0.056
 [-0.025, 0.137] on 69 questions, which is not conclusive.
 
