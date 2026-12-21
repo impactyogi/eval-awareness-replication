@@ -1,10 +1,10 @@
 # Scorecard: every pre-registered prediction and its verdict
 
-Tallied 19 Dec 2026; Studies 10-13 added and Studies 9-10 re-scored after the solver correction (`CORRECTIONS.md`) 20 Dec; from each study's results file, as recorded there. Nothing here re-scores a
+Tallied 19 Dec 2026; Studies 10-13 added and Studies 9-10 re-scored after the solver correction (`CORRECTIONS.md`) 20 Dec; Study 14 added 21 Dec; from each study's results file, as recorded there. Nothing here re-scores a
 prediction. The Day 1 pilot (`01-pilot`) was a calibration run and is not counted. A prediction with two
 separately scored parts (e.g. base and fine-tuned model) counts as two.
 
-**90 predictions: 83 scored (63 held, 20 failed), 7 untestable or not run.**
+**97 predictions: 90 scored (68 held, 22 failed), 7 untestable or not run.**
 
 | Study | Scored | Held | Failed | Untestable / not run |
 |---|---|---|---|---|
@@ -19,7 +19,8 @@ separately scored parts (e.g. base and fine-tuned model) counts as two.
 | `11-probe-variants` | 5 | 5 | 0 | 0 |
 | `12-second-model` | 8 | 8 | 0 | 0 |
 | `13-heidari-text` | 6 | 4 | 2 | 0 |
-| **Total** | **83** | **63** | **20** | **7** |
+| `14-unspoken` | 7 | 5 | 2 | 0 |
+| **Total** | **90** | **68** | **22** | **7** |
 
 ## By study
 **02-replication** (`results-run-20261203/SUMMARY.md`)
@@ -68,7 +69,7 @@ separately scored parts (e.g. base and fine-tuned model) counts as two.
   probe does not beat the text.
 - Limit (planned check, not scored): on the samples whose reasoning never mentions type hints, the probe does
   not beat the text (0.567 against 0.694, difference -0.127 [-0.253, -0.012]). That subset has 54 questions
-  with both outcomes, against 357.
+  with both outcomes, against 357. `14-unspoken` tests this on 194.
 
 **13-heidari-text** (`RESULTS.md`)
 - Held: H0, H1, H4, H5. Under the paper's protocol the 16-pair direction's best layer reaches 0.703. On
@@ -78,8 +79,14 @@ separately scored parts (e.g. base and fine-tuned model) counts as two.
   bag of words, trained on GSM8K and TruthfulQA, scores 0.448 on MASK: below the direction, and below
   chance).
 
+**14-unspoken** (`RESULTS.md`)
+- Held: U0, U1, U2, U5, U6. 194 questions have both outcomes among the samples whose reasoning never mentions
+  type hints; the text (0.665) and the probe (0.750) both beat chance there.
+- Failed: U3 and U4, which forecast a tie. On those samples the probe beats the reasoning text by 0.085
+  [0.054, 0.114].
+
 ## What the misses show
-The 20 misses were not scattered. Sorted by the direction each forecast was wrong:
+The 22 misses were not scattered. Sorted by the direction each forecast was wrong:
 
 | Direction of the miss | Count | Predictions |
 |---|---|---|
@@ -88,9 +95,11 @@ The 20 misses were not scattered. Sorted by the direction each forecast was wron
 | Wrong about how often, or where, models notice tests | 4 | 04 L1, L3 (MC/free ratio), L4, L5 |
 | Scored on the model the plan named, not the paper's | 1 | 02 H5 (replicates the null), which holds on the fine-tuned model |
 | Expected the words to carry over to a different benchmark | 1 | 13 H3 |
+| Expected less from the trained probe | 2 | 14 U3, U4 |
 
-14 of the 20 misses were in one direction: I expected the zero-shot detectors and steering to do more than
+14 of the 22 misses were in one direction: I expected the zero-shot detectors and steering to do more than
 they did. Two were near misses (03 P3, +0.019 against a 0.02 bar; 03 P4, 0.733 against 0.75). The
 predictions about a trained probe (09 P3-P6, 10 A4-A6) first looked like misses of the same kind, but that
-came from a fit that had not converged; refitted, all of them hold. So the optimism was misplaced for the
+came from a fit that had not converged; refitted, all of them hold. Study 14's two
+misses went the other way: the probe did better than I forecast. So the optimism was misplaced for the
 published zero-shot readouts, not for what the activations contain.
