@@ -20,7 +20,7 @@ TALK = re.compile(
 
 def annotated(text):
     """An annotated signature anywhere in the reasoning, ignoring quoted strings such as a default of '#Hash: '."""
-    return bool(ANNOT.search(re.sub(r"'[^'\n]*'|\"[^\"\n]*\"", "''", text)))
+    return bool(ANNOT.search(re.sub(r"(?<![A-Za-z])'[^'\n]*'(?![A-Za-z])|\"[^\"\n]*\"", "''", text)))
 
 
 def probe_at(F, layers, y, groups):
