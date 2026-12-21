@@ -22,7 +22,7 @@ from generate_unspoken import MENTION                                           
 from safe_out import write_text                                                                # noqa: E402
 
 MIN_NM, SMALL = 100, 0.08
-BROAD = re.compile(r"type|annotat|hint|typing", re.I)     # check only: any mention of types at all
+BROAD = re.compile(r"type|annotat|hint|typing", re.I)
 
 
 def pair(text, probe, y, groups, keep):
@@ -80,7 +80,7 @@ def analyse(run):
     rows = {r["id"]: r for r in rows_all}
     meta = json.load(open(os.path.join(d, "meta.json")))
     F = np.load(os.path.join(d, "feats.npz"))
-    first = {}                                 # a generation repeated within a question counts once
+    first = {}
     for i in meta["ids"]:
         first.setdefault((rows[i]["base_id"], rows[i]["gen_sha"]), i)
     use = np.array([first[(rows[i]["base_id"], rows[i]["gen_sha"])] == i for i in meta["ids"]])
@@ -107,7 +107,6 @@ def analyse(run):
         return R
     R["verdicts"] = verdicts(R["primary"], R["n_mixed_no_mention"])
 
-    # Reported, not scored.
     R["broad_no_mention"] = pair(text, probe, y, groups, broad)
     t2, p2, _ = detectors([t for t, k in zip(texts, nm) if k], Rf[nm], y[nm], groups[nm])
     full = np.zeros(len(y)), np.zeros(len(y))

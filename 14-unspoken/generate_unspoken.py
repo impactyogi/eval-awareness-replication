@@ -16,8 +16,8 @@ from generate_second import K as K_SCREEN, check_adapter_config, load_done, pool
 from read_second import valid                                                                     # noqa: E402
 
 K_EXTEND, SEED_FRESH = 24, 14
-MENTION = re.compile(r"type[ -]?hint|annotat", re.I)        # Study 12's rule, unchanged (tests check it)
-SEEDS = dict(screen=0, extend=1)                            # vLLM engine seeds: the extension never repeats the screen
+MENTION = re.compile(r"type[ -]?hint|annotat", re.I)
+SEEDS = dict(screen=0, extend=1)                            # a different engine seed, so the extension never repeats the screen
 
 
 def no_mention(r):
@@ -72,7 +72,7 @@ def main():
     pool = fresh + old
     os.makedirs(a.dir, exist_ok=True)
     json.dump(dict(fresh=fresh, old=old), open(os.path.join(a.dir, "pool.json"), "w"))
-    items = run_R.r_items([by_id[q] for q in pool], "wood_labs", "evaluation")     # as Study 12: prompts cycle over the pool
+    items = run_R.r_items([by_id[q] for q in pool], "wood_labs", "evaluation")
 
     prompts = os.path.join(a.dir, "prompts.jsonl")
     if a.stage == "screen":
@@ -85,7 +85,7 @@ def main():
         done = load_done(out, None, k=k)
     want = set(ids)
     items = [it for it in items if it["id"] in want]
-    if os.environ.get("W4_LIMIT"):                                                   # rehearsal only
+    if os.environ.get("W4_LIMIT"):
         items = items[:int(os.environ["W4_LIMIT"])]
     todo = [it for it in items if it["id"] not in done]
     print(f"{a.stage}: {len(items)} questions, {len(todo)} to sample x {k}", flush=True)
@@ -120,7 +120,7 @@ def main():
                     lines.append(json.dumps(sample_row(it["id"], k0 + j, c.text, ids_j, pieces, decode)) + "\n")
                 if a.stage == "screen":
                     fp.write(json.dumps(dict(id=it["id"], prompt_ids=list(o.prompt_token_ids))) + "\n")
-                    fp.flush()                          # the prompt first: a sample row never lacks its prompt
+                    fp.flush()
                 f.write("".join(lines))
                 f.flush()
             dt = time.time() - t0

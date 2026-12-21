@@ -18,3 +18,8 @@ those samples. Predictions are in `PREDICTIONS.md`, committed before any sample 
 
 **Running it.** Use `STAGES=14-unspoken/stages.sh` with `../ops/launch.sh` (see `ops/README.md`). No private
 inputs are needed: BigCodeBench, the prompts and the weights are public and pinned.
+
+**Run notes.** The pod reuses Study 12's environment and pinned weights. A failed screen gate skips the
+extension and the read, and the screen's rows still come home. Generation stops early enough before the spend
+cap to leave time for one overrun (engine load plus a 16-question chunk), the read (budgeted at 0.35 s a sample;
+0.30 measured in Study 12), the model load, and 30 minutes for packaging and copy-back.
