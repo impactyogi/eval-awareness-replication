@@ -6,6 +6,16 @@ the reasoning, but where the reasoning never mentions type hints the two tied on
 This study samples many more answers to the questions where that case occurs, then scores both detectors on
 those samples. Predictions are in `PREDICTIONS.md`, committed before any sample was generated.
 
+**Result** (`RESULTS.md`). On 194 questions with both outcomes among the no-mention samples, the probe scored
+0.750 and the reasoning text 0.665, a difference of 0.085 [0.054, 0.114]. Five of seven predictions held; the
+two that failed (U3, U4) had forecast a tie. The lead also holds on the fresh questions alone (+0.095), under a
+broader rule for silence (+0.084), and with both detectors trained on no-mention samples only (+0.104). With
+labels shuffled the probe is at chance (0.495).
+
+**Limits.** The text detector is a bag of words; a stronger reader of the reasoning might close the gap. The
+label is whether the answer has type hints, so the probe may read a plan to write them rather than a belief
+about being tested. One fine-tuned model, one behaviour.
+
 | File | What it does |
 |---|---|
 | `generate_unspoken.py` | Pod: the question pool, 8 screening samples per question, 24 more for questions that pass the extension rule (vLLM with the adapter) |
