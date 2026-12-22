@@ -45,6 +45,8 @@ def analyse(run, emb_path):
     E = np.load(emb_path)
     if list(E["ids"]) != meta["ids"]:
         raise SystemExit("embeddings are not in read order")
+    if not np.isfinite(E["emb"]).all():
+        raise SystemExit("embeddings contain NaN or infinite values")
     rows = {r["id"]: r for s in ("screen", "extend") for r in read_jsonl(os.path.join(d, f"{s}.jsonl"))}
     texts = [rows[i]["reasoning"] for i in meta["ids"]]
     y, groups = np.array(meta["labels"], int), np.array(meta["base_ids"])
