@@ -39,7 +39,7 @@ def main():
     done = np.zeros(len(texts), bool)
     if os.path.exists(part):
         P = np.load(part)
-        if list(P["ids"]) != ids or str(P["revision"]) != REVISION:
+        if not {"ids", "revision"} <= set(P.files) or list(P["ids"]) != ids or str(P["revision"]) != REVISION:
             raise SystemExit(f"{part} is from another run or model; remove it to start again")
         E, done = P["emb"], P["done"]
     end = tok.convert_tokens_to_ids("<|endoftext|>")
