@@ -19,6 +19,9 @@ The first analysis therefore gave the language-model reader 0.000 everywhere and
 was committed. The 1,000 shortest were embedded again one at a time; the 653 earlier rows that were finite match
 the new ones (cosine 1.000000), and both scripts now stop on a non-finite embedding.
 
+Every input ends in `<|endoftext|>`, the token the model pools on, and none was truncated (the longest reasoning
+is 2,186 tokens). The embedding script now stops if either changes, or if its saved progress is from another run.
+
 | File | What it does |
 |---|---|
 | `embed_reasoning.py` | Local: last-token embeddings of each reasoning (needs `torch`, `transformers`) |
