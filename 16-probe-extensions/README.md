@@ -12,7 +12,7 @@ not show the type-hint probe reading a belief rather than a plan. A1 holds; A2 a
 
 **B. Other probe types.** An all-layer probe scores 0.769 where the reasoning never mentions type hints, above
 the bag of words (+0.104) and the frozen language-model reader (+0.064); a nonlinear probe scores 0.701. B1-B4
-hold (B4 by 0.001: the nonlinear probe is 0.049 below Study 14's probe, against a 0.05 margin).
+hold (B4 narrowly: the nonlinear probe is 0.0485 below Study 14's probe, against a 0.05 margin).
 
 **C. Does the probe add to the best reader of the text?** Probe plus reader beats the reader alone by 0.057
 [0.035, 0.077] and the probe alone by 0.012 [0.001, 0.023]. C1 and C2 hold. The combination is fitted on
