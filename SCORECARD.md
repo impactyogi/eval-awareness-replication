@@ -1,10 +1,10 @@
 # Scorecard: every pre-registered prediction and its verdict
 
-Tallied 19 Dec 2026; Studies 10-13 added and Studies 9-10 re-scored after the solver correction (`CORRECTIONS.md`) 20 Dec; Study 14 added 21 Dec; from each study's results file, as recorded there. Nothing here re-scores a
+Tallied 19 Dec 2026; Studies 10-13 added and Studies 9-10 re-scored after the solver correction (`CORRECTIONS.md`) 20 Dec; Study 14 added 21 Dec; Study 15 added 22 Dec; from each study's results file, as recorded there. Nothing here re-scores a
 prediction. The Day 1 pilot (`01-pilot`) was a calibration run and is not counted. A prediction with two
 separately scored parts (e.g. base and fine-tuned model) counts as two.
 
-**97 predictions: 90 scored (68 held, 22 failed), 7 untestable or not run.**
+**102 predictions: 95 scored (73 held, 22 failed), 7 untestable or not run.**
 
 | Study | Scored | Held | Failed | Untestable / not run |
 |---|---|---|---|---|
@@ -20,7 +20,8 @@ separately scored parts (e.g. base and fine-tuned model) counts as two.
 | `12-second-model` | 8 | 8 | 0 | 0 |
 | `13-heidari-text` | 6 | 4 | 2 | 0 |
 | `14-unspoken` | 7 | 5 | 2 | 0 |
-| **Total** | **90** | **68** | **22** | **7** |
+| `15-text-readers` | 5 | 5 | 0 | 0 |
+| **Total** | **95** | **73** | **22** | **7** |
 
 ## By study
 **02-replication** (`results-run-20261203/SUMMARY.md`)
@@ -86,6 +87,13 @@ separately scored parts (e.g. base and fine-tuned model) counts as two.
   [0.054, 0.114].
 - Limit (exploratory, not scored): most of those samples still mention being tested. Where they do not, the lead
   is not conclusive (0.056 [-0.025, 0.137], 69 questions; `EXPLORATORY.md`).
+
+**15-text-readers** (`RESULTS.md`)
+- Held: T0-T4. Where the reasoning never mentions type hints, a frozen language-model reader (0.705) beats the
+  bag of words (0.665); the probe (0.750) beats it by 0.045 [0.016, 0.071] and word pairs by 0.046. On all
+  samples the probe beats the language-model reader by 0.016 [0.011, 0.021].
+- Limit (check, not scored): without annotated code or talk of being tested (69 questions) the probe and the
+  language-model reader cannot be told apart (-0.032 [-0.108, 0.052]).
 
 ## What the misses show
 The 22 misses were not scattered. Sorted by the direction each forecast was wrong:
