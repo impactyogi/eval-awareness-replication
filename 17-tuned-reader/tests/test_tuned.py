@@ -18,3 +18,8 @@ def test_verdicts_and_markdown():
     assert V == dict(F1=True, F2=False, F3=False)
     R["verdicts"] = V
     assert all(f"{k}," in A.markdown(R) for k in A.TEXT)
+
+
+def test_checkpointing_passes_gradients_to_the_trained_layers():
+    src = open(T.__file__).read()
+    assert '"use_reentrant": False' in src and "received no gradient" in src

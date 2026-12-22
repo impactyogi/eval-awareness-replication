@@ -21,7 +21,7 @@ def build(torch, AutoModel, dev, fold):
     torch.manual_seed(SEED + fold)
     m = AutoModel.from_pretrained(MODEL, revision=REVISION, dtype=torch.float32).to(dev)
     m.config.use_cache = False
-    m.gradient_checkpointing_enable()
+    m.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
     for p in m.parameters():
         p.requires_grad = False
     trained = list(m.layers[-N_TRAINED:]) + [m.norm]
@@ -65,7 +65,7 @@ def main():
     while P["fold"] < K:
         f = P["fold"]
         tr = np.flatnonzero(fold != f)
-        order = tr[np.random.default_rng(SEED + f).permutation(len(tr))]
+        order = tr[np.random.default_rng(SEED).permutation(len(tr))]
         te = np.flatnonzero(fold == f)
         m, head, trained, opt = build(torch, AutoModel, dev, f)
         ck = os.path.join(a.state, f"fold{f}.pt")
@@ -75,13 +75,14 @@ def main():
                 mod.load_state_dict(sd)
             head.load_state_dict(S["head"])
             opt.load_state_dict(S["opt"])
+            P = S["P"]
 
         def save():
-            torch.save(dict(trained=[mod.state_dict() for mod in trained], head=head.state_dict(),
-                            opt=opt.state_dict()), ck + ".tmp")
-            os.replace(ck + ".tmp", ck)
             np.save(oof_path + ".tmp.npy", oof)
             os.replace(oof_path + ".tmp.npy", oof_path)
+            torch.save(dict(trained=[mod.state_dict() for mod in trained], head=head.state_dict(),
+                            opt=opt.state_dict(), P=P), ck + ".tmp")
+            os.replace(ck + ".tmp", ck)
             with open(prog_path + ".tmp", "w") as fh:
                 json.dump(P, fh)
             os.replace(prog_path + ".tmp", prog_path)
@@ -96,6 +97,8 @@ def main():
                 logit = head(m(input_ids=ids_).last_hidden_state[0, -1]).squeeze()
                 loss = torch.nn.functional.binary_cross_entropy_with_logits(logit, torch.tensor(y[i], device=dev))
                 (loss / ACCUM).backward()
+                if done == 0 and any(p.grad is None for mod in trained for p in mod.parameters()):
+                    raise SystemExit("a trained layer received no gradient")
                 P["pos"] += 1
                 done += 1
                 if P["pos"] % ACCUM == 0 or P["pos"] == len(order):
