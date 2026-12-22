@@ -20,7 +20,8 @@ was committed. The 1,000 shortest were embedded again one at a time; the 653 ear
 the new ones (cosine 1.000000), and both scripts now stop on a non-finite embedding.
 
 Every input ends in `<|endoftext|>`, the token the model pools on, and none was truncated (the longest reasoning
-is 2,186 tokens). The embedding script now stops if either changes, or if its saved progress is from another run.
+is 2,186 tokens, checked separately). The embedding script now stops if an input does not end in that token, or
+if its saved progress is from another run.
 
 | File | What it does |
 |---|---|
