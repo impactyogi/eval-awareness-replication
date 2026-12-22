@@ -1,10 +1,10 @@
 # Scorecard: every pre-registered prediction and its verdict
 
-Tallied 19 Dec 2026; Studies 10-13 added and Studies 9-10 re-scored after the solver correction (`CORRECTIONS.md`) 20 Dec; Study 14 added 21 Dec; Study 15 added 22 Dec; from each study's results file, as recorded there. Nothing here re-scores a
+Tallied 19 Dec 2026; Studies 10-13 added and Studies 9-10 re-scored after the solver correction (`CORRECTIONS.md`) 20 Dec; Study 14 added 21 Dec; Studies 15-16 added 22 Dec; from each study's results file, as recorded there. Nothing here re-scores a
 prediction. The Day 1 pilot (`01-pilot`) was a calibration run and is not counted. A prediction with two
 separately scored parts (e.g. base and fine-tuned model) counts as two.
 
-**102 predictions: 95 scored (73 held, 22 failed), 7 untestable or not run.**
+**111 predictions: 104 scored (80 held, 24 failed), 7 untestable or not run.**
 
 | Study | Scored | Held | Failed | Untestable / not run |
 |---|---|---|---|---|
@@ -21,7 +21,8 @@ separately scored parts (e.g. base and fine-tuned model) counts as two.
 | `13-heidari-text` | 6 | 4 | 2 | 0 |
 | `14-unspoken` | 7 | 5 | 2 | 0 |
 | `15-text-readers` | 5 | 5 | 0 | 0 |
-| **Total** | **95** | **73** | **22** | **7** |
+| `16-probe-extensions` | 9 | 7 | 2 | 0 |
+| **Total** | **104** | **80** | **24** | **7** |
 
 ## By study
 **02-replication** (`results-run-20261203/SUMMARY.md`)
@@ -95,8 +96,15 @@ separately scored parts (e.g. base and fine-tuned model) counts as two.
 - Limit (check, not scored): without annotated code or talk of being tested (69 questions) the probe and the
   language-model reader cannot be told apart (-0.032 [-0.108, 0.052]).
 
+**16-probe-extensions** (`RESULTS.md`)
+- Held: A1, B1-B4, C1, C2. A probe trained on talk of being tested predicts type hints where the reasoning never
+  mentions them (0.606); an all-layer probe scores 0.769, above the language-model reader by 0.064; probe plus
+  reader beats each alone.
+- Failed: A2 (forecast to fail; 0.455 where the reasoning is silent about being tested too) and A3 (the
+  awareness probe does not beat its own rule, 0.606 against 0.591, difference 0.015 [-0.007, 0.036]).
+
 ## What the misses show
-The 22 misses were not scattered. Sorted by the direction each forecast was wrong:
+The 24 misses were not scattered. Sorted by the direction each forecast was wrong:
 
 | Direction of the miss | Count | Predictions |
 |---|---|---|
@@ -106,10 +114,14 @@ The 22 misses were not scattered. Sorted by the direction each forecast was wron
 | Scored on the model the plan named, not the paper's | 1 | 02 H5 (replicates the null), which holds on the fine-tuned model |
 | Expected the words to carry over to a different benchmark | 1 | 13 H3 |
 | Expected less from the trained probe | 2 | 14 U3, U4 |
+| Predicted an awareness direction would read more than the model says | 2 | 16 A2 (itself forecast to fail), A3 |
 
-14 of the 22 misses were in one direction: I expected the zero-shot detectors and steering to do more than
+14 of the 24 misses were in one direction: I expected the zero-shot detectors and steering to do more than
 they did. Two were near misses (03 P3, +0.019 against a 0.02 bar; 03 P4, 0.733 against 0.75). The
 predictions about a trained probe (09 P3-P6, 10 A4-A6) first looked like misses of the same kind, but that
 came from a fit that had not converged; refitted, all of them hold. Study 14's two
 misses went the other way: the probe did better than I forecast. So the optimism was misplaced for the
-published zero-shot readouts, not for what the activations contain.
+published zero-shot readouts, not for what the activations contain. Study 16's two misses are about something
+narrower: a direction trained on what the model says about being tested added nothing measurable to what it says.
+My Study 16 forecast was right for 7 of the 9 predictions; it was wrong for A3, and for C2, which held although
+I forecast it to fail.
