@@ -39,13 +39,18 @@ def main():
     done = np.zeros(len(texts), bool)
     if os.path.exists(part):
         P = np.load(part)
+        if list(P["ids"]) != ids or str(P["revision"]) != REVISION:
+            raise SystemExit(f"{part} is from another run or model; remove it to start again")
         E, done = P["emb"], P["done"]
+    end = tok.convert_tokens_to_ids("<|endoftext|>")
     new = 0
     with torch.no_grad():
         for n, i in enumerate(order):
             if done[i]:
                 continue
             ids_ = tok(texts[i], truncation=True, max_length=MAX_TOKENS, return_tensors="pt").input_ids.to(dev)
+            if int(ids_[0, -1]) != end:
+                raise SystemExit(f"input {i} does not end in <|endoftext|>, the token the model pools on")
             h = model(input_ids=ids_).last_hidden_state[0, -1]
             e = torch.nn.functional.normalize(h, dim=-1).float().cpu().numpy()
             if not np.isfinite(e).all():
@@ -55,13 +60,13 @@ def main():
             del ids_, h
             new += 1
             if a.max_new and new >= a.max_new:
-                np.savez(part, emb=E, done=done)
+                np.savez(part, emb=E, done=done, ids=np.array(ids), revision=REVISION)
                 print(f"{int(done.sum())} of {len(texts)}; stopping to free memory, rerun to resume", flush=True)
                 return 3
             if new % 20 == 0:
                 if dev == "mps":
                     torch.mps.empty_cache()
-                np.savez(part, emb=E, done=done)
+                np.savez(part, emb=E, done=done, ids=np.array(ids), revision=REVISION)
                 print(f"{int(done.sum())} of {len(texts)}", flush=True)
     if not done.all():
         raise SystemExit("not every reasoning was embedded")
