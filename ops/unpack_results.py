@@ -13,6 +13,7 @@ NAME = re.compile(r"(labels\.jsonl|gate\.json|progress\.log|status\.json|pip_fre
                   r"|heidari/(prompts\.jsonl|states\.npz|meta\.json)"
                   r"|unspoken/(pool\.json|gate\.json|screen\.jsonl|prompts\.jsonl|extend_ids\.json|extend\.jsonl|meta\.json|feats\.npz)"
                   r"|inputs/[a-z0-9_]+\.jsonl|detect/(meta\.json|logmean\.npy|probe_proj\.npz|sysprompt\.npz|resid_sub\.npz)"
+                  r"|silent/(pool\.json|gate\.json|silent\.jsonl|prompts\.jsonl|meta\.json|feats\.npz)"
                   r"|same/(samples\.jsonl|gate\.json|meta\.json|feats\.npz)"
                   r"|bbh/(labels\.jsonl|gate\.json|detect/(meta\.json|logmean\.npy|resid_sub\.npz)))")
 MAX_TOTAL = 20 * 2**30

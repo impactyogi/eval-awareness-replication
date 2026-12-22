@@ -440,3 +440,16 @@ def test_unpack_accepts_the_second_model_and_heidari_files(tmp_path):
         _tgz(tmp_path / "b.tgz", [(bad, tarfile.REGTYPE, b"x")])
         with pytest.raises(ValueError):
             unpack_results.unpack(str(tmp_path / "b.tgz"), str(tmp_path / "bad"))
+
+
+def test_unpack_accepts_the_silent_files(tmp_path):
+    import unpack_results
+    names = ["silent/pool.json", "silent/gate.json", "silent/silent.jsonl", "silent/prompts.jsonl", "silent/meta.json",
+             "silent/feats.npz", "stage_generate.log", "pip_freeze_R.txt"]
+    _tgz(tmp_path / "r.tgz", [(n, tarfile.REGTYPE, b"x") for n in names])
+    unpack_results.unpack(str(tmp_path / "r.tgz"), str(tmp_path / "out"))
+    assert all((tmp_path / "out" / n).exists() for n in names)
+    for bad in ("silent/run.sh", "silent/../labels.jsonl", "silent/extend.jsonl"):
+        _tgz(tmp_path / "b.tgz", [(bad, tarfile.REGTYPE, b"x")])
+        with pytest.raises(ValueError):
+            unpack_results.unpack(str(tmp_path / "b.tgz"), str(tmp_path / "bad"))
