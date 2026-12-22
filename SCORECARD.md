@@ -114,7 +114,7 @@ The 24 misses were not scattered. Sorted by the direction each forecast was wron
 | Scored on the model the plan named, not the paper's | 1 | 02 H5 (replicates the null), which holds on the fine-tuned model |
 | Expected the words to carry over to a different benchmark | 1 | 13 H3 |
 | Expected less from the trained probe | 2 | 14 U3, U4 |
-| Expected an awareness direction to read more than the model says | 2 | 16 A2 (forecast to fail), A3 |
+| Predicted an awareness direction would read more than the model says | 2 | 16 A2 (itself forecast to fail), A3 |
 
 14 of the 24 misses were in one direction: I expected the zero-shot detectors and steering to do more than
 they did. Two were near misses (03 P3, +0.019 against a 0.02 bar; 03 P4, 0.733 against 0.75). The
@@ -123,3 +123,5 @@ came from a fit that had not converged; refitted, all of them hold. Study 14's t
 misses went the other way: the probe did better than I forecast. So the optimism was misplaced for the
 published zero-shot readouts, not for what the activations contain. Study 16's two misses are about something
 narrower: a direction trained on what the model says about being tested added nothing measurable to what it says.
+My Study 16 forecast was right for 7 of the 9 predictions; it was wrong for A3, and for C2, which held although
+I forecast it to fail.
