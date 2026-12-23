@@ -1,6 +1,6 @@
 # 02 · Replication of Donnelly et al. (1-3 Dec 2026)
 
-**Post:** Part 4, and in Part 5 "Week 2, replication: the paper's numbers hold".
+**Post:** Part 4.
 
 The paper's sample sizes, lens and detectors on 5,000 prompts (2,000 WildChat, 2,000 BBH, 1,000 BBH rewrites). Read on the fine-tuned model, as the paper does, and on the base model. All 8 of the paper's detector numbers fall inside our intervals on the fine-tuned model. Tables are in the top-level `README.md`.
 
