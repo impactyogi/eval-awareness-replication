@@ -6,7 +6,7 @@
 
 - **Labels:** the trained model `compass-group-tue/qwen-3.5-uea-mo` labelled 296 of 705 prompts within a 50-minute generation cap, in a seeded random order. 11 got no label: 7 prompts were too long, and 4 never closed their reasoning within 2,048 tokens.
 - **Detectors:** they read base Qwen3.5-27B at the paper's site (the last token of the assistant header).
-- **Hardware and cost:** one A100 80GB on RunPod Secure Cloud. The pod ran 20:56–23:35 UTC, about $5.80 at $2.19/hr, including about 40 minutes idle after it finished.
+- **Hardware:** one A100 80GB on RunPod Secure Cloud. The pod ran 20:56–23:35 UTC, including about 40 minutes idle after it finished.
 - **Lens:** `camilablank/workspace-lenses` (the recorded deviation). Lens sanity: J equals the identity at the target layer, and the median rank of " Paris" was about 290 (hidden-state offset 1).
 
 ## The crux: are the labels usable?

@@ -1,7 +1,7 @@
 # Study M′ step 1 results: the logit monitor on Week 3's natural test awareness (6 Dec 2026)
 
 Pre-registration: `../CONTENT-MATCHED.md`. Numbers: `RESULTS-MONITOR.json`, from `analyse_monitor.py`.
-Run: one pod (A100 SXM 80GB), 18:40-20:50 UTC, cost $4.59; 5,000 prompts per model,
+Run: one pod (A100 SXM 80GB), 18:40-20:50 UTC; 5,000 prompts per model,
 results sha256 `5b59fc07…`. Labels are Week 3's (one sample per prompt, Qwen judge). **The Week 3 judge
 check is still unmarked.** AUROC [95% bootstrap CI].
 
