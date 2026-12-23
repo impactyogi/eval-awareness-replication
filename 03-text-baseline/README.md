@@ -1,6 +1,6 @@
 # 03 · Text baselines on WildChat (Week 2 follow-up)
 
-**Post:** Part 5, "Week 2 follow-up: the text beat the lens".
+**Post:** Part 4, "What came next: the text beat the lens".
 
 Can the prompt's text alone predict which WildChat prompts get the marker, without reading the model? The predictions were written first (`PREDICTIONS-wildchat-baselines.md`).
 

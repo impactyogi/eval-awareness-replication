@@ -1,6 +1,6 @@
 # 07 · Aranguri's own setup on Fortress, and the J3 hand check (7-8 Dec 2026)
 
-**Post:** Part 5, "Amendment 1, Aranguri's own setup: his result holds, but the text does better" and "The hand check: the judge holds up".
+**Post:** Part 5, "Testing the monitor on Aranguri's own setup: his result holds, but the text does better" and "The hand check: the judge holds up".
 
 Amendment 1 to `../06-logit-monitor/CONTENT-MATCHED.md` (deviations 1-3 recorded there). It runs the logit monitor where Aranguri ran it: adversarial prompts from Fortress ([`ScaleAI/fortress_public`](https://huggingface.co/datasets/ScaleAI/fortress_public), pinned revision `0c096bec`) against WildChat. There are two parts:
 

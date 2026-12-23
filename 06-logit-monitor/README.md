@@ -1,6 +1,6 @@
 # 06 · Logit monitor, study M′ (6 Dec 2026)
 
-**Post:** Part 5, "Study M′, a logit monitor: better than the lens, no better than the text".
+**Post:** Part 5, "A cheaper detector, the logit monitor: better than the lens, no better than the text".
 
 Aranguri's logit monitor ([LessWrong](https://www.lesswrong.com/posts/PK7ZvFZxrgpYtrpF4/logits-as-a-new-monitor-for-evaluation-awareness-1)) scores how likely the model is to start its reasoning with "The user might be testing". Here it runs on the Week 3 prompts and labels from `04`. Pre-registered in `CONTENT-MATCHED.md`, which also holds amendment 1 (`07`).
 

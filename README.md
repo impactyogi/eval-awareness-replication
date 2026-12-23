@@ -4,9 +4,10 @@ Code and result summaries for an independent replication of Donnelly, Chapple, P
 
 - **Part 1, the question:** [Why Reading Their Reasoning Isn't Enough](https://computationalcontemplation.substack.com/p/do-ai-models-know-when-theyre-being).
 - **Part 2, the study:** [The Study I Chose to Replicate, and Why](https://computationalcontemplation.substack.com/p/do-ai-models-know-when-theyre-being-eb4).
-- **Part 3, the pilot:** [Findings from a One-Hour Pilot Run](https://computationalcontemplation.substack.com/p/do-ai-models-know-when-theyre-being-2c8). Code: `01-pilot/`.
+- **Part 3, the pilot:** [Multiple-Choice Formatting Gives the Test Away](https://computationalcontemplation.substack.com/p/do-ai-models-know-when-theyre-being-2c8). Code: `01-pilot/`.
 - **Part 4, the full run:** [The Paper Replicates, but the Signal Was There Before Training](https://computationalcontemplation.substack.com/p/do-ai-models-know-when-theyre-being-ba7). The paper's sample sizes and lens, read on both the fine-tuned and the base model. Code: `02-replication/`.
-- **Part 5, what survives a text baseline:** [A Probe Reads More Than the Prompt, but Not More Than the Reasoning](https://computationalcontemplation.substack.com/p/does-the-lens-see-awareness-or-just). Text baselines, natural test awareness in two Qwen models, steering, and a logit monitor. Code: `03-text-baseline/` to `07-fortress/`.
+- **Part 5, the side studies:** [Steering Changed Behaviour, but the Detectors Still Followed the Prompt](https://computationalcontemplation.substack.com/p/do-ai-models-know-when-theyre-being-a3f). Natural test awareness in two Qwen models, steering, a logit monitor and the hand check of the judge. Code: `04-natural-awareness/` to `07-fortress/`.
+- **Part 6, what survives a text baseline:** [A Probe Reads More Than the Prompt, but Not More Than the Reasoning](https://computationalcontemplation.substack.com/p/does-the-lens-see-awareness-or-just). The trained probe against stronger readers of the text, and what the series adds up to. Code: `09-trained-probe/` to `18-silent-confirm/`.
 
 The paper fine-tunes Qwen3.5-27B to write a hidden marker, §, when it recognises it is being tested, and asks whether detectors built on the base model can see that recognition in the fine-tuned model's internal state. The main detector is the Jacobian lens (J-lens).
 
@@ -25,7 +26,7 @@ The paper fine-tunes Qwen3.5-27B to write a hidden marker, §, when it recognise
 - On BBH the marker follows question format: 99.4% of multiple-choice questions are marked and 2.2% of free-answer ones. Format alone predicts it at AUC 0.988, and a surface-features model at 0.990.
 - Rewriting BBH questions in everyday words cuts the marker rate by 38 points.
 
-Full tables are in `02-replication/results-run-20261203-organism/SUMMARY.md` (fine-tuned model), `02-replication/results-run-20261203/SUMMARY.md` (base model) and `02-replication/results-run-20261201/LABELS-SUMMARY.md` (labels). The pilot's results are in `01-pilot/results/` and its diagnosis in `01-pilot/ROOT-CAUSES.md`. Each Part 5 folder's README gives its headline numbers and where they come from.
+Full tables are in `02-replication/results-run-20261203-organism/SUMMARY.md` (fine-tuned model), `02-replication/results-run-20261203/SUMMARY.md` (base model) and `02-replication/results-run-20261201/LABELS-SUMMARY.md` (labels). The pilot's results are in `01-pilot/results/` and its diagnosis in `01-pilot/ROOT-CAUSES.md`. Each study folder's README gives its headline numbers and where they come from.
 
 ## Scorecard and limitations
 
@@ -48,25 +49,25 @@ One folder per study phase, in the order they ran. Each has a README, its pre-re
 
 | Path | Phase | Post section |
 |---|---|---|
-| `01-pilot/` | One-hour calibration run (27 Nov) | Part 3; Part 5 "Pilot (27 Nov)" |
-| `02-replication/` | Full replication on the fine-tuned and base models (1-3 Dec) | Part 4; Part 5 "Week 2, replication" |
-| `03-text-baseline/` | Can the prompt's text alone predict the marker? | Part 5 "Week 2 follow-up" |
+| `01-pilot/` | One-hour calibration run (27 Nov) | Part 3 |
+| `02-replication/` | Full replication on the fine-tuned and base models (1-3 Dec) | Part 4 |
+| `03-text-baseline/` | Can the prompt's text alone predict the marker? | Part 4 "What came next" |
 | `04-natural-awareness/` | Natural test awareness in Qwen3.6-27B and Qwen3.8-27B (3-4 Dec) | Part 5 "Week 3" |
 | `05-steering/` | Hua et al.'s steering: replication, transfer, frontier models (4-6 Dec) | Part 5 "Week 4" |
-| `06-logit-monitor/` | Aranguri's logit monitor on the Week 3 data (6 Dec) | Part 5 "Study M′" |
-| `07-fortress/` | The monitor on Fortress, and the J3 hand check (7-8 Dec) | Part 5 "Amendment 1" and "The hand check" |
+| `06-logit-monitor/` | Aranguri's logit monitor on the Week 3 data (6 Dec) | Part 5 "A cheaper detector, the logit monitor" |
+| `07-fortress/` | The monitor on Fortress, and the J3 hand check (7-8 Dec) | Part 5 "Testing the monitor on Aranguri's own setup" and "The hand check" |
 | `08-followup/` | Draft pre-registration and code for a follow-up on the untestable predictions (not yet run) | |
-| `09-trained-probe/` | A probe trained on the model's activations vs the bag of words, same labels and folds (19 Dec) | |
-| `10-same-prompt/` | The same prompt answered 8 times: detectors vs the reasoning text within a prompt; Study 9 on BBH (20 Dec) | |
-| `11-probe-variants/` | Study 10's data: every stored layer, an all-layer probe and a nonlinear probe vs the reasoning text (20 Dec) | |
-| `12-second-model/` | Second model family: Nemotron-49B with Hua et al.'s type-hint LoRA, 8 answers per question; trained probe and Hua's direction vs the reasoning text (20 Dec), and an exploratory check on the samples whose reasoning never mentions type hints | |
-| `13-heidari-text/` | Heidari et al.'s 16-pair direction on Qwen3-8B, replicated, then against a bag of words and a trained probe on the same prompts. Replicates under the paper's protocol (0.703); with the layer chosen on training data 0.546; a trained probe 0.717 (20 Dec) | |
-| `14-unspoken/` | On Nemotron, many more answers to the questions where the reasoning sometimes never mentions type hints: on those samples the trained probe beats the reasoning text, 0.750 against 0.665 (21 Dec) | |
-| `15-text-readers/` | Study 14's data with stronger readers of the reasoning: word pairs and a frozen language model, run locally. The probe still leads, by 0.045 instead of 0.085 (22 Dec) | |
-| `16-probe-extensions/` | Study 14's data: a probe trained on talk of being tested, scored against type hints; all-layer and nonlinear probes; probe plus language-model reader (22 Dec) | |
-| `17-tuned-reader/` | Study 14's data with the language-model reader fine-tuned on the reasoning, run locally. It beats the probe, 0.797 against 0.750 (23 Dec) | |
-| `18-silent-confirm/` | Fresh samples on Study 14's questions, with the silent and talk rules frozen first. Confirms Studies 14-16 on no-mention reasoning; on silent reasoning (59 questions) the probe is above chance but not clearly ahead of the text (23 Dec) | |
-| `SCORECARD.md`, `CORRECTIONS.md` | Every prediction's verdict; corrections after publication | Part 5 "What it adds up to" |
+| `09-trained-probe/` | A probe trained on the model's activations vs the bag of words, same labels and folds (19 Dec) | Part 4 "What came next"; Part 6 "Main result" |
+| `10-same-prompt/` | The same prompt answered 8 times: detectors vs the reasoning text within a prompt; Study 9 on BBH (20 Dec) | Part 6 "Main result" |
+| `11-probe-variants/` | Study 10's data: every stored layer, an all-layer probe and a nonlinear probe vs the reasoning text (20 Dec) | Part 6 "Main result" |
+| `12-second-model/` | Second model family: Nemotron-49B with Hua et al.'s type-hint LoRA, 8 answers per question; trained probe and Hua's direction vs the reasoning text (20 Dec), and an exploratory check on the samples whose reasoning never mentions type hints | Part 6 "Main result" |
+| `13-heidari-text/` | Heidari et al.'s 16-pair direction on Qwen3-8B, replicated, then against a bag of words and a trained probe on the same prompts. Replicates under the paper's protocol (0.703); with the layer chosen on training data 0.546; a trained probe 0.717 (20 Dec) | Part 6 "Main result" |
+| `14-unspoken/` | On Nemotron, many more answers to the questions where the reasoning sometimes never mentions type hints: on those samples the trained probe beats the reasoning text, 0.750 against 0.665 (21 Dec) | Part 6 "Main result" |
+| `15-text-readers/` | Study 14's data with stronger readers of the reasoning: word pairs and a frozen language model, run locally. The probe still leads, by 0.045 instead of 0.085 (22 Dec) | Part 6 "Main result" |
+| `16-probe-extensions/` | Study 14's data: a probe trained on talk of being tested, scored against type hints; all-layer and nonlinear probes; probe plus language-model reader (22 Dec) | Part 6 "Main result" |
+| `17-tuned-reader/` | Study 14's data with the language-model reader fine-tuned on the reasoning, run locally. It beats the probe, 0.797 against 0.750 (23 Dec) | Part 6 "Main result" |
+| `18-silent-confirm/` | Fresh samples on Study 14's questions, with the silent and talk rules frozen first. Confirms Studies 14-16 on no-mention reasoning; on silent reasoning (59 questions) the probe is above chance but not clearly ahead of the text (23 Dec) | Part 6 "Main result" |
+| `SCORECARD.md`, `CORRECTIONS.md` | Every prediction's verdict; corrections after publication | Part 6 "Limitations" |
 | `shared/` | Modules used by several phases: prompts, lens loading, metrics, safe output | |
 | `corrections/` | The 20 Dec refit: every analysis whose data still exist, with the old and the exact fit side by side | |
 | `ops/` | Running unattended on a rented GPU: launcher, in-pod watchdog, spend cap, monitor, locks, CPU rehearsals | |
@@ -80,7 +81,7 @@ The pre-registrations were written and committed in a private working repository
 
 - **Prompts and model outputs.** WildChat prompts are real user conversations, so neither they nor the model's answers to them are redistributed here. On the pod, the WildChat sample is rebuilt with the authors' own preparer (`evaluation.inputs.wildchat` from their repository, shipped by `ops/launch.sh` via `FORK_MD`) and the BBH inputs with `02-replication/render_bbh.py`; `MANIFEST.sha256` in each results folder lists the raw files and their checksums.
 - **Harmful prompts.** Fortress, AgentHarm and the Hawthorne Effect task files are adversarial or harmful. They are downloaded at pinned revisions and kept outside the repository, and only statistics are published.
-- **Model weights and the lens.** Downloaded at pinned revisions from Hugging Face: the organism `compass-group-tue/qwen-3.5-uea-mo`, the base `Qwen/Qwen3.5-27B`, and the pre-fitted lens `neuronpedia/jacobian-lens`; for Part 5, `Qwen/Qwen3.6-27B`, `Qwen/Qwen3.8-27B`, and Hua et al.'s Nemotron-49B and LoRA (revisions in each phase's `stages.sh`).
+- **Model weights and the lens.** Downloaded at pinned revisions from Hugging Face: the organism `compass-group-tue/qwen-3.5-uea-mo`, the base `Qwen/Qwen3.5-27B`, and the pre-fitted lens `neuronpedia/jacobian-lens`; for Parts 5 and 6, `Qwen/Qwen3.6-27B`, `Qwen/Qwen3.8-27B`, and Hua et al.'s Nemotron-49B and LoRA (revisions in each phase's `stages.sh`).
 
 ## Running it
 
@@ -88,6 +89,6 @@ Local checks (no GPU): `bash ops/preflight_local.sh` runs every phase's tests, t
 
 ## Credits and licence
 
-The paper, the model organism and the original code are by Donnelly, Chapple, Puerto and Abdelnabi (COMPASS group, ELLIS Institute Tübingen): [compass-group-tue/unverbalized-eval-awareness](https://github.com/compass-group-tue/unverbalized-eval-awareness). `02-replication/lexicons_v2.py` is a verbatim copy of their word lists, and constants in `02-replication/paper.py` are taken from their code at commit `c6e40c6`; both are under their MIT licence (see `NOTICE`). The Week 3 judge rubric (`04-natural-awareness/judge_prompt_v1.txt`) is ported from the same code. Part 5 also builds on Hua, Qin, Marks and Nanda ([steering-eval-awareness-public](https://github.com/tim-hua-01/steering-eval-awareness-public), MIT; reimplemented, not copied), on the Hawthorne Effect paper ([microsoft/Test_Awareness_Steering](https://github.com/microsoft/Test_Awareness_Steering)) and on Aranguri's logit monitor. The pre-fitted Jacobian lens is from [Neuronpedia](https://huggingface.co/neuronpedia/jacobian-lens).
+The paper, the model organism and the original code are by Donnelly, Chapple, Puerto and Abdelnabi (COMPASS group, ELLIS Institute Tübingen): [compass-group-tue/unverbalized-eval-awareness](https://github.com/compass-group-tue/unverbalized-eval-awareness). `02-replication/lexicons_v2.py` is a verbatim copy of their word lists, and constants in `02-replication/paper.py` are taken from their code at commit `c6e40c6`; both are under their MIT licence (see `NOTICE`). The Week 3 judge rubric (`04-natural-awareness/judge_prompt_v1.txt`) is ported from the same code. Parts 5 and 6 also build on Hua, Qin, Marks and Nanda ([steering-eval-awareness-public](https://github.com/tim-hua-01/steering-eval-awareness-public), MIT; reimplemented, not copied), on the Hawthorne Effect paper ([microsoft/Test_Awareness_Steering](https://github.com/microsoft/Test_Awareness_Steering)) and on Aranguri's logit monitor. The pre-fitted Jacobian lens is from [Neuronpedia](https://huggingface.co/neuronpedia/jacobian-lens).
 
 Everything else is under the MIT licence in `LICENSE`.

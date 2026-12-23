@@ -1,6 +1,6 @@
 # 01 · Pilot (27 Nov 2026)
 
-**Post:** Part 3, [Findings from a One-Hour Pilot Run](https://computationalcontemplation.substack.com/p/do-ai-models-know-when-theyre-being-2c8); summarised in Part 5 as "Pilot (27 Nov): not usable yet".
+**Post:** Part 3, [Multiple-Choice Formatting Gives the Test Away](https://computationalcontemplation.substack.com/p/do-ai-models-know-when-theyre-being-2c8).
 
 A one-hour calibration run on smaller samples. It did not reproduce the paper's lens result. `ROOT-CAUSES.md` traces that to seven differences from the authors' code, all fixed in `../02-replication/`.
 
