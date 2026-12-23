@@ -74,6 +74,6 @@ plus its maximum over sentence boundaries.
   5 layer sets, which is stronger than C1 alone.
 
 ## Budget and order
-Pilot ~$13 (H200, ~3 h, incl. monitor reads); confirmation ~$21 (60 random vectors dominate); judging ~$4 (OpenRouter).
-Order: approval → code + tests → small-model rehearsal (~$1) → pilot → go/no-go to the researcher →
+Pilot: H200, ~3 h, incl. monitor reads; confirmation: 60 random vectors dominate; judging on OpenRouter. [Cost estimates removed for publication.]
+Order: approval → code + tests → small-model rehearsal → pilot → go/no-go to the researcher →
 confirmation.

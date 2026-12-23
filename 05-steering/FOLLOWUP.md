@@ -85,8 +85,7 @@ absolute rates depend on its unpublished question list, and the claim under test
 
 ## Run order, budget, safety
 Pilot (Qwen, H200) and the replication confirmation (Nemotron, H200) run in parallel; the transfer
-confirmation starts after `calibration.json` is committed. Budget: ~$57 (pilot ~$13, transfer ~$20 GPU +
-~$10 judge, replication ~$16-25). The Week 4 run-safety layer (self-stop, spend cap, idle and dead-process
+confirmation starts after `calibration.json` is committed. [Budget removed for publication.] The Week 4 run-safety layer (self-stop, spend cap, idle and dead-process
 stops) and privacy rules apply unchanged; AgentHarm prompts and all generations stay in the private folder.
 
 ## Amendment A (5 Dec 2026, 11:35 UTC, before any follow-up data; only small-model rehearsals had run)

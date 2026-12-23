@@ -60,7 +60,7 @@ H5 has changed from the calibration run: the paper's own figure data show the E/
 
 **Known remaining deviations:** the 2,000 BBH ids are drawn the paper's way (`rng(0).choice`) from the native task order, while the paper drew from its output row order; there is one generation per prompt (as in the paper); and vLLM's batching makes sampling non-deterministic across runs.
 
-**Spend guard:** a watchdog on the pod stops it 4.3 hours after start (about $9.40 at $2.19/hr), and generation stops starting new chunks 55 minutes before that, leaving time for detection.
+**Spend guard:** a watchdog on the pod stops it 4.3 hours after start, and generation stops starting new chunks 55 minutes before that, leaving time for detection.
 
 ## Design
 
@@ -132,7 +132,7 @@ Notes:
 - If the padding check fails (Qwen3.5's linear-attention layers and left padding), the script stops. Rerun with `--batch-size 1`, which is slower, so lower the sample sizes.
 - If the Paris check picks hidden-state offset 0, `detect.py` uses it automatically and records the choice in `meta.json`.
 
-## Time and cost (A100 80GB at $2.19/hr)
+## Time (A100 80GB)
 
 | Step | Estimate |
 |---|---|
@@ -141,7 +141,7 @@ Notes:
 | `generate_labels.py`: load 3 min + generation (capped at 25) + ask (capped at 6) | ≤ 34 min |
 | `detect.py`: load 2 min, 705 + 80 forward passes with lens reads, about 1,400 ask passes | 10–14 min |
 | `analyse.py` | 1–2 min (CPU) |
-| **Total** | **about 50–60 min ≈ $1.85–$2.20** |
+| **Total** | **about 50–60 min** |
 
 To stay under the hour, start the downloads first and keep `--max-minutes` at 25 or lower. Generation throughput is the main unknown: plain HF `generate`, batch 24, early-stopped rows. The run logs tokens/s, which is the number the full-run (15–25 GPU-hour) estimate needs. If throughput is low, the time guard shrinks the sample rather than the budget, and `summary.md` reports the n actually labelled.
 
