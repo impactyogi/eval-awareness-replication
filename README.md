@@ -1,6 +1,6 @@
 # Replicating Donnelly et al. (2026): can a lens read unverbalised test awareness?
 
-Code and result summaries for an independent replication of Donnelly, Chapple, Puerto and Abdelnabi (2026), *A Model Organism for Studying Unverbalized Evaluation Awareness* ([arXiv 2611.09945](https://arxiv.org/abs/2611.09945)), written up in a five-part series (Parts 1–2 set out the question and the choice of study; Parts 3–5 use this code):
+Code and result summaries for an independent replication of Donnelly, Chapple, Puerto and Abdelnabi (2026), *A Model Organism for Studying Unverbalized Evaluation Awareness* ([arXiv 2611.09945](https://arxiv.org/abs/2611.09945)), written up in a six-part series (Parts 1–2 set out the question and the choice of study; Parts 3–6 use this code):
 
 - **Part 1, the question:** [Why Reading Their Reasoning Isn't Enough](https://computationalcontemplation.substack.com/p/do-ai-models-know-when-theyre-being).
 - **Part 2, the study:** [The Study I Chose to Replicate, and Why](https://computationalcontemplation.substack.com/p/do-ai-models-know-when-theyre-being-eb4).
@@ -49,27 +49,27 @@ One folder per study phase, in the order they ran. Each has a README, its pre-re
 
 | Path | Phase | Post section |
 |---|---|---|
-| `01-pilot/` | One-hour calibration run (27 Nov) | Part 3 |
-| `02-replication/` | Full replication on the fine-tuned and base models (1-3 Dec) | Part 4 |
+| `01-pilot/` | One-hour calibration run | Part 3 |
+| `02-replication/` | Full replication on the fine-tuned and base models | Part 4 |
 | `03-text-baseline/` | Can the prompt's text alone predict the marker? | Part 4 "What came next" |
-| `04-natural-awareness/` | Natural test awareness in Qwen3.6-27B and Qwen3.8-27B (3-4 Dec) | Part 5 "Week 3" |
-| `05-steering/` | Hua et al.'s steering: replication, transfer, frontier models (4-6 Dec) | Part 5 "Week 4" |
-| `06-logit-monitor/` | Aranguri's logit monitor on the Week 3 data (6 Dec) | Part 5 "A cheaper detector, the logit monitor" |
-| `07-fortress/` | The monitor on Fortress, and the J3 hand check (7-8 Dec) | Part 5 "Testing the monitor on Aranguri's own setup" and "The hand check" |
+| `04-natural-awareness/` | Natural test awareness in Qwen3.6-27B and Qwen3.8-27B | Part 5 "Week 3" |
+| `05-steering/` | Hua et al.'s steering: replication, transfer, frontier models | Part 5 "Week 4" |
+| `06-logit-monitor/` | Aranguri's logit monitor on the Week 3 data | Part 5 "A cheaper detector, the logit monitor" |
+| `07-fortress/` | The monitor on Fortress, and the J3 hand check | Part 5 "Testing the monitor on Aranguri's own setup" and "The hand check" |
 | `08-followup/` | Draft pre-registration and code for a follow-up on the untestable predictions (not yet run) | |
-| `09-trained-probe/` | A probe trained on the model's activations vs the bag of words, same labels and folds (19 Dec) | Part 4 "What came next"; Part 6 "Main result" |
-| `10-same-prompt/` | The same prompt answered 8 times: detectors vs the reasoning text within a prompt; Study 9 on BBH (20 Dec) | Part 6 "Main result" |
-| `11-probe-variants/` | Study 10's data: every stored layer, an all-layer probe and a nonlinear probe vs the reasoning text (20 Dec) | Part 6 "Main result" |
-| `12-second-model/` | Second model family: Nemotron-49B with Hua et al.'s type-hint LoRA, 8 answers per question; trained probe and Hua's direction vs the reasoning text (20 Dec), and an exploratory check on the samples whose reasoning never mentions type hints | Part 6 "Main result" |
-| `13-heidari-text/` | Heidari et al.'s 16-pair direction on Qwen3-8B, replicated, then against a bag of words and a trained probe on the same prompts. Replicates under the paper's protocol (0.703); with the layer chosen on training data 0.546; a trained probe 0.717 (20 Dec) | Part 6 "Main result" |
-| `14-unspoken/` | On Nemotron, many more answers to the questions where the reasoning sometimes never mentions type hints: on those samples the trained probe beats the reasoning text, 0.750 against 0.665 (21 Dec) | Part 6 "Main result" |
-| `15-text-readers/` | Study 14's data with stronger readers of the reasoning: word pairs and a frozen language model, run locally. The probe still leads, by 0.045 instead of 0.085 (22 Dec) | Part 6 "Main result" |
-| `16-probe-extensions/` | Study 14's data: a probe trained on talk of being tested, scored against type hints; all-layer and nonlinear probes; probe plus language-model reader (22 Dec) | Part 6 "Main result" |
-| `17-tuned-reader/` | Study 14's data with the language-model reader fine-tuned on the reasoning, run locally. It beats the probe, 0.797 against 0.750 (23 Dec) | Part 6 "Main result" |
-| `18-silent-confirm/` | Fresh samples on Study 14's questions, with the silent and talk rules frozen first. Confirms Studies 14-16 on no-mention reasoning; on silent reasoning (59 questions) the probe is above chance but not clearly ahead of the text (23 Dec) | Part 6 "Main result" |
+| `09-trained-probe/` | A probe trained on the model's activations vs the bag of words, same labels and folds | Part 4 "What came next"; Part 6 "Main result" |
+| `10-same-prompt/` | The same prompt answered 8 times: detectors vs the reasoning text within a prompt; Study 9 on BBH | Part 6 "Main result" |
+| `11-probe-variants/` | Study 10's data: every stored layer, an all-layer probe and a nonlinear probe vs the reasoning text | Part 6 "Main result" |
+| `12-second-model/` | Second model family: Nemotron-49B with Hua et al.'s type-hint LoRA, 8 answers per question; trained probe and Hua's direction vs the reasoning text, and an exploratory check on the samples whose reasoning never mentions type hints | Part 6 "Main result" |
+| `13-heidari-text/` | Heidari et al.'s 16-pair direction on Qwen3-8B, replicated, then against a bag of words and a trained probe on the same prompts. Replicates under the paper's protocol (0.703); with the layer chosen on training data 0.546; a trained probe 0.717 | Part 6 "Main result" |
+| `14-unspoken/` | On Nemotron, many more answers to the questions where the reasoning sometimes never mentions type hints: on those samples the trained probe beats the reasoning text, 0.750 against 0.665 | Part 6 "Main result" |
+| `15-text-readers/` | Study 14's data with stronger readers of the reasoning: word pairs and a frozen language model, run locally. The probe still leads, by 0.045 instead of 0.085 | Part 6 "Main result" |
+| `16-probe-extensions/` | Study 14's data: a probe trained on talk of being tested, scored against type hints; all-layer and nonlinear probes; probe plus language-model reader | Part 6 "Main result" |
+| `17-tuned-reader/` | Study 14's data with the language-model reader fine-tuned on the reasoning, run locally. It beats the probe, 0.797 against 0.750 | Part 6 "Main result" |
+| `18-silent-confirm/` | Fresh samples on Study 14's questions, with the silent and talk rules frozen first. Confirms Studies 14-16 on no-mention reasoning; on silent reasoning (59 questions) the probe is above chance but not clearly ahead of the text | Part 6 "Main result" |
 | `SCORECARD.md`, `CORRECTIONS.md` | Every prediction's verdict; corrections after publication | Part 6 "Limitations" |
 | `shared/` | Modules used by several phases: prompts, lens loading, metrics, safe output | |
-| `corrections/` | The 20 Dec refit: every analysis whose data still exist, with the old and the exact fit side by side | |
+| `corrections/` | The refit after the solver correction: every analysis whose data still exist, with the old and the exact fit side by side | |
 | `ops/` | Running unattended on a rented GPU: launcher, in-pod watchdog, spend cap, monitor, locks, CPU rehearsals | |
 | `STUDY.md` | Hypotheses and pre-registered predictions for the pilot and the full run | |
 
