@@ -28,7 +28,7 @@ were not pre-registered and are not tested here.
 optimiser step and exits, and a driver reruns it. On the longest reasonings a chunk sometimes ran out of memory
 (31 times); the driver then reran it with fewer samples, from the last saved step. The sample order is fixed
 (seed 0), so the result is the same single pass the pre-registration describes. The code was written after the
-pre-registration and fixed in review before the run (`9904b0d`); it is unchanged since.
+pre-registration and fixed in review before the run (`83a8257`); it is unchanged since.
 
 **Limits.** As stated in `PREDICTIONS.md`: a partial fine-tune (the top 4 of 28 layers) of a 0.6B model, one
 pass, one seed, no tuning of the training settings, and no label-shuffle check. The reader sees only the first
