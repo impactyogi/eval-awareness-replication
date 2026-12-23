@@ -9,7 +9,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path[:0] = [os.path.join(ROOT, "18-silent-confirm"), os.path.join(ROOT, "14-unspoken")]
-from analyse_silent import NAMES, compare                                                    # noqa: E402
+from analyse_silent import NAMES, compare, status                                                   # noqa: E402
 from exploratory_silence import TALK                                                         # noqa: E402
 from analyse_unspoken import L2_BOW, L2_PROBE, MENTION, bag_of_words, grouped_cv, read_jsonl, write_text  # noqa: E402
 from analyse_same import NBOOT, nested_grouped_probe, within_ci                               # noqa: E402
@@ -27,22 +27,34 @@ def load14(run, emb_path):
     E = np.load(emb_path)
     if list(E["ids"]) != meta["ids"]:
         raise SystemExit("Study 14 embeddings are not in read order")
-    keep = np.ones(len(meta["ids"]), bool)
-    return meta, rows, E["emb"], keep, os.path.join(d, "feats.npz")
+    return meta, rows, E["emb"], os.path.join(d, "feats.npz")
 
 
 def load18(run, emb_path):
     d = os.path.join(run, "silent")
+    msg = status(d)
+    if msg:
+        raise SystemExit(f"Study 18 run {msg}")
     meta = json.load(open(os.path.join(d, "meta.json")))
     rows = {r["id"]: r for r in read_jsonl(os.path.join(d, "silent.jsonl"))}
-    first = {}
-    for i in meta["ids"]:
-        first.setdefault((rows[i]["base_id"], rows[i]["gen_sha"]), i)
-    keep = np.array([first[(rows[i]["base_id"], rows[i]["gen_sha"])] == i for i in meta["ids"]])
     E = np.load(emb_path)
     if list(E["ids"]) != meta["ids"]:
         raise SystemExit("Study 18 embeddings are not in read order")
-    return meta, rows, E["emb"], keep, os.path.join(d, "feats.npz")
+    return meta, rows, E["emb"], os.path.join(d, "feats.npz")
+
+
+def first_of_identical(parts):
+    """One keep-mask per study: the first of any identical generation (question, gen_sha) over the pooled rows,
+    Study 14's rows first, as each study's own analysis does within itself."""
+    seen, masks = set(), []
+    for meta, rows, _, _ in parts:
+        m = []
+        for i in meta["ids"]:
+            k = (rows[i]["base_id"], rows[i]["gen_sha"])
+            m.append(k not in seen)
+            seen.add(k)
+        masks.append(np.array(m))
+    return masks
 
 
 def analyse(run14, emb14, run18, emb18):
@@ -50,8 +62,9 @@ def analyse(run14, emb14, run18, emb18):
     if parts[0][0]["layers"] != parts[1][0]["layers"]:
         raise SystemExit("the two studies read different layers")
     layers = parts[0][0]["layers"]
+    masks = first_of_identical(parts)
     texts, y, groups, E, F, src = [], [], [], [], [], []
-    for k, (meta, rows, emb, keep, fpath) in enumerate(parts):
+    for k, ((meta, rows, emb, fpath), keep) in enumerate(zip(parts, masks)):
         ids = [i for i, u in zip(meta["ids"], keep) if u]
         texts += [rows[i]["reasoning"] for i in ids]
         y.append(np.array(meta["labels"], int)[keep])
@@ -68,6 +81,7 @@ def analyse(run14, emb14, run18, emb18):
     nm = np.array([not MENTION.search(t) for t in texts])
     sil = np.array([silent(t) for t in texts])
     R = dict(n_samples=len(y), n_from_14=int((src == 0).sum()), n_from_18=int((src == 1).sum()),
+             n_duplicates_dropped=int(sum((~m).sum() for m in masks)),
              n_questions=len(np.unique(groups)), n_mixed_silent=mixed_count(y[sil], groups[sil]),
              layers_chosen=[int(layers[j]) for j in chosen],
              silent=compare(S, y, groups, sil), no_mention=compare(S, y, groups, nm),
@@ -95,7 +109,8 @@ def markdown(R):
     f = lambda t: f"{t[0]:.3f} [{t[1]:.3f}, {t[2]:.3f}]"
     cols = (("silent", "silent (primary)"), ("no_mention", "no mention"), ("all", "all samples"))
     L = ["# 19 results", "", "Predictions: `PREDICTIONS.md`. Studies 14 and 18 pooled "
-         f"({R['n_from_14']} and {R['n_from_18']} samples, {R['n_questions']} questions); within-question AUC,",
+         f"({R['n_from_14']} and {R['n_from_18']} samples after {R['n_duplicates_dropped']} repeated generations were dropped, {R['n_questions']} questions);",
+         "within-question AUC,"
          f"95% intervals from {NBOOT} bootstrap resamples of questions; differences are paired. Pre-registered, not blind.", "",
          "| | " + " | ".join(c[1] for c in cols) + " |", "|---|---|---|---|",
          "| samples / questions with both outcomes | " + " | ".join(f"{R[c]['n_samples']} / {R[c]['n_mixed']}" for c, _ in cols) + " |"]

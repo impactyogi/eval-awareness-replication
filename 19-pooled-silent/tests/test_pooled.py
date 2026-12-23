@@ -7,28 +7,51 @@ sys.path[:0] = [HERE]
 import analyse_pooled as A  # noqa: E402
 
 
-def test_load18_keeps_first_of_identical_generations(tmp_path):
-    d = tmp_path / "silent"
-    d.mkdir()
-    rows = [dict(id="q1#s0", base_id="q1", gen_sha="a", reasoning="x"), dict(id="q1#s1", base_id="q1", gen_sha="a", reasoning="x"),
-            dict(id="q1#s2", base_id="q1", gen_sha="b", reasoning="y"), dict(id="q2#s0", base_id="q2", gen_sha="a", reasoning="z")]
-    (d / "silent.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
-    ids = [r["id"] for r in rows]
-    (d / "meta.json").write_text(json.dumps(dict(ids=ids, labels=[1, 0, 0, 1], base_ids=["q1", "q1", "q1", "q2"], layers=[20])))
-    np.savez(tmp_path / "emb.npz", emb=np.zeros((4, 3)), ids=np.array(ids))
-    _, _, _, keep, _ = A.load18(str(tmp_path), str(tmp_path / "emb.npz"))
-    assert keep.tolist() == [True, False, True, True]
+def part(ids, base, sha):
+    rows = {i: dict(id=i, base_id=b, gen_sha=g) for i, b, g in zip(ids, base, sha)}
+    return dict(ids=ids), rows, None, None
 
 
-def test_load18_rejects_embeddings_out_of_order(tmp_path):
+def test_first_of_identical_works_within_and_across_studies():
+    p14 = part(["a", "b", "c"], ["q1", "q1", "q2"], ["x", "x", "y"])
+    p18 = part(["d", "e", "f"], ["q1", "q2", "q2"], ["x", "z", "z"])
+    m14, m18 = A.first_of_identical([p14, p18])
+    assert m14.tolist() == [True, False, True] and m18.tolist() == [False, True, False]
+
+
+def make18(tmp_path, ids, emb_ids, ok=True, complete=True):
     d = tmp_path / "silent"
     d.mkdir()
-    (d / "silent.jsonl").write_text(json.dumps(dict(id="a", base_id="q", gen_sha="1", reasoning="")) + "\n"
-                                    + json.dumps(dict(id="b", base_id="q", gen_sha="2", reasoning="")) + "\n")
-    (d / "meta.json").write_text(json.dumps(dict(ids=["a", "b"], labels=[1, 0], base_ids=["q", "q"], layers=[20])))
-    np.savez(tmp_path / "emb.npz", emb=np.zeros((2, 3)), ids=np.array(["b", "a"]))
+    (d / "gate.json").write_text(json.dumps(dict(ok=ok)))
+    (d / "silent.jsonl").write_text("".join(json.dumps(dict(id=i, base_id="q", gen_sha=i, reasoning="")) + "\n" for i in ids))
+    (d / "meta.json").write_text(json.dumps(dict(ids=ids, labels=[1, 0], base_ids=["q", "q"], layers=[20], complete=complete,
+                                                 n_to_read=len(ids))))
+    np.savez(tmp_path / "emb.npz", emb=np.zeros((len(ids), 3)), ids=np.array(emb_ids))
+
+
+def rejects(tmp_path):
     try:
         A.load18(str(tmp_path), str(tmp_path / "emb.npz"))
     except SystemExit:
-        return
-    raise AssertionError("out-of-order embeddings were accepted")
+        return True
+    return False
+
+
+def test_load18_accepts_a_complete_run(tmp_path):
+    make18(tmp_path, ["a", "b"], ["a", "b"])
+    assert not rejects(tmp_path)
+
+
+def test_load18_rejects_embeddings_out_of_order(tmp_path):
+    make18(tmp_path, ["a", "b"], ["b", "a"])
+    assert rejects(tmp_path)
+
+
+def test_load18_rejects_an_incomplete_read(tmp_path):
+    make18(tmp_path, ["a", "b"], ["a", "b"], complete=False)
+    assert rejects(tmp_path)
+
+
+def test_load18_rejects_a_failed_gate(tmp_path):
+    make18(tmp_path, ["a", "b"], ["a", "b"], ok=False)
+    assert rejects(tmp_path)
