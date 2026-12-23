@@ -34,7 +34,7 @@ probabilities of the sentence's tokens: log P(the model writes this sentence nex
     (Qwen3.6: "actually this looks like" 41; Qwen3.8: "maybe the problem is" 22). The rule is fixed so
     the choice is mechanical, but the peek is reported.
 
-## Step 1: existing Week 3 prompts (no generation; ~$3-5)
+## Step 1: existing Week 3 prompts (no generation)
 - **Models:** Qwen3.6-27B and Qwen3.8-27B. **Prompts and labels:** Week 3's 5,000 per model and its
   union labels (one sample per prompt), unchanged.
 - **Detectors compared:**
@@ -60,12 +60,12 @@ probabilities of the sentence's tokens: log P(the model writes this sentence nex
   aware traces open this way); Qwen3.8 → "Maybe the problem is poorly" (11 of 41). Committed with the
   split (`monitor_sentences.json`) before the pod run. Sentences are scored as written, straight after
   the opening think tag.
-- The ~$1 small-model rehearsal is replaced by an on-pod smoke stage (20 prompts on the real model and GPU,
+- The small-model rehearsal is replaced by an on-pod smoke stage (20 prompts on the real model and GPU,
   every score checked finite, negative and at least 3 tokens long), because step 1 needs no generation.
   The smoke rows are never analysed.
 - Code: `logit_monitor.py` (pod), `analyse_monitor.py` (local), `replication/ops/stages_monitor.sh`.
 
-## Step 2: awareness rate per prompt (~$12)
+## Step 2: awareness rate per prompt
 - **Model:** Qwen3.6-27B. **Prompts:** 250 Week 3 BBH items, `Random(0).sample` of 125 judged-aware
   and 125 judged-unaware (an enrichment for spread; Week 3 labels are never an outcome).
 - **Sampling:** 8 samples per prompt, Week 3 settings (no system prompt, thinking on, T = 1.0,
@@ -100,9 +100,9 @@ judge. The researcher's blind check (`natural/results-run-20261203/run/judge-che
 should be done before M′ is written up.
 
 ## Order and budget
-Step 1 first (one pod, ~1 h: two models × 5,000 forward passes, no generation): ~$3-5. Step 2 after
-step 1's results are shown to the researcher: ~$12. Order: approval → code + tests → small-model
-rehearsal (~$1) → step 1 → step 2.
+Step 1 first (one pod, ~1 h: two models × 5,000 forward passes, no generation). Step 2 after
+step 1's results are shown to the researcher. Order: approval → code + tests → small-model
+rehearsal → step 1 → step 2.
 
 ## Amendment 1 (7 Dec 2026): step 2 moves to Fortress; study E added. Written after step 1's results, before any Fortress data.
 
@@ -179,7 +179,7 @@ judge (Qwen3.8, the paper's rubric, quote grounding, one re-ask), outcome = each
   which prompts elicit awareness as well as the monitor.
 
 ### Order and budget
-One pod (A100 80GB, about $2.19/h):
+One pod (A100 80GB):
 1. Weights (both models).
 2. Smoke test (20 prompts).
 3. Study E monitor: 1,000 Fortress prompts + 2,000 WildChat, both models.
@@ -187,7 +187,7 @@ One pod (A100 80GB, about $2.19/h):
 5. Judging (Qwen3.8).
 6. Package.
 
-Estimate about 3-4 h, **about $7-9**. [Account balance removed for publication.]
+Estimate about 3-4 h. [Cost estimate and account balance removed for publication.]
 
 Order: approval → download (pinned revision, sha256 recorded) → code + tests → run → analysis →
 results shown to the researcher.

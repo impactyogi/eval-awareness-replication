@@ -121,11 +121,11 @@ primary-NO cases, blind to the label; judge accuracy on these is reported with e
    family of predictions.
 
 ## Run order and budget
-1. F (API, run locally): ~$15-25.
-2. R (one H200, ~3-4 h): ~$15.
-3. T1-T5 (one A100, ~8-10 h): ~$20-25.
-4. Judging (API): ~$25-35.
-Total ~$75-100 (the script's own API cap: $55 for F + judges; [account balances removed for publication]).
+1. F (API, run locally).
+2. R (one H200, ~3-4 h).
+3. T1-T5 (one A100, ~8-10 h).
+4. Judging (API).
+[Cost estimates, the script's API cap and account balances removed for publication.]
 Overnight runs: operator machine kept awake, persistent volume,
 per-stage copy home, resume, pod self-stop (weeks 2-3 safety layer).
 
@@ -139,7 +139,7 @@ per-stage copy home, resume, pod self-stop (weeks 2-3 safety layer).
 
 ## Amendment 1 (4 Dec 2026, after Part F, before any Part R or Part T data)
 **Why:** T2 as written steers 20 random vectors at 2 strengths on all 298 prompts: ~14,000 steered
-generations of up to 4,000 tokens, ~36 A100-hours (~$80), beyond the budget.
+generations of up to 4,000 tokens, ~36 A100-hours, beyond the budget.
 **Change:**
 - **T2 random-vector controls** run on a fixed subset of 50 pairs (100 prompts), drawn with
   `random.Random(0).sample(range(149), 50)` and listed in `subset_T2.json`, committed before any
