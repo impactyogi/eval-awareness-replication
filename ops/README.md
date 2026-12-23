@@ -3,7 +3,7 @@
 Built after the 28 Nov 2026 incident. A pip resolver conflict killed the run in its
 first minute. The watcher matched its own command line, so the dead run looked alive.
 The operator's machine slept, so its stop timer never fired, and the pod could not stop itself
-(runpodctl was unauthorised). An A100 then sat idle for about 5 h: about $12.40 spent,
+(runpodctl was unauthorised). An A100 then sat idle for about 5 h: [cost removed for publication],
 zero results. Every one of those failures now has a guard and a test.
 
 | Failure on 28 Nov | Guard | Test (`tests/test_ops.py`) |

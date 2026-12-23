@@ -4,7 +4,7 @@ Pre-registration: `../CONTENT-MATCHED.md`, amendment 1 and deviations 1-3. Numbe
 `analyse_fortress.py` (committed before the run, unchanged).
 
 **Run:**
-- One pod (A100 SXM 80GB), 14:58-19:50 UTC, cost $10.40 (from the provider's billing, before and after).
+- One pod (A100 SXM 80GB), 14:58-19:50 UTC.
 - Results sha256 `4ab85c75…`.
 - Two halts before any usable result: deviation 2 (out of memory) and deviation 3 (context length).
 

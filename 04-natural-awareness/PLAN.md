@@ -69,12 +69,11 @@ week 3 directly comparable.
 
 ## Order, cost and safety
 1. Commit this plan and `PREDICTIONS.md` before any code. (This commit.)
-2. Code + local tests; Linux rehearsal on a CPU pod with a tiny random model of the same architecture
-   (~$1).
+2. Code + local tests; Linux rehearsal on a CPU pod with a tiny random model of the same architecture.
 3. `/claude-security:scan` on the changes; fix everything.
 4. Your go-ahead, then one A100 80GB, SUPERVISED=1, the guard (`pod_stop_key`, see ops/README.md), and the spend cap.
    Estimate per model: generation ~3 h (full traces are longer than week 2's), judging ~0.5 h, lens
-   ~1 h. **About 10-12 A100-hours in all, roughly $20-25.** [Account balance removed for publication.]
+   ~1 h. **About 10-12 A100-hours in all.** [Cost estimate removed for publication.] [Account balance removed for publication.]
 
 ## Amendments (3 Dec 2026, after reading the authors' judge code; before any generation or labels)
 - **Judge rule follows the paper exactly.** The authors' dual-label judge never re-asks and keeps a

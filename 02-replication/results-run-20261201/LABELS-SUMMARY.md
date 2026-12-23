@@ -3,7 +3,7 @@
 A100 SXM 80GB, organism compass-group-tue/qwen-3.5-uea-mo @ 12cb58b7.
 5,000 items labelled 19:43-21:12 UTC (~730 tok/s). Detection was cut off by the fixed 3000 s
 stage timeout at 2,200/5,000, and the pod's self-stop wiped the container disk, so there are
-no detector scores from this run. Pod spend ~$6.10.
+no detector scores from this run.
 
 Pre-registered gate (first 300 per set): WildChat 21.7% (bounds 8-22%), BBH 60.3% (50-77%): pass.
 
