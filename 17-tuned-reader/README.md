@@ -11,8 +11,8 @@ On all samples the fine-tuned reader also leads (0.965 against 0.956). F1 holds;
 hold.
 
 So on this organism a reader of the reasoning alone, once trained on it, predicts the behaviour better than a
-linear probe on the activations. The probe's earlier lead (Studies 14-15) came from comparing it with readers that
-were not trained end to end. This matches CoTWatch's finding on Qwen3-8B, for a different behaviour. The fine-tuned
+linear probe on the activations. The probe's earlier lead (Studies 14-15) came from comparing it with readers of the
+text that were not themselves fine-tuned. This matches CoTWatch's finding on Qwen3-8B, for a different behaviour. The fine-tuned
 reader also scores above Study 16's all-layer probe (0.769) and probe plus frozen reader (0.762); those comparisons
 were not pre-registered and are not tested here.
 
@@ -27,8 +27,8 @@ were not pre-registered and are not tested here.
 **How it ran.** On a laptop with 24 GB of memory, in resumable chunks: `tune_reader.py` saves its state at every
 optimiser step and exits, and a driver reruns it. On the longest reasonings a chunk sometimes ran out of memory
 (31 times); the driver then reran it with fewer samples, from the last saved step. The sample order is fixed
-(seed 0), so the result is the same single pass the pre-registration describes. The code is unchanged since the
-pre-registration commit.
+(seed 0), so the result is the same single pass the pre-registration describes. The code was written after the
+pre-registration and fixed in review before the run (`dfbc531`); it is unchanged since.
 
 **Limits.** As stated in `PREDICTIONS.md`: a partial fine-tune (the top 4 of 28 layers) of a 0.6B model, one
 pass, one seed, no tuning of the training settings, and no label-shuffle check. The reader sees only the first
