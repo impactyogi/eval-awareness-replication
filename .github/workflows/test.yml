@@ -3,7 +3,7 @@ name: test
 # Runs the same local preflight as ops/launch.sh: shell syntax of every pod script,
 # the pod environment still resolving to ops/requirements-pod.lock (packages released
 # by 2026-10-08), and every phase's tests from the hash-locked test environment
-# (ops/requirements-tests.lock, packages released by 4 Dec 2026). No GPU, no secrets.
+# (ops/requirements-tests.lock, packages released by 22 Dec 2026). No GPU, no secrets.
 
 on:
   push:
