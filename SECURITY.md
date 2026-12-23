@@ -3,9 +3,10 @@
 This repository reproduces published experiments. Its pod environments pin the exact
 package versions the original authors used, which are also the versions each run
 installed. Many of those versions now have published advisories, and GitHub's
-Dependabot lists them on the Security tab: 356 open alerts on 12 December 2026, 16 of
-them critical. **The pins are deliberate and are not updated**, because changing them
-would change what was run. Dependabot update PRs are closed, not merged.
+Dependabot lists them on the Security tab: 356 open alerts on 12 December 2026 and 368
+on 23 December 2026, 16 of them critical. **The pins are deliberate and are not updated**,
+because changing them would change what was run (reviewed again on 23 December 2026). The
+local test environment records no run, so its pins are kept current. Dependabot update PRs are closed, not merged.
 
 ## Which files the alerts come from
 
@@ -14,7 +15,7 @@ would change what was run. Dependabot update PRs are closed, not merged.
 | `05-steering/pod/requirements-bcb.txt` | BigCodeBench's eval requirements (`bigcode-project/bigcodebench` @ `09dd993f`) | BigCodeBench sandbox, Part 5 | 238 (12 critical) |
 | `05-steering/pod/requirements-R.txt` | Hua et al.'s own pins (`steering-eval-awareness-public` @ `c5fa5120`) | Part 5 steering | 60 (2 critical) |
 | `ops/requirements-pod.txt` | The paper's pins plus vLLM | GPU pods, Parts 3-5 | 44 (1 critical) |
-| `ops/requirements-tests.txt` | The oldest torch the tests need | Local tests only | 10 (1 critical) |
+| `ops/requirements-tests.txt` | torch for the local tests (raised to 2.16.0 on 23 Dec 2026, except Intel Macs, which have no newer wheels and keep 2.2.2; not a run environment) | Local tests only | 10 (1 critical); cleared except on Intel Macs and advisories with no fixed release |
 | `requirements.txt` | Core packages from `ops/requirements-pod.lock` | Reference | 4 |
 
 ## Using them safely

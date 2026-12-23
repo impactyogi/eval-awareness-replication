@@ -49,7 +49,7 @@ The lockfiles record the exact packages each run installed, so the published cod
 | `ops/requirements-pod.lock` | GPU pods, Parts 3-5 | 18 of 229, including vllm 0.19.0, pillow, aiohttp, urllib3 |
 | `05-steering/pod/requirements-R.lock` | Part 5 steering | 7 of 165, including vllm 0.9.2, torch 2.7.0, transformers 4.53.2 |
 | `05-steering/pod/requirements-bcb.lock` | BigCodeBench sandbox | 20 of 168, including tensorflow 2.11.0, django, nltk, pillow |
-| `ops/requirements-tests.lock` | Local tests | 1 of 20: torch 2.2.2 (filelock 4.3.3 and certifi 2026.11.20, both released by 4 Dec 2026; lock compiled with --exclude-newer 2026-12-05) |
+| `ops/requirements-tests.lock` | Local tests | torch raised from 2.2.2 to 2.16.0 on 23 Dec 2026 (lock compiled with --exclude-newer 2026-12-23); Intel Macs keep 2.2.2, the last release with wheels for them. This lock records no run, so it is kept current |
 
 Why the runs are contained:
 
