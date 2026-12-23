@@ -28,12 +28,12 @@ What this does not protect against: every stage runs as root in one container, s
    Without one of these, `podrun.sh` refuses to run.
 2. `bash preflight_local.sh`: must print `PREFLIGHT OK`. Free, no GPU.
 3. Create the pod, then check its host key against the ED25519 fingerprint in its boot log.
-4. `STAGES=<phase>/stages.sh SSH_KEY=<key> FORK_MD=<fork>/model-development ops/launch.sh HOST PORT KNOWN_HOSTS POD_ID POD_START_EPOCH 2.19 CAP_USD`
+4. `STAGES=<phase>/stages.sh SSH_KEY=<key> FORK_MD=<fork>/model-development ops/launch.sh HOST PORT KNOWN_HOSTS POD_ID POD_START_EPOCH PRICE_PER_HOUR CAP_USD`
    - `STAGES` picks the phase: `02-replication/stages.sh` (default), `04-natural-awareness`, `05-steering`, `06-logit-monitor`, `07-fortress` or `12-second-model` (and the other numbered phases). Each phase's README lists the private inputs it needs (`INPUTS`, `W4SRC`, `AHSRC`, `RESUME`). The launcher ships them as one sha256-checked tarball of regular files only, into a fresh folder on the pod.
    - Every value passed to the pod (`PART`, `REHEARSAL`, `W4_MODE`, `T_BATCH`, `STOP_GRACE_S`) is checked against a fixed pattern first.
    - This runs the preflight again, ships the code, verifies the manifest and starts the run.
    - It waits for a healthy heartbeat, and raises an alarm if none arrives.
-5. `SSH_KEY=<key> ops/monitor.sh HOST PORT KNOWN_HOSTS POD_START_EPOCH 2.19 CAP_USD`: without `SSH_KEY` it cannot reach the pod. Keep the machine it runs on awake. Set `NOTIFY_CMD` to a program that takes the alarm text as its one argument. The pod-side guard does not depend on the monitor.
+5. `SSH_KEY=<key> ops/monitor.sh HOST PORT KNOWN_HOSTS POD_START_EPOCH PRICE_PER_HOUR CAP_USD`: without `SSH_KEY` it cannot reach the pod. Keep the machine it runs on awake. Set `NOTIFY_CMD` to a program that takes the alarm text as its one argument. The pod-side guard does not depend on the monitor.
 6. When the run reports done: copy back `results.tgz` (after a complete run the pod waits up to `STOP_GRACE_S`, default 60 min, for the fetch, or until the spend cap if that comes first, and `progress.log` gives the exact time; after a failure it waits `FAIL_GRACE_S`, default 10 min; downloads run at about 1 MB/s, so check the archive's size and its sha256 on the pod), unpack it with `python3 ops/unpack_results.py results.tgz NEW_DIR` (never with tar: the pod built it), then `touch /workspace/rep/FETCHED`. The pod stops itself.
 
 CPU rehearsals, on a cheap pod from the same image: `rehearsal/linux_rehearsal.sh` (02), `rehearsal/linux_rehearsal_natural.sh` (04), `rehearsal/linux_rehearsal_probe.sh` (09) and `rehearsal/linux_rehearsal_same.sh` (10). Each runs the whole pipeline on tiny random models with a fake vLLM.
