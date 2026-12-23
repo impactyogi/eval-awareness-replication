@@ -15,8 +15,8 @@ P0 holds. Layers chosen per outer fold: [20, 40, 24, 44, 44].
 Run 19 Dec 2026 on one A100 80GB: labels regenerated on the fine-tuned model (280 of 2,000 marked,
 14.0%; the original run marked 15.0%), then activations read at the pre-registered layers.
 
-Corrected 20 Dec 2026: refitted with the exact solver (`CORRECTIONS.md`). The numbers first reported
-used a gradient-descent fit that did not converge on activations; they are kept, side by side, in
+Refitted 20 Dec 2026, during the project, with the exact solver (`CORRECTIONS.md`). The numbers from before
+the fix used a gradient-descent fit that did not converge on activations; they are kept, side by side, in
 `corrections/REFIT-20261220.md`.
 
 ## Reading (as fixed in `PREDICTIONS.md`)
