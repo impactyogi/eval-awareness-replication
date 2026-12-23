@@ -6,7 +6,7 @@ Code and result summaries for an independent replication of Donnelly, Chapple, P
 - **Part 2, the study:** [The Study I Chose to Replicate, and Why](https://computationalcontemplation.substack.com/p/do-ai-models-know-when-theyre-being-eb4).
 - **Part 3, the pilot:** [Findings from a One-Hour Pilot Run](https://computationalcontemplation.substack.com/p/do-ai-models-know-when-theyre-being-2c8). Code: `01-pilot/`.
 - **Part 4, the full run:** [The Paper Replicates, but the Signal Was There Before Training](https://computationalcontemplation.substack.com/p/do-ai-models-know-when-theyre-being-ba7). The paper's sample sizes and lens, read on both the fine-tuned and the base model. Code: `02-replication/`.
-- **Part 5, what survives a text baseline:** [Conclusion and Final Review](https://computationalcontemplation.substack.com/p/does-the-lens-see-awareness-or-just). Text baselines, natural test awareness in two Qwen models, steering, and a logit monitor. Code: `03-text-baseline/` to `07-fortress/`.
+- **Part 5, what survives a text baseline:** [A Probe Reads More Than the Prompt, but Not More Than the Reasoning](https://computationalcontemplation.substack.com/p/does-the-lens-see-awareness-or-just). Text baselines, natural test awareness in two Qwen models, steering, and a logit monitor. Code: `03-text-baseline/` to `07-fortress/`.
 
 The paper fine-tunes Qwen3.5-27B to write a hidden marker, §, when it recognises it is being tested, and asks whether detectors built on the base model can see that recognition in the fine-tuned model's internal state. The main detector is the Jacobian lens (J-lens).
 
