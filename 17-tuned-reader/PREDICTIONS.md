@@ -1,7 +1,7 @@
 # 17: a fine-tuned reader of the reasoning (pre-registration)
 
 Written 22 Dec 2026, before the reader was trained. Known when this was written: Studies 14-15's aggregates,
-and the time and memory of one training step on the laptop used (an Apple M5 Pro, 24 GB).
+and the time and memory of one training step on the laptop used (24 GB of memory; machine model removed for publication).
 
 ## Question
 CoTWatch (Namazifard, Schneider-Kamp and Galke Poech, arXiv 2612.30946) found that on Qwen3-8B a language model

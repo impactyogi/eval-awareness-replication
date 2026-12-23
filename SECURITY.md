@@ -15,7 +15,7 @@ local test environment records no run, so its pins are kept current. Dependabot 
 | `05-steering/pod/requirements-bcb.txt` | BigCodeBench's eval requirements (`bigcode-project/bigcodebench` @ `09dd993f`) | BigCodeBench sandbox, Part 5 | 238 (12 critical) |
 | `05-steering/pod/requirements-R.txt` | Hua et al.'s own pins (`steering-eval-awareness-public` @ `c5fa5120`) | Part 5 steering | 60 (2 critical) |
 | `ops/requirements-pod.txt` | The paper's pins plus vLLM | GPU pods, Parts 3-5 | 44 (1 critical) |
-| `ops/requirements-tests.txt` | torch for the local tests (raised to 2.16.0 on 23 Dec 2026, except Intel Macs, which have no newer wheels and keep 2.2.2; not a run environment) | Local tests only | 10 (1 critical); cleared except on Intel Macs and advisories with no fixed release |
+| `ops/requirements-tests.txt` | torch for the local tests (raised to 2.16.0 on 23 Dec 2026; not a run environment) | Local tests only | 10 (1 critical); cleared except advisories with no fixed release |
 | `requirements.txt` | Core packages from `ops/requirements-pod.lock` | Reference | 4 |
 
 ## Using them safely

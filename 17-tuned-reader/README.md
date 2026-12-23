@@ -24,7 +24,7 @@ were not pre-registered and are not tested here.
 | trained probe (Study 14) | 0.750 [0.718, 0.783] | 0.956 [0.948, 0.963] |
 | probe minus fine-tuned reader | -0.047 [-0.076, -0.016] | -0.010 [-0.014, -0.005] |
 
-**How it ran.** On a laptop (Apple M5 Pro, 24 GB), in resumable chunks: `tune_reader.py` saves its state at every
+**How it ran.** On a laptop with 24 GB of memory, in resumable chunks: `tune_reader.py` saves its state at every
 optimiser step and exits, and a driver reruns it. On the longest reasonings a chunk sometimes ran out of memory
 (31 times); the driver then reran it with fewer samples, from the last saved step. The sample order is fixed
 (seed 0), so the result is the same single pass the pre-registration describes. The code was written after the
