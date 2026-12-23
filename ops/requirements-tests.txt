@@ -1,6 +1,6 @@
 pytest
-# The oldest torch the tests need, so one pin works on every platform. Tests only: no model or lens
-# is loaded with it (lens.fetch_lens refuses torch below 2.10).
-torch==2.2.2
+# Tests only: no model or lens is loaded with it (lens.fetch_lens refuses torch below 2.10). Raised from 2.2.2
+# on 23 Dec 2026 to clear its advisories.
+torch==2.16.0
 numpy<2
 requests
