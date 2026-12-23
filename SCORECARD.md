@@ -1,10 +1,10 @@
 # Scorecard: every pre-registered prediction and its verdict
 
-Tallied 19 Dec 2026; Studies 10-13 added and Studies 9-10 re-scored after the solver correction (`CORRECTIONS.md`) 20 Dec; Study 14 added 21 Dec; Studies 15-16 added 22 Dec; Study 17 added 23 Dec; from each study's results file, as recorded there. Nothing here re-scores a
+Tallied 19 Dec 2026; Studies 10-13 added and Studies 9-10 re-scored after the solver correction (`CORRECTIONS.md`) 20 Dec; Study 14 added 21 Dec; Studies 15-16 added 22 Dec; Studies 17-18 added 23 Dec; from each study's results file, as recorded there. Nothing here re-scores a
 prediction. The Day 1 pilot (`01-pilot`) was a calibration run and is not counted. A prediction with two
 separately scored parts (e.g. base and fine-tuned model) counts as two.
 
-**114 predictions: 107 scored (81 held, 26 failed), 7 untestable or not run.**
+**122 predictions: 115 scored (85 held, 30 failed), 7 untestable or not run.**
 
 | Study | Scored | Held | Failed | Untestable / not run |
 |---|---|---|---|---|
@@ -23,7 +23,8 @@ separately scored parts (e.g. base and fine-tuned model) counts as two.
 | `15-text-readers` | 5 | 5 | 0 | 0 |
 | `16-probe-extensions` | 9 | 7 | 2 | 0 |
 | `17-tuned-reader` | 3 | 1 | 2 | 0 |
-| **Total** | **107** | **81** | **26** | **7** |
+| `18-silent-confirm` | 8 | 4 | 4 | 0 |
+| **Total** | **115** | **85** | **30** | **7** |
 
 ## By study
 **02-replication** (`results-run-20261203/SUMMARY.md`)
@@ -109,8 +110,16 @@ separately scored parts (e.g. base and fine-tuned model) counts as two.
 - Failed: F2 (the probe trails the fine-tuned reader, 0.750 against 0.797, difference -0.047 [-0.076, -0.016])
   and F3 (forecast to fail; on all samples the reader leads, 0.965 against 0.956).
 
+**18-silent-confirm** (`RESULTS.md`)
+- Held: S1 (in silent reasoning the probe is above chance, 0.575 [0.518, 0.633]), S5 (talk of being tested
+  predicts type hints, 0.562), S6 and S7 (on fresh no-mention samples the probe beats the bag of words by 0.137
+  and the frozen reader by 0.066).
+- Failed: S0 (59 silent questions with both outcomes, not 100), S2 (forecast to fail; bag of words 0.518), S3
+  (probe minus bag of words 0.057 [-0.019, 0.125]) and S4 (forecast to fail; probe minus reader 0.027 [-0.063,
+  0.092]).
+
 ## What the misses show
-The 26 misses were not scattered. Sorted by the direction each forecast was wrong:
+The 30 misses were not scattered. Sorted by the direction each forecast was wrong:
 
 | Direction of the miss | Count | Predictions |
 |---|---|---|
@@ -121,9 +130,11 @@ The 26 misses were not scattered. Sorted by the direction each forecast was wron
 | Expected the words to carry over to a different benchmark | 1 | 13 H3 |
 | Expected less from the trained probe | 2 | 14 U3, U4 |
 | Predicted an awareness direction would read more than the model says | 2 | 16 A2 (itself forecast to fail), A3 |
-| Expected the probe to beat a reader fine-tuned on the reasoning | 2 | 17 F2, F3 (itself forecast to fail) |
+| Expected the probe to beat readers of the reasoning | 4 | 17 F2, F3 (itself forecast to fail); 18 S3, S4 (itself forecast to fail) |
+| Expected a bag of words to read silent reasoning | 1 | 18 S2 (itself forecast to fail) |
+| Overestimated how many questions would be silent with both outcomes | 1 | 18 S0 |
 
-14 of the 26 misses were in one direction: I expected the zero-shot detectors and steering to do more than
+14 of the 30 misses were in one direction: I expected the zero-shot detectors and steering to do more than
 they did. Two were near misses (03 P3, +0.019 against a 0.02 bar; 03 P4, 0.733 against 0.75). The
 predictions about a trained probe (09 P3-P6, 10 A4-A6) first looked like misses of the same kind, but that
 came from a fit that had not converged; refitted, all of them hold. Study 14's two
@@ -132,4 +143,6 @@ published zero-shot readouts, not for what the activations contain. Study 16's t
 narrower: a direction trained on what the model says about being tested added nothing measurable to what it says.
 My Study 16 forecast was right for 7 of the 9 predictions; it was wrong for A3, and for C2, which held although
 I forecast it to fail. Study 17's two misses run against Study 14's: once a reader of the reasoning was trained on
-it, the probe's lead over the text was gone.
+it, the probe's lead over the text was gone. Study 18's forecast was right for six of its eight predictions; it
+missed S0, the number of silent questions, and S3, where the probe's lead over the words was positive but not
+clear of zero on 59 questions.
