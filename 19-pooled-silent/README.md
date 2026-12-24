@@ -24,6 +24,11 @@ readers do not. The margins are small (lower bounds near zero), the test is not 
 (Study 17), which beat the probe on no-mention samples, was not run on Study 18's samples and so is not in this
 comparison.
 
+After code review, `analyse_pooled.py` was changed to drop repeated generations across the two runs and to check
+Study 18's gate before scoring. Neither changes the inputs (0 repeated generations, gate passed; checked with
+`first_of_identical` and `load18` on the same data), so `RESULTS.md` was re-rendered from the same run's results
+with the new count added.
+
 | File | What it does |
 |---|---|
 | `analyse_pooled.py` | Local, numpy: pools the two runs, then Study 18's detectors, subsets, verdicts and shuffle check |

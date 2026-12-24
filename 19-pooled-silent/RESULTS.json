@@ -2,6 +2,7 @@
  "n_samples": 23293,
  "n_from_14": 13581,
  "n_from_18": 9712,
+ "n_duplicates_dropped": 0,
  "n_questions": 633,
  "n_mixed_silent": 100,
  "layers_chosen": [

@@ -110,7 +110,7 @@ def markdown(R):
     cols = (("silent", "silent (primary)"), ("no_mention", "no mention"), ("all", "all samples"))
     L = ["# 19 results", "", "Predictions: `PREDICTIONS.md`. Studies 14 and 18 pooled "
          f"({R['n_from_14']} and {R['n_from_18']} samples after {R['n_duplicates_dropped']} repeated generations were dropped, {R['n_questions']} questions);",
-         "within-question AUC,"
+         "within-question AUC, "
          f"95% intervals from {NBOOT} bootstrap resamples of questions; differences are paired. Pre-registered, not blind.", "",
          "| | " + " | ".join(c[1] for c in cols) + " |", "|---|---|---|---|",
          "| samples / questions with both outcomes | " + " | ".join(f"{R[c]['n_samples']} / {R[c]['n_mixed']}" for c, _ in cols) + " |"]

@@ -1,7 +1,7 @@
 # 19 results
 
-Predictions: `PREDICTIONS.md`. Studies 14 and 18 pooled (13581 and 9712 samples, 633 questions); within-question AUC,
-95% intervals from 2000 bootstrap resamples of questions; differences are paired. Pre-registered, not blind.
+Predictions: `PREDICTIONS.md`. Studies 14 and 18 pooled (13581 and 9712 samples after 0 repeated generations were dropped, 633 questions);
+within-question AUC, 95% intervals from 2000 bootstrap resamples of questions; differences are paired. Pre-registered, not blind.
 
 | | silent (primary) | no mention | all samples |
 |---|---|---|---|
