@@ -1,7 +1,9 @@
 # Methods note: a fitting bug found and fixed during the project
 
-Found on 20 Dec 2026, before the project was submitted for assessment. Every number in the README, the
-study results files and the posts uses the fixed fit; this note records what changed and why.
+Found on 20 Dec 2026, before the project was submitted for assessment. Every analysis whose data still existed
+was rerun with the fixed fit, and the README, the study results files and the posts give those numbers; the
+analyses that could not be rerun are listed under "Not refitted" below. Some numbers from before the fix had
+appeared in earlier versions of the posts, which have since been updated. This note records what changed and why.
 
 ## The shared logistic fit did not converge on activations
 

@@ -55,3 +55,23 @@ def test_load18_rejects_an_incomplete_read(tmp_path):
 def test_load18_rejects_a_failed_gate(tmp_path):
     make18(tmp_path, ["a", "b"], ["a", "b"], ok=False)
     assert rejects(tmp_path)
+
+
+def test_markdown_reports_an_empty_silent_subset_without_crashing():
+    sub = dict(n_samples=10, n_mixed=3, auc={k: (0.6, 0.55, 0.65) for k in A.NAMES},
+               diff={k: (0.01, -0.01, 0.03) for k in ("probe_minus_bow", "probe_minus_reader", "reader_minus_bow")})
+    R = dict(n_from_14=5, n_from_18=5, n_duplicates_dropped=0, n_questions=3, layers_chosen=[20], silent=None,
+             no_mention=sub, all=sub, verdicts=dict(P1=False, P2=False, P3=False, P4=False))
+    md = A.markdown(R)
+    assert "cannot hold" in md and "No shuffle draw" in md and "silent (primary)" not in md
+
+
+def test_load14_rejects_an_incomplete_run(tmp_path):
+    d = tmp_path / "unspoken"
+    d.mkdir()
+    (d / "gate.json").write_text(json.dumps(dict(ok=False)))
+    try:
+        A.load14(str(tmp_path), str(tmp_path / "emb.npz"))
+    except SystemExit:
+        return
+    raise AssertionError("a failed Study 14 gate was accepted")

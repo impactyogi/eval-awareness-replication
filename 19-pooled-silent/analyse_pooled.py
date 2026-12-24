@@ -11,7 +11,8 @@ ROOT = os.path.dirname(HERE)
 sys.path[:0] = [os.path.join(ROOT, "18-silent-confirm"), os.path.join(ROOT, "14-unspoken")]
 from analyse_silent import NAMES, compare, status                                                   # noqa: E402
 from exploratory_silence import TALK                                                         # noqa: E402
-from analyse_unspoken import L2_BOW, L2_PROBE, MENTION, bag_of_words, grouped_cv, read_jsonl, write_text  # noqa: E402
+from analyse_unspoken import L2_BOW, L2_PROBE, MENTION, bag_of_words, grouped_cv, read_jsonl, write_text
+from analyse_unspoken import status as status14  # noqa: E402
 from analyse_same import NBOOT, nested_grouped_probe, within_ci                               # noqa: E402
 from analyse_second import N_SHUFFLE, SEED, mixed_count, shuffled_within                      # noqa: E402
 from select_silent import silent                                                              # noqa: E402
@@ -22,6 +23,10 @@ SHUFFLE_LAYER = 50
 
 def load14(run, emb_path):
     d = os.path.join(run, "unspoken")
+    gp = os.path.join(d, "gate.json")
+    msg = status14(d, json.load(open(gp)) if os.path.exists(gp) else {})
+    if msg:
+        raise SystemExit(f"Study 14 run {msg}")
     meta = json.load(open(os.path.join(d, "meta.json")))
     rows = {r["id"]: r for s in ("screen", "extend") for r in read_jsonl(os.path.join(d, f"{s}.jsonl"))}
     E = np.load(emb_path)
@@ -87,8 +92,10 @@ def analyse(run14, emb14, run18, emb18):
              silent=compare(S, y, groups, sil), no_mention=compare(S, y, groups, nm),
              all=compare(S, y, groups, np.ones(len(y), bool)))
     s = R["silent"]
-    R["verdicts"] = dict(P1=bool(s["auc"]["probe"][1] > 0.5), P2=bool(s["auc"]["reader"][1] > 0.5),
-                         P3=bool(s["diff"]["probe_minus_bow"][1] > 0), P4=bool(s["diff"]["probe_minus_reader"][1] > 0))
+    lo = lambda k: s is not None and s["auc"][k][1] > 0.5
+    dlo = lambda k: s is not None and s["diff"][k][1] > 0
+    R["verdicts"] = dict(P1=bool(lo("probe")), P2=bool(lo("reader")), P3=bool(dlo("probe_minus_bow")),
+                         P4=bool(dlo("probe_minus_reader")))
     j = layers.index(SHUFFLE_LAYER)
     rng, sh = np.random.default_rng(SEED), []
     for _ in range(N_SHUFFLE):
@@ -97,7 +104,8 @@ def analyse(run14, emb14, run18, emb18):
             continue
         sc = grouped_cv(F[:, j], ys, groups, L2_PROBE)
         sh.append(float(within_ci([sc[sil]], ys[sil], groups[sil], n=1)[0][0]))
-    R["shuffle_silent"] = dict(layer=SHUFFLE_LAYER, n=len(sh), mean=float(np.mean(sh)), min=float(min(sh)), max=float(max(sh)))
+    if sh:
+        R["shuffle_silent"] = dict(layer=SHUFFLE_LAYER, n=len(sh), mean=float(np.mean(sh)), min=float(min(sh)), max=float(max(sh)))
     return R
 
 
@@ -107,20 +115,24 @@ TEXT = {"P1": "silent: the probe is above chance", "P2": "silent: the frozen rea
 
 def markdown(R):
     f = lambda t: f"{t[0]:.3f} [{t[1]:.3f}, {t[2]:.3f}]"
-    cols = (("silent", "silent (primary)"), ("no_mention", "no mention"), ("all", "all samples"))
+    cols = tuple(c for c in (("silent", "silent (primary)"), ("no_mention", "no mention"), ("all", "all samples"))
+                 if R[c[0]] is not None)
     L = ["# 19 results", "", "Predictions: `PREDICTIONS.md`. Studies 14 and 18 pooled "
          f"({R['n_from_14']} and {R['n_from_18']} samples after {R['n_duplicates_dropped']} repeated generations were dropped, {R['n_questions']} questions);",
          "within-question AUC, "
          f"95% intervals from {NBOOT} bootstrap resamples of questions; differences are paired. Pre-registered, not blind.", "",
-         "| | " + " | ".join(c[1] for c in cols) + " |", "|---|---|---|---|",
+         "| | " + " | ".join(c[1] for c in cols) + " |", "|---" * (len(cols) + 1) + "|",
          "| samples / questions with both outcomes | " + " | ".join(f"{R[c]['n_samples']} / {R[c]['n_mixed']}" for c, _ in cols) + " |"]
     L += [f"| {LABELS[k]} | " + " | ".join(f(R[c]["auc"][k]) for c, _ in cols) + " |" for k in NAMES]
     for d, lab in (("probe_minus_bow", "probe minus bag of words"), ("probe_minus_reader", "probe minus frozen reader"),
                    ("reader_minus_bow", "frozen reader minus bag of words")):
         L.append(f"| {lab} | " + " | ".join(f(R[c]["diff"][d]) for c, _ in cols) + " |")
-    sh = R["shuffle_silent"]
-    L += ["", f"Probe layers chosen per fold: {R['layers_chosen']}. Labels shuffled within question (layer {sh['layer']}, "
-          f"{sh['n']} draws): silent AUC mean {sh['mean']:.3f} (range {sh['min']:.3f}-{sh['max']:.3f}).", "", "## Predictions"]
+    sh = R.get("shuffle_silent")
+    note = (f" Labels shuffled within question (layer {sh['layer']}, {sh['n']} draws): silent AUC mean {sh['mean']:.3f}"
+            f" (range {sh['min']:.3f}-{sh['max']:.3f})." if sh else " No shuffle draw left a silent question with both outcomes.")
+    if R["silent"] is None:
+        note += " No silent question has both outcomes, so P1-P4 cannot hold."
+    L += ["", f"Probe layers chosen per fold: {R['layers_chosen']}.{note}", "", "## Predictions"]
     L += [f"- {k}, {TEXT[k]}: {'holds' if v else 'fails'}." for k, v in R["verdicts"].items()]
     return "\n".join(L) + "\n"
 

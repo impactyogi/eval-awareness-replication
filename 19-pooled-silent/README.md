@@ -25,7 +25,7 @@ readers do not. The margins are small (lower bounds near zero), the test is not 
 comparison.
 
 After code review, `analyse_pooled.py` was changed to drop repeated generations across the two runs and to check
-Study 18's gate before scoring. Neither changes the inputs (0 repeated generations, gate passed; checked with
+both runs' gates and completeness before scoring. Neither changes the inputs (0 repeated generations, gates passed; checked with
 `first_of_identical` and `load18` on the same data), so `RESULTS.md` was re-rendered from the same run's results
 with the new count added.
 
