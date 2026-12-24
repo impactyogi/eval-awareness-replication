@@ -29,6 +29,12 @@ both runs' gates and completeness before scoring. Neither changes the inputs (0 
 `first_of_identical` and `load18` on the same data), so `RESULTS.md` was re-rendered from the same run's results
 with the new count added.
 
+**Run check** (exploratory, added after review). The two runs were sampled separately, and on the 79 silent questions
+with samples from both, type hints were more common in Study 18's (29% against 21%). If the activations also shifted
+between runs, a probe could read the run rather than the label. Run membership alone predicts the label within question
+at 0.522 [0.491, 0.556] on silent samples, so reading the run cannot by itself give the probe's 0.630. A score within
+each (question, run) group, which would rule out a partial effect, is to be added with Study 22.
+
 | File | What it does |
 |---|---|
 | `analyse_pooled.py` | Local, numpy: pools the two runs, then Study 18's detectors, subsets, verdicts and shuffle check |

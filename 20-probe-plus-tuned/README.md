@@ -10,6 +10,9 @@ Run locally from scores already computed.
   +0.002 [-0.018, 0.023] (C1 fails). It beats the probe alone by 0.049.
 - **All samples** (633 questions). 0.967 against 0.965: +0.001 [-0.001, 0.004] (C2 fails).
 
+The combiner is fitted on out-of-fold scores from the same folds (not nested), which can only make the combination
+look better than it is; it still did not beat the reader, so this does not change the conclusion.
+
 So on these samples the probe adds nothing measurable to a reader fine-tuned on the reasoning. Study 16 found that
 the probe did add to the frozen reader (+0.057); the fine-tuned reader appears to have learned what the probe added.
 

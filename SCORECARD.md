@@ -124,8 +124,8 @@ and is added when it finishes.
 
 **19-pooled-silent** (`RESULTS.md`; pre-registered, not blind)
 - Held: P1 (in silent reasoning, 100 questions, the probe is above chance, 0.630 [0.596, 0.671]), P2 (forecast to
-  fail; the frozen reader is narrowly above chance, 0.568 [0.518, 0.631]), P3 and P4 (forecast to fail; the probe
-  beats the bag of words by 0.063 [0.010, 0.115] and the frozen reader by 0.062 [0.008, 0.106]).
+  fail; the frozen reader is narrowly above chance, 0.568 [0.518, 0.631]), P3 (the probe beats the bag of words by
+  0.063 [0.010, 0.115]) and P4 (forecast to fail; the probe beats the frozen reader by 0.062 [0.008, 0.106]).
 
 **20-probe-plus-tuned** (`RESULTS.md`)
 - Failed: C1 (probe plus fine-tuned reader against the reader alone, no-mention: +0.002 [-0.018, 0.023]) and C2
@@ -170,7 +170,8 @@ missed S0, the number of silent questions, and S3, where the probe's lead over t
 clear of zero on 59 questions.
 
 Studies 19-21 sharpen this. Pooled to the planned 100 questions (Study 19, not blind), silent reasoning gave the
-probe a small lead over the frozen readers, which I had forecast would not appear. Study 20's two misses show the
+probe a small lead over the bag of words, as I forecast, and over the frozen language-model reader, which I had
+forecast it would tie. Study 20's two misses show the
 fine-tuned reader had already learned what the probe added. On Donnelly et al.'s model (Study 21) the fine-tuned
 reader did not catch the probe, as I forecast; so whether the reasoning carries as much as the activations depends
 on the model and label, not only on the strength of the reader.
