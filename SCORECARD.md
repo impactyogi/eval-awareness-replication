@@ -1,10 +1,11 @@
 # Scorecard: every pre-registered prediction and its verdict
 
-Tallied 19 Dec 2026; Studies 10-13 added and Studies 9-10 re-scored after the solver correction (`CORRECTIONS.md`) 20 Dec; Study 14 added 21 Dec; Studies 15-16 added 22 Dec; Studies 17-18 added 23 Dec; from each study's results file, as recorded there. Nothing here re-scores a
+Tallied 19 Dec 2026; Studies 10-13 added and Studies 9-10 re-scored after the solver correction (`CORRECTIONS.md`) 20 Dec; Study 14 added 21 Dec; Studies 15-16 added 22 Dec; Studies 17-21 added 23 Dec; from each study's results file, as recorded there. Nothing here re-scores a
 prediction. The Day 1 pilot (`01-pilot`) was a calibration run and is not counted. A prediction with two
 separately scored parts (e.g. base and fine-tuned model) counts as two.
 
-**122 predictions: 115 scored (85 held, 30 failed), 7 untestable or not run.**
+**132 predictions: 125 scored (91 held, 34 failed), 7 untestable or not run.** Study 22 (2 predictions) is running
+and is added when it finishes.
 
 | Study | Scored | Held | Failed | Untestable / not run |
 |---|---|---|---|---|
@@ -24,7 +25,10 @@ separately scored parts (e.g. base and fine-tuned model) counts as two.
 | `16-probe-extensions` | 9 | 7 | 2 | 0 |
 | `17-tuned-reader` | 3 | 1 | 2 | 0 |
 | `18-silent-confirm` | 8 | 4 | 4 | 0 |
-| **Total** | **115** | **85** | **30** | **7** |
+| `19-pooled-silent` (pre-registered, not blind) | 4 | 4 | 0 | 0 |
+| `20-probe-plus-tuned` | 2 | 0 | 2 | 0 |
+| `21-qwen-readers` | 4 | 2 | 2 | 0 |
+| **Total** | **125** | **91** | **34** | **7** |
 
 ## By study
 **02-replication** (`results-run-20261203/SUMMARY.md`)
@@ -56,11 +60,11 @@ separately scored parts (e.g. base and fine-tuned model) counts as two.
 - Held: E1, E2, E3, E3-L, P1. Failed: P2. Unresolved, not counted: V1.
 
 **09-trained-probe** (`RESULTS.md`)
-- Held: P0-P6. As first reported, P3-P6 failed (probe 0.810 against words 0.871); the fit had not converged.
+- Held: P0-P6. Before the fitting fix, P3-P6 failed (probe 0.810 against words 0.871); the fit had not converged.
   Refitted, the probe beats the words (0.923 against 0.875) and the J-lens.
 
 **10-same-prompt** (`RESULTS.md`)
-- Held: A0-A6, B0-B4. As first reported, A4-A6 failed; refitted, within a prompt the probe beats the
+- Held: A0-A6, B0-B4. Before the fitting fix, A4-A6 failed; refitted, within a prompt the probe beats the
   reasoning text (0.688 against 0.563) and is above chance 64 tokens in (0.542 [0.512, 0.572]).
 
 **11-probe-variants** (`RESULTS.md`)
@@ -118,8 +122,23 @@ separately scored parts (e.g. base and fine-tuned model) counts as two.
   (probe minus bag of words 0.057 [-0.019, 0.125]) and S4 (forecast to fail; probe minus reader 0.027 [-0.063,
   0.092]).
 
+**19-pooled-silent** (`RESULTS.md`; pre-registered, not blind)
+- Held: P1 (in silent reasoning, 100 questions, the probe is above chance, 0.630 [0.596, 0.671]), P2 (forecast to
+  fail; the frozen reader is narrowly above chance, 0.568 [0.518, 0.631]), P3 (the probe beats the bag of words by
+  0.063 [0.010, 0.115]) and P4 (forecast to fail; the probe beats the frozen reader by 0.062 [0.008, 0.106]).
+
+**20-probe-plus-tuned** (`RESULTS.md`)
+- Failed: C1 (probe plus fine-tuned reader against the reader alone, no-mention: +0.002 [-0.018, 0.023]) and C2
+  (all samples: +0.001 [-0.001, 0.004]).
+
+**21-qwen-readers** (`RESULTS.md`)
+- Held: Q2 (on Donnelly et al.'s model the probe beats the frozen reader, 0.688 against 0.577) and Q3 (fine-tuning
+  raises the reader to 0.624).
+- Failed: Q1 (the frozen reader is level with the bag of words, +0.014 [-0.027, 0.057]) and Q4 (forecast to fail;
+  the probe beats the fine-tuned reader by 0.064 [0.025, 0.102]).
+
 ## What the misses show
-The 30 misses were not scattered. Sorted by the direction each forecast was wrong:
+The 34 misses were not scattered. Sorted by the direction each forecast was wrong:
 
 | Direction of the miss | Count | Predictions |
 |---|---|---|
@@ -133,8 +152,11 @@ The 30 misses were not scattered. Sorted by the direction each forecast was wron
 | Expected the probe to beat readers of the reasoning | 4 | 17 F2, F3 (itself forecast to fail); 18 S3, S4 (itself forecast to fail) |
 | Expected a bag of words to read silent reasoning | 1 | 18 S2 (itself forecast to fail) |
 | Overestimated how many questions would be silent with both outcomes | 1 | 18 S0 |
+| Expected the probe to add to a reader fine-tuned on the reasoning | 2 | 20 C1, C2 |
+| Expected a frozen language-model reader to beat a bag of words | 1 | 21 Q1 |
+| Predicted the fine-tuned reader's win would carry to a second model | 1 | 21 Q4 (itself forecast to fail) |
 
-14 of the 30 misses were in one direction: I expected the zero-shot detectors and steering to do more than
+14 of the 34 misses were in one direction: I expected the zero-shot detectors and steering to do more than
 they did. Two were near misses (03 P3, +0.019 against a 0.02 bar; 03 P4, 0.733 against 0.75). The
 predictions about a trained probe (09 P3-P6, 10 A4-A6) first looked like misses of the same kind, but that
 came from a fit that had not converged; refitted, all of them hold. Study 14's two
@@ -146,3 +168,10 @@ I forecast it to fail. Study 17's two misses run against Study 14's: once a read
 it, the probe's lead over the text was gone. Study 18's forecast was right for six of its eight predictions; it
 missed S0, the number of silent questions, and S3, where the probe's lead over the words was positive but not
 clear of zero on 59 questions.
+
+Studies 19-21 sharpen this. Pooled to the planned 100 questions (Study 19, not blind), silent reasoning gave the
+probe a small lead over the bag of words, as I forecast, and over the frozen language-model reader, which I had
+forecast it would tie. Study 20's two misses show the
+fine-tuned reader had already learned what the probe added. On Donnelly et al.'s model (Study 21) the fine-tuned
+reader did not catch the probe, as I forecast; so whether the reasoning carries as much as the activations depends
+on the model and label, not only on the strength of the reader.

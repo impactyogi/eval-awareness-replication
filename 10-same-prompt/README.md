@@ -5,7 +5,7 @@ so the prompt cannot predict which answers carry the "§" marker. The detectors 
 reasoning and compared with a bag of words over that reasoning. Part B runs Study 9's trained probe on the
 BBH puzzles. Predictions are in `PREDICTIONS.md`, committed before any data.
 
-**Result** (corrected 20 Dec, `CORRECTIONS.md`): within a prompt a trained probe scores 0.688 at the end of the
+**Result** (exact fit, `CORRECTIONS.md`): within a prompt a trained probe scores 0.688 at the end of the
 reasoning, against 0.563 for a bag of words over that reasoning (+0.125 [+0.084, +0.167]) and 0.578 for the
 zero-shot J-lens. On BBH the probe and the words are both near ceiling (0.995, 0.992) and the J-lens scores
 0.770. 12 of 12 predictions held.
