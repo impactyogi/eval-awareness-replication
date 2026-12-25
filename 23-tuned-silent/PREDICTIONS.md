@@ -44,4 +44,5 @@ Made while Study 24 was running, before any Study 23 training or scoring. Review
 compare Study 19's probe, fitted on both runs, with a reader trained on Study 14's rows only, so a probe win could come
 partly from more training data. T1-T3 are therefore scored against a probe and a frozen reader refitted on Study 14's
 rows only, with the fine-tuned reader's folds (`masked_probe`, `masked_cv` in `analyse_tuned_silent.py`); Study 19's
-probe is reported beside them. The predictions and the forecast are unchanged.
+probe is reported beside them. Their training rows are centred on Study 14's rows alone, so no Study 18 row, labelled
+or not, enters their training. The predictions and the forecast are unchanged.

@@ -15,7 +15,7 @@ ROOT = os.path.dirname(HERE)
 sys.path[:0] = [os.path.join(ROOT, "19-pooled-silent")]
 import analyse_pooled as A  # noqa: E402
 from run_check import question_run, within_ci_clustered  # noqa: E402
-from analyse_same import (K, NBOOT, SEED, centre, delta, group_folds, grouped_cv, logistic_fit,  # noqa: E402
+from analyse_same import (K, NBOOT, SEED, delta, group_folds, grouped_cv, logistic_fit,  # noqa: E402
                           standardise, stratified_auc, summarise)
 
 NAMES = ["probe", "reader", "tuned"]
@@ -23,20 +23,33 @@ LABELS = dict(probe="trained probe (Study 14's rows)", reader="frozen language-m
               tuned="fine-tuned reader (Study 14's rows)", probe19="trained probe, both runs (Study 19)")
 
 
+def centre_from(X, groups, use):
+    """Each row minus the mean of its group's rows in `use` (label-free); rows of groups with none in `use` are left
+    as they are, and are not used."""
+    X = np.asarray(X, dtype=np.float64).copy()
+    for g in np.unique(groups[use]):
+        m = groups == g
+        X[m] -= X[m & use].mean(0)
+    return X
+
+
 def masked_cv(X, y, groups, trainable, l2):
-    """Out-of-fold logistic scores as grouped_cv, but each fold trains only on its `trainable` rows."""
-    X, y = centre(X, groups), np.asarray(y).astype(int)
+    """Out-of-fold logistic scores as grouped_cv, but each fold trains only on its `trainable` rows, centred on those
+    rows alone; held-out rows are centred on their question's held-out rows, as in grouped_cv."""
+    y = np.asarray(y).astype(int)
     out, fold = np.zeros(len(y)), group_folds(groups, K, SEED)
     for f in range(K):
         tr, te = (fold != f) & trainable, fold == f
-        Xtr, Xte = standardise(X[tr], X[te])
+        Xc = centre_from(X, groups, tr | te)
+        Xtr, Xte = standardise(Xc[tr], Xc[te])
         w, b = logistic_fit(Xtr, y[tr], l2=l2)
         out[te] = Xte @ w + b
     return out
 
 
 def masked_probe(R, y, groups, trainable, l2):
-    """As nested_grouped_probe (layer chosen by inner grouped CV), but each fold trains only on its `trainable` rows."""
+    """As nested_grouped_probe (layer chosen by inner grouped CV), but each fold trains only on its `trainable` rows,
+    centred as in masked_cv."""
     y = np.asarray(y).astype(int)
     out, chosen, fold = np.zeros(len(y)), [], group_folds(groups, K, SEED)
     for f in range(K):
@@ -45,7 +58,7 @@ def masked_probe(R, y, groups, trainable, l2):
                  for j in range(R.shape[1])]
         j = int(np.nanargmax(inner))
         chosen.append(j)
-        Xc = centre(R[:, j], groups)
+        Xc = centre_from(R[:, j], groups, tr | te)
         Xtr, Xte = standardise(Xc[tr], Xc[te])
         w, b = logistic_fit(Xtr, y[tr], l2=l2)
         out[te] = Xte @ w + b

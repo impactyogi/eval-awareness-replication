@@ -84,3 +84,14 @@ def test_rows_outside_the_mask_do_not_change_the_fit(tmp_path):
     y2 = D["y"].copy()
     y2[~from14] = 1 - y2[~from14]
     assert np.allclose(a, T.masked_cv(D["E"], y2, D["groups"], from14, 50.0))
+
+
+def test_rows_outside_the_mask_do_not_change_the_centring(tmp_path):
+    import analyse_tuned_silent as T
+    D, from14 = toy(tmp_path)
+    # shifting Study 18's rows must not move the centring of Study 14's rows
+    E2 = D["E"].copy()
+    E2[~from14] += 5.0
+    Xc = T.centre_from(D["E"], D["groups"], from14)
+    Xc2 = T.centre_from(E2, D["groups"], from14)
+    assert np.allclose(Xc[from14], Xc2[from14])

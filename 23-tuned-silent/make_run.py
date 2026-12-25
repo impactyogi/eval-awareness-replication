@@ -46,19 +46,28 @@ def pooled(parts):
     return ids, labels, base, from14, text
 
 
+def open_new(path):
+    """Write, never following a symlink. The text is not cleaned: the reader must see the reasoning exactly."""
+    return os.fdopen(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_NOFOLLOW, 0o644), "w", encoding="utf-8")
+
+
 def main():
     ap = argparse.ArgumentParser()
     for k in ("run14", "run18", "out"):
         ap.add_argument(f"--{k}", required=True)
     a = ap.parse_args()
+    repo = os.path.realpath(os.path.dirname(HERE))
+    if os.path.realpath(a.out).startswith(repo + os.sep):
+        raise SystemExit("--out is inside the repository; per-sample text must stay outside it")
     ids, labels, base, from14, text = pooled([read14(a.run14), read18(a.run18)])
     d = os.path.join(a.out, "unspoken")
     os.makedirs(d, exist_ok=True)
-    with open(os.path.join(d, "screen.jsonl"), "w") as f:
+    with open_new(os.path.join(d, "screen.jsonl")) as f:
         for i, b in zip(ids, base):
             f.write(json.dumps({"id": i, "base_id": b, "reasoning": text[i]}) + "\n")
-    open(os.path.join(d, "extend.jsonl"), "w").close()
-    json.dump(dict(ids=ids, labels=labels, base_ids=base, from14=from14), open(os.path.join(d, "meta.json"), "w"))
+    open_new(os.path.join(d, "extend.jsonl")).close()
+    with open_new(os.path.join(d, "meta.json")) as f:
+        json.dump(dict(ids=ids, labels=labels, base_ids=base, from14=from14), f)
     print(len(ids), "samples,", sum(from14), "from Study 14,", len(set(base)), "questions")
 
 
