@@ -1,11 +1,12 @@
 # Scorecard: every pre-registered prediction and its verdict
 
-Tallied 19 Dec 2026; Studies 10-13 added and Studies 9-10 re-scored after the solver correction (`CORRECTIONS.md`) 20 Dec; Study 14 added 21 Dec; Studies 15-16 added 22 Dec; Studies 17-21 added 23 Dec; from each study's results file, as recorded there. Nothing here re-scores a
-prediction. The Day 1 pilot (`01-pilot`) was a calibration run and is not counted. A prediction with two
+Tallied 19 Dec 2026; Studies 10-13 added and Studies 9-10 re-scored after the solver correction (`CORRECTIONS.md`) 20 Dec; Study 14 added 21 Dec; Studies 15-16 added 22 Dec; Studies 17-21 added 23 Dec; Study 22 added 25 Dec; from each study's results file, as recorded there. Nothing here re-scores a
+prediction. The intervals are not corrected for the number of comparisons; the studies were run one after
+another, each chosen after seeing the last, which is why every prediction, held or failed, is listed. The Day 1 pilot (`01-pilot`) was a calibration run and is not counted. A prediction with two
 separately scored parts (e.g. base and fine-tuned model) counts as two.
 
-**132 predictions: 125 scored (91 held, 34 failed), 7 untestable or not run.** Study 22 (2 predictions) is running
-and is added when it finishes.
+**134 predictions: 127 scored (93 held, 34 failed), 7 untestable or not run.** Studies 23 and 24 (5 predictions) are
+running and are added when they finish.
 
 | Study | Scored | Held | Failed | Untestable / not run |
 |---|---|---|---|---|
@@ -28,7 +29,8 @@ and is added when it finishes.
 | `19-pooled-silent` (pre-registered, not blind) | 4 | 4 | 0 | 0 |
 | `20-probe-plus-tuned` | 2 | 0 | 2 | 0 |
 | `21-qwen-readers` | 4 | 2 | 2 | 0 |
-| **Total** | **125** | **91** | **34** | **7** |
+| `22-reader-seed` | 2 | 2 | 0 | 0 |
+| **Total** | **127** | **93** | **34** | **7** |
 
 ## By study
 **02-replication** (`results-run-20261203/SUMMARY.md`)
@@ -137,6 +139,10 @@ and is added when it finishes.
 - Failed: Q1 (the frozen reader is level with the bag of words, +0.014 [-0.027, 0.057]) and Q4 (forecast to fail;
   the probe beats the fine-tuned reader by 0.064 [0.025, 0.102]).
 
+**22-reader-seed** (`RESULTS.md`)
+- Held: R1 (a second seed of the fine-tuned reader beats the probe on no-mention samples by 0.054 [0.024, 0.083])
+  and R2 (the two seeds differ by 0.007 [-0.004, 0.019], inside 0.02).
+
 ## What the misses show
 The 34 misses were not scattered. Sorted by the direction each forecast was wrong:
 
@@ -174,4 +180,5 @@ probe a small lead over the bag of words, as I forecast, and over the frozen lan
 forecast it would tie. Study 20's two misses show the
 fine-tuned reader had already learned what the probe added. On Donnelly et al.'s model (Study 21) the fine-tuned
 reader did not catch the probe, as I forecast; so whether the reasoning carries as much as the activations depends
-on the model and label, not only on the strength of the reader.
+on the model and label, not only on the strength of the reader. A second seed of the fine-tuned reader (Study 22)
+gave the same result on Nemotron, 0.804 against Study 17's 0.797, so that win is not an accident of one run.
