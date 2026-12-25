@@ -32,12 +32,17 @@ with the new count added.
 **Run check** (exploratory, added after review). The two runs were sampled separately, and on the 79 silent questions
 with samples from both, type hints were more common in Study 18's (29% against 21%). If the activations also shifted
 between runs, a probe could read the run rather than the label. Run membership alone predicts the label within question
-at 0.522 [0.491, 0.556] on silent samples, so reading the run cannot by itself give the probe's 0.630. A score within
-each (question, run) group, which would rule out a partial effect, is to be added with Study 22.
+at 0.522 [0.491, 0.556] on silent samples, so reading the run cannot by itself give the probe's 0.630. Scored within
+each (question, run) group (`RUN-CHECK.md`, 128 groups with both outcomes), where reading the run gains nothing, the
+probe scores 0.633 [0.596, 0.673] and still beats the bag of words by 0.066 [0.014, 0.120]. Its lead over the frozen
+reader is about the same (0.058) but its interval now reaches zero [0.000, 0.110]. So the run explains neither lead,
+but the lead over the frozen reader is borderline on this check.
 
 | File | What it does |
 |---|---|
 | `analyse_pooled.py` | Local, numpy: pools the two runs, then Study 18's detectors, subsets, verdicts and shuffle check |
+| `run_check.py` | Local, numpy, exploratory: the same scores within each (question, run) group; writes `RUN-CHECK.md` |
 
 **Running it.** `python analyse_pooled.py --run14 <Study 14 run> --emb14 <Study 15 emb.npz> --run18 <Study 18 run>
---emb18 <Study 18 emb.npz>`. About two hours on a laptop.
+--emb18 <Study 18 emb.npz>`. About two hours on a laptop; `run_check.py` takes the same arguments and time. Its
+results files were rendered from the run's JSON after a count it no longer reports was removed.

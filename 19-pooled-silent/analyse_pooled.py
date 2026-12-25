@@ -62,7 +62,8 @@ def first_of_identical(parts):
     return masks
 
 
-def analyse(run14, emb14, run18, emb18):
+def pooled(run14, emb14, run18, emb18):
+    """The pooled samples and every detector's out-of-fold scores, as the pre-registered analysis computes them."""
     parts = [load14(run14, emb14), load18(run18, emb18)]
     if parts[0][0]["layers"] != parts[1][0]["layers"]:
         raise SystemExit("the two studies read different layers")
@@ -85,6 +86,13 @@ def analyse(run14, emb14, run18, emb18):
              probe=probe, talk=np.array([bool(TALK.search(t)) for t in texts], float))
     nm = np.array([not MENTION.search(t) for t in texts])
     sil = np.array([silent(t) for t in texts])
+    return dict(y=y, groups=groups, src=src, F=F, S=S, nm=nm, sil=sil, chosen=chosen, layers=layers, masks=masks)
+
+
+def analyse(run14, emb14, run18, emb18):
+    P = pooled(run14, emb14, run18, emb18)
+    y, groups, src, F, S, nm, sil = (P[k] for k in ("y", "groups", "src", "F", "S", "nm", "sil"))
+    chosen, layers, masks = P["chosen"], P["layers"], P["masks"]
     R = dict(n_samples=len(y), n_from_14=int((src == 0).sum()), n_from_18=int((src == 1).sum()),
              n_duplicates_dropped=int(sum((~m).sum() for m in masks)),
              n_questions=len(np.unique(groups)), n_mixed_silent=mixed_count(y[sil], groups[sil]),
