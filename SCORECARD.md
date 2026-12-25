@@ -1,12 +1,12 @@
 # Scorecard: every pre-registered prediction and its verdict
 
-Tallied 19 Dec 2026; Studies 10-13 added and Studies 9-10 re-scored after the solver correction (`CORRECTIONS.md`) 20 Dec; Study 14 added 21 Dec; Studies 15-16 added 22 Dec; Studies 17-21 added 23 Dec; Study 22 added 25 Dec; from each study's results file, as recorded there. Nothing here re-scores a
+Tallied 19 Dec 2026; Studies 10-13 added and Studies 9-10 re-scored after the solver correction (`CORRECTIONS.md`) 20 Dec; Study 14 added 21 Dec; Studies 15-16 added 22 Dec; Studies 17-21 added 23 Dec; Studies 22 and 24 added 25 Dec; from each study's results file, as recorded there. Nothing here re-scores a
 prediction. The intervals are not corrected for the number of comparisons; the studies were run one after
 another, each chosen after seeing the last, which is why every prediction, held or failed, is listed. The Day 1 pilot (`01-pilot`) was a calibration run and is not counted. A prediction with two
 separately scored parts (e.g. base and fine-tuned model) counts as two.
 
-**134 predictions: 127 scored (93 held, 34 failed), 7 untestable or not run.** Studies 23 and 24 (5 predictions) are
-running and are added when they finish.
+**136 predictions: 129 scored (94 held, 35 failed), 7 untestable or not run.** Study 23 (3 predictions) is running and
+is added when it finishes.
 
 | Study | Scored | Held | Failed | Untestable / not run |
 |---|---|---|---|---|
@@ -30,7 +30,8 @@ running and are added when they finish.
 | `20-probe-plus-tuned` | 2 | 0 | 2 | 0 |
 | `21-qwen-readers` | 4 | 2 | 2 | 0 |
 | `22-reader-seed` | 2 | 2 | 0 | 0 |
-| **Total** | **127** | **93** | **34** | **7** |
+| `24-reader-data-size` | 2 | 1 | 1 | 0 |
+| **Total** | **129** | **94** | **35** | **7** |
 
 ## By study
 **02-replication** (`results-run-20261203/SUMMARY.md`)
@@ -143,8 +144,12 @@ running and are added when they finish.
 - Held: R1 (a second seed of the fine-tuned reader beats the probe on no-mention samples by 0.054 [0.024, 0.083])
   and R2 (the two seeds differ by 0.007 [-0.004, 0.019], inside 0.02).
 
+**24-reader-data-size** (`RESULTS.md`)
+- Held: D2 (the full-data reader beats the reader trained on a sixth of the data by 0.131 [0.104, 0.159]).
+- Failed: D1 (forecast to fail; the sixth-data reader trails the probe, 0.666 against 0.750, -0.084 [-0.117, -0.051]).
+
 ## What the misses show
-The 34 misses were not scattered. Sorted by the direction each forecast was wrong:
+The 35 misses were not scattered. Sorted by the direction each forecast was wrong:
 
 | Direction of the miss | Count | Predictions |
 |---|---|---|
@@ -161,8 +166,9 @@ The 34 misses were not scattered. Sorted by the direction each forecast was wron
 | Expected the probe to add to a reader fine-tuned on the reasoning | 2 | 20 C1, C2 |
 | Expected a frozen language-model reader to beat a bag of words | 1 | 21 Q1 |
 | Predicted the fine-tuned reader's win would carry to a second model | 1 | 21 Q4 (itself forecast to fail) |
+| Expected a reader with a sixth of the data to beat the probe | 1 | 24 D1 (itself forecast to fail) |
 
-14 of the 34 misses were in one direction: I expected the zero-shot detectors and steering to do more than
+14 of the 35 misses were in one direction: I expected the zero-shot detectors and steering to do more than
 they did. Two were near misses (03 P3, +0.019 against a 0.02 bar; 03 P4, 0.733 against 0.75). The
 predictions about a trained probe (09 P3-P6, 10 A4-A6) first looked like misses of the same kind, but that
 came from a fit that had not converged; refitted, all of them hold. Study 14's two
@@ -182,3 +188,6 @@ fine-tuned reader had already learned what the probe added. On Donnelly et al.'s
 reader did not catch the probe, as I forecast; so whether the reasoning carries as much as the activations depends
 on the model and label, not only on the strength of the reader. A second seed of the fine-tuned reader (Study 22)
 gave the same result on Nemotron, 0.804 against Study 17's 0.797, so that win is not an accident of one run.
+Trained on a sixth of the data, about as much as the Qwen reader had, the same reader fell below the probe (0.666
+against 0.750; Study 24), as I forecast, so the smaller training set could by itself explain the reversal on
+Donnelly et al.'s model.
