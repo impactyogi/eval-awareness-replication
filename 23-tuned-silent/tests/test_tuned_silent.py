@@ -45,27 +45,42 @@ def test_tune_pooled_trains_on_study_14_rows_only(monkeypatch):
     assert tune_pooled.main() == 0 and seen["m"].tolist() == [True, False]
 
 
-def test_analyse_runs_end_to_end(tmp_path):
+def toy(tmp_path):
     import json
-    import analyse_tuned_silent as T
     rng = np.random.default_rng(0)
     q = [f"q{k}" for k in range(12)]
     n14, n18 = 96, 48
     base = [q[k % 12] for k in range(n14)] + [q[k % 12] for k in range(n18)]
     ids = [f"a{k}" for k in range(n14)] + [f"b{k}" for k in range(n18)]
     y = np.array([(k // 12) % 2 for k in range(n14 + n18)])
-    from14 = [True] * n14 + [False] * n18
+    from14 = np.array([True] * n14 + [False] * n18)
     d = tmp_path / "pooled" / "unspoken"
     d.mkdir(parents=True)
-    (d / "meta.json").write_text(json.dumps(dict(ids=ids, labels=y.tolist(), base_ids=base, from14=from14)))
-    (d / "screen.jsonl").write_text("".join(json.dumps(dict(id=i, base_id=b, reasoning="plain text")) + "\n"
-                                            for i, b in zip(ids, base)))
+    (d / "meta.json").write_text(json.dumps(dict(ids=ids, labels=y.tolist(), base_ids=base, from14=from14.tolist())))
     sil = np.array([k % 3 != 0 for k in range(n14 + n18)])
-    src = np.array([0] * n14 + [1] * n18)
+    src = (~from14).astype(int)
+    D = dict(y=y, groups=np.array(base), src=src, sil=sil, nm=np.ones(len(y), bool), layers=[10, 20],
+             F=(y[:, None, None] + rng.normal(0, 1, (len(y), 2, 5))).astype(np.float32), E=rng.normal(0, 1, (len(y), 4)))
     np.savez(tmp_path / "s19.npz", y=y, groups=np.array(base), src=src, sil=sil,
              probe=y + rng.normal(0, 1, len(y)), bow=rng.normal(0, 1, len(y)), reader=rng.normal(0, 1, len(y)))
     np.savez(tmp_path / "t.npz", oof=y + rng.normal(0, 1, len(y)), ids=np.array(ids))
     np.savez(tmp_path / "o17.npz", oof=y[:n14] + rng.normal(0, 1, n14), ids=np.array(ids[:n14]))
-    R = T.analyse(str(tmp_path / "pooled"), str(tmp_path / "s19.npz"), str(tmp_path / "t.npz"), str(tmp_path / "o17.npz"))
-    assert set(R["verdicts"]) == {"T1", "T2", "T3"} and R["silent"]["n_mixed"] > 0 and R["silent_question_run"]["n_mixed"] > 0
+    return D, from14
+
+
+def test_analyse_runs_end_to_end(tmp_path):
+    import analyse_tuned_silent as T
+    D, _ = toy(tmp_path)
+    R = T.analyse(str(tmp_path / "pooled"), D, str(tmp_path / "s19.npz"), str(tmp_path / "t.npz"), str(tmp_path / "o17.npz"))
+    assert set(R["verdicts"]) == {"T1", "T2", "T3"} and R["silent"]["n_mixed"] > 0
+    assert R["silent_question_run"]["n_mixed"] > 0 and len(R["probe_layers_chosen"]) == 5
     assert "23 results" in T.markdown(R)
+
+
+def test_rows_outside_the_mask_do_not_change_the_fit(tmp_path):
+    import analyse_tuned_silent as T
+    D, from14 = toy(tmp_path)
+    a = T.masked_cv(D["E"], D["y"], D["groups"], from14, 50.0)
+    y2 = D["y"].copy()
+    y2[~from14] = 1 - y2[~from14]
+    assert np.allclose(a, T.masked_cv(D["E"], y2, D["groups"], from14, 50.0))

@@ -90,9 +90,9 @@ def main():
     a = ap.parse_args()
     rp = os.path.join(A.HERE, "RESULTS.json")
     P = A.pooled(a.run14, a.emb14, a.run18, a.emb18)
-    if a.scores_out:
-        np.savez(a.scores_out, y=P["y"], groups=P["groups"], src=P["src"], sil=P["sil"], **{k: P["S"][k] for k in NAMES})
     C = check(P, json.load(open(rp)) if os.path.exists(rp) else None)
+    if a.scores_out:  # only after check() has confirmed the scores reproduce RESULTS.json
+        np.savez(a.scores_out, y=P["y"], groups=P["groups"], src=P["src"], sil=P["sil"], **{k: P["S"][k] for k in NAMES})
     write_text(os.path.join(a.out, "RUN-CHECK.json"), json.dumps(C, indent=1))
     write_text(os.path.join(a.out, "RUN-CHECK.md"), markdown(C))
     print(markdown(C))

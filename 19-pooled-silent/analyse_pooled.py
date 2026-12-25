@@ -62,8 +62,8 @@ def first_of_identical(parts):
     return masks
 
 
-def pooled(run14, emb14, run18, emb18):
-    """The pooled samples and every detector's out-of-fold scores, as the pre-registered analysis computes them."""
+def pooled_data(run14, emb14, run18, emb18):
+    """The pooled samples, labels, groups, embeddings and activations, before any fit."""
     parts = [load14(run14, emb14), load18(run18, emb18)]
     if parts[0][0]["layers"] != parts[1][0]["layers"]:
         raise SystemExit("the two studies read different layers")
@@ -81,12 +81,20 @@ def pooled(run14, emb14, run18, emb18):
     y, groups, E, F, src = (np.concatenate(v) for v in (y, groups, E, F, src))
     if not (np.isfinite(E).all() and np.isfinite(F).all()):
         raise SystemExit("non-finite values")
+    nm = np.array([not MENTION.search(t) for t in texts])
+    sil = np.array([silent(t) for t in texts])
+    return dict(texts=texts, y=y, groups=groups, E=E, F=F, src=src, nm=nm, sil=sil, layers=layers, masks=masks)
+
+
+def pooled(run14, emb14, run18, emb18):
+    """The pooled samples and every detector's out-of-fold scores, as the pre-registered analysis computes them."""
+    D = pooled_data(run14, emb14, run18, emb18)
+    texts, y, groups, E, F = (D[k] for k in ("texts", "y", "groups", "E", "F"))
     probe, chosen = nested_grouped_probe(F, y, groups, l2=L2_PROBE)
     S = dict(bow=grouped_cv(bag_of_words(texts), y, groups, L2_BOW), reader=grouped_cv(E, y, groups, L2_PROBE),
              probe=probe, talk=np.array([bool(TALK.search(t)) for t in texts], float))
-    nm = np.array([not MENTION.search(t) for t in texts])
-    sil = np.array([silent(t) for t in texts])
-    return dict(y=y, groups=groups, src=src, F=F, S=S, nm=nm, sil=sil, chosen=chosen, layers=layers, masks=masks)
+    return dict(y=y, groups=groups, src=D["src"], F=F, S=S, nm=D["nm"], sil=D["sil"], chosen=chosen, layers=D["layers"],
+                masks=D["masks"])
 
 
 def analyse(run14, emb14, run18, emb18):
