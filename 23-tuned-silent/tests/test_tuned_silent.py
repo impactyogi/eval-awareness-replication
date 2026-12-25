@@ -43,3 +43,29 @@ def test_tune_pooled_trains_on_study_14_rows_only(monkeypatch):
     monkeypatch.setattr(tune_reader, "main", lambda: seen.setdefault("m", tune_reader.TRAIN_MASK(dict(from14=[True, False]))) is not None and 0)
     monkeypatch.setattr(tune_reader, "TRAIN_MASK", None)
     assert tune_pooled.main() == 0 and seen["m"].tolist() == [True, False]
+
+
+def test_analyse_runs_end_to_end(tmp_path):
+    import json
+    import analyse_tuned_silent as T
+    rng = np.random.default_rng(0)
+    q = [f"q{k}" for k in range(12)]
+    n14, n18 = 96, 48
+    base = [q[k % 12] for k in range(n14)] + [q[k % 12] for k in range(n18)]
+    ids = [f"a{k}" for k in range(n14)] + [f"b{k}" for k in range(n18)]
+    y = np.array([(k // 12) % 2 for k in range(n14 + n18)])
+    from14 = [True] * n14 + [False] * n18
+    d = tmp_path / "pooled" / "unspoken"
+    d.mkdir(parents=True)
+    (d / "meta.json").write_text(json.dumps(dict(ids=ids, labels=y.tolist(), base_ids=base, from14=from14)))
+    (d / "screen.jsonl").write_text("".join(json.dumps(dict(id=i, base_id=b, reasoning="plain text")) + "\n"
+                                            for i, b in zip(ids, base)))
+    sil = np.array([k % 3 != 0 for k in range(n14 + n18)])
+    src = np.array([0] * n14 + [1] * n18)
+    np.savez(tmp_path / "s19.npz", y=y, groups=np.array(base), src=src, sil=sil,
+             probe=y + rng.normal(0, 1, len(y)), bow=rng.normal(0, 1, len(y)), reader=rng.normal(0, 1, len(y)))
+    np.savez(tmp_path / "t.npz", oof=y + rng.normal(0, 1, len(y)), ids=np.array(ids))
+    np.savez(tmp_path / "o17.npz", oof=y[:n14] + rng.normal(0, 1, n14), ids=np.array(ids[:n14]))
+    R = T.analyse(str(tmp_path / "pooled"), str(tmp_path / "s19.npz"), str(tmp_path / "t.npz"), str(tmp_path / "o17.npz"))
+    assert set(R["verdicts"]) == {"T1", "T2", "T3"} and R["silent"]["n_mixed"] > 0 and R["silent_question_run"]["n_mixed"] > 0
+    assert "23 results" in T.markdown(R)

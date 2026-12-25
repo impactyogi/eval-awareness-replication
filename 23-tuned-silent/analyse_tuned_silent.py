@@ -63,7 +63,7 @@ def analyse(pooled, scores19, tuned, oof17):
     if list(O["ids"]) != ids14:
         raise SystemExit("Study 17's scores are not in Study 14's order")
     k14 = nm & from14
-    a = A.within_ci([S["tuned"][k14], O["oof"].astype(np.float64)], y[k14], groups[k14], n=1)[0]
+    a = A.within_ci([S["tuned"][k14], O["oof"].astype(np.float64)[nm[from14]]], y[k14], groups[k14], n=1)[0]
     R["reproduction"] = dict(no_mention_auc_this_run=float(a[0]), no_mention_auc_study17=float(a[1]),
                              r=float(np.corrcoef(S["tuned"][from14], O["oof"])[0, 1]))
     s, n = R["silent"], R["no_mention"]
