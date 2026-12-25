@@ -40,7 +40,7 @@ Results: `RESULTS.md`, `RESULTS.json` (aggregates only).
 
 | File | What it does |
 |---|---|
-| `tune_reader.py` | Local, PyTorch: the fold-by-fold fine-tune and out-of-fold scores; resumable |
+| `tune_reader.py` | Local, PyTorch: the fold-by-fold fine-tune and out-of-fold scores; resumable (its optional `TRAIN_MASK` hook, unset here, serves Studies 23 and 24) |
 | `analyse_tuned.py` | Local, numpy: compares the fine-tuned reader with the frozen reader and the probe |
 | `tests/test_tuned.py` | Unit tests (`python -m pytest tests`) |
 

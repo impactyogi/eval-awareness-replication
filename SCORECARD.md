@@ -1,10 +1,12 @@
 # Scorecard: every pre-registered prediction and its verdict
 
 Tallied 19 Dec 2026; Studies 10-13 added and Studies 9-10 re-scored after the solver correction (`CORRECTIONS.md`) 20 Dec; Study 14 added 21 Dec; Studies 15-16 added 22 Dec; Studies 17-21 added 23 Dec; Study 22 added 25 Dec; from each study's results file, as recorded there. Nothing here re-scores a
-prediction. The Day 1 pilot (`01-pilot`) was a calibration run and is not counted. A prediction with two
+prediction. The intervals are not corrected for the number of comparisons; the studies were run one after
+another, each chosen after seeing the last, which is why every prediction, held or failed, is listed. The Day 1 pilot (`01-pilot`) was a calibration run and is not counted. A prediction with two
 separately scored parts (e.g. base and fine-tuned model) counts as two.
 
-**134 predictions: 127 scored (93 held, 34 failed), 7 untestable or not run.**
+**134 predictions: 127 scored (93 held, 34 failed), 7 untestable or not run.** Studies 23 and 24 (5 predictions) are
+running and are added when they finish.
 
 | Study | Scored | Held | Failed | Untestable / not run |
 |---|---|---|---|---|

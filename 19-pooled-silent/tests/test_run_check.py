@@ -17,3 +17,13 @@ def test_reading_the_run_gains_nothing_within_question_run():
     # within (question, run): every (question, run) group has one outcome only
     y, groups, src = np.array([0, 0, 1, 1]), np.array(["q"] * 4), np.array([0, 0, 1, 1])
     assert C.mixed_count(y, groups) == 1 and C.mixed_count(y, C.question_run(groups, src)) == 0
+
+
+def test_clustered_bootstrap_counts_each_question_once():
+    # one question split over two runs, both with both outcomes: two pair-groups, one resampled cluster
+    y = np.array([0, 1, 0, 1])
+    src = np.array([0, 0, 1, 1])
+    groups = np.array(["q"] * 4)
+    s = np.array([0.1, 0.9, 0.2, 0.8])
+    point, reps, n = C.within_ci_clustered([s], y, C.question_run(groups, src), groups, n=50)
+    assert n == 1 and point[0] == 1.0 and (reps == 1.0).all()

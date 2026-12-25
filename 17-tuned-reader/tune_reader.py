@@ -15,6 +15,9 @@ from embed_reasoning import MAX_TOKENS, MODEL, REVISION, texts_in_read_order   #
 from analyse_same import K, SEED, group_folds                                  # noqa: E402
 
 N_TRAINED, LR_LAYERS, LR_HEAD, WD, ACCUM = 4, 2e-5, 1e-3, 0.01, 16
+# Optional hook for later studies: a function of meta.json returning which rows may be trained on. None (Study 17)
+# trains on every row outside the held-out fold; every held-out row is scored either way.
+TRAIN_MASK = None
 
 
 def build(torch, AutoModel, dev, fold):
@@ -52,9 +55,14 @@ def main():
         raise SystemExit("texts are not in read order")
     y, groups = np.array(meta["labels"], np.float32), np.array(meta["base_ids"])
     fold = group_folds(groups, K, SEED)
+    trainable = np.ones(len(y), bool) if TRAIN_MASK is None else np.asarray(TRAIN_MASK(meta), bool)
+    if trainable.shape != y.shape:
+        raise SystemExit("TRAIN_MASK does not match the rows")
     tok = AutoTokenizer.from_pretrained(MODEL, revision=REVISION)
     prog_path = os.path.join(a.state, "progress.json")
     key = dict(n=len(ids), first=ids[0], last=ids[-1], revision=REVISION, n_trained=N_TRAINED)
+    if TRAIN_MASK is not None:
+        key["n_trainable"] = int(trainable.sum())
     P = json.load(open(prog_path)) if os.path.exists(prog_path) else dict(fold=0, phase="train", pos=0, key=key)
     if P.get("key") != key:
         raise SystemExit(f"{a.state} is from another run or setting; use a new --state directory")
@@ -64,7 +72,7 @@ def main():
     done = 0
     while P["fold"] < K:
         f = P["fold"]
-        tr = np.flatnonzero(fold != f)
+        tr = np.flatnonzero((fold != f) & trainable)
         order = tr[np.random.default_rng(SEED).permutation(len(tr))]
         te = np.flatnonzero(fold == f)
         m, head, trained, opt = build(torch, AutoModel, dev, f)
