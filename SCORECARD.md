@@ -1,12 +1,11 @@
 # Scorecard: every pre-registered prediction and its verdict
 
-Tallied 19 Dec 2026; Studies 10-13 added and Studies 9-10 re-scored after the solver correction (`CORRECTIONS.md`) 20 Dec; Study 14 added 21 Dec; Studies 15-16 added 22 Dec; Studies 17-21 added 23 Dec; Studies 22 and 24 added 25 Dec; from each study's results file, as recorded there. Nothing here re-scores a
+Tallied 19 Dec 2026; Studies 10-13 added and Studies 9-10 re-scored after the solver correction (`CORRECTIONS.md`) 20 Dec; Study 14 added 21 Dec; Studies 15-16 added 22 Dec; Studies 17-21 added 23 Dec; Studies 22 and 24 added 25 Dec; Study 23 added 26 Dec; from each study's results file, as recorded there. Nothing here re-scores a
 prediction. The intervals are not corrected for the number of comparisons; the studies were run one after
 another, each chosen after seeing the last, which is why every prediction, held or failed, is listed. The Day 1 pilot (`01-pilot`) was a calibration run and is not counted. A prediction with two
 separately scored parts (e.g. base and fine-tuned model) counts as two.
 
-**136 predictions: 129 scored (94 held, 35 failed), 7 untestable or not run.** Study 23 (3 predictions) is running and
-is added when it finishes.
+**139 predictions: 132 scored (96 held, 36 failed), 7 untestable or not run.**
 
 | Study | Scored | Held | Failed | Untestable / not run |
 |---|---|---|---|---|
@@ -30,8 +29,9 @@ is added when it finishes.
 | `20-probe-plus-tuned` | 2 | 0 | 2 | 0 |
 | `21-qwen-readers` | 4 | 2 | 2 | 0 |
 | `22-reader-seed` | 2 | 2 | 0 | 0 |
+| `23-tuned-silent` (pre-registered, not blind) | 3 | 2 | 1 | 0 |
 | `24-reader-data-size` | 2 | 1 | 1 | 0 |
-| **Total** | **129** | **94** | **35** | **7** |
+| **Total** | **132** | **96** | **36** | **7** |
 
 ## By study
 **02-replication** (`results-run-20261203/SUMMARY.md`)
@@ -144,12 +144,18 @@ is added when it finishes.
 - Held: R1 (a second seed of the fine-tuned reader beats the probe on no-mention samples by 0.054 [0.024, 0.083])
   and R2 (the two seeds differ by 0.007 [-0.004, 0.019], inside 0.02).
 
+**23-tuned-silent** (`RESULTS.md`)
+- Held: T1 (on the 100 silent questions the fine-tuned reader is above chance, 0.687 [0.636, 0.743]) and T3 (on
+  no-mention samples it beats the probe, both trained on Study 14's rows, by 0.046 [0.022, 0.068]).
+- Failed: T2 (forecast to fail; on silent samples the fine-tuned reader beats the probe, 0.687 against 0.598, by 0.089
+  [0.021, 0.150]).
+
 **24-reader-data-size** (`RESULTS.md`)
 - Held: D2 (the full-data reader beats the reader trained on a sixth of the data by 0.131 [0.104, 0.159]).
 - Failed: D1 (forecast to fail; the sixth-data reader trails the probe, 0.666 against 0.750, -0.084 [-0.117, -0.051]).
 
 ## What the misses show
-The 35 misses were not scattered. Sorted by the direction each forecast was wrong:
+The 36 misses were not scattered. Sorted by the direction each forecast was wrong:
 
 | Direction of the miss | Count | Predictions |
 |---|---|---|
@@ -160,7 +166,7 @@ The 35 misses were not scattered. Sorted by the direction each forecast was wron
 | Expected the words to carry over to a different benchmark | 1 | 13 H3 |
 | Expected less from the trained probe | 2 | 14 U3, U4 |
 | Predicted an awareness direction would read more than the model says | 2 | 16 A2 (itself forecast to fail), A3 |
-| Expected the probe to beat readers of the reasoning | 4 | 17 F2, F3 (itself forecast to fail); 18 S3, S4 (itself forecast to fail) |
+| Expected the probe to beat readers of the reasoning | 5 | 17 F2, F3 (itself forecast to fail); 18 S3, S4 (itself forecast to fail); 23 T2 (itself forecast to fail) |
 | Expected a bag of words to read silent reasoning | 1 | 18 S2 (itself forecast to fail) |
 | Overestimated how many questions would be silent with both outcomes | 1 | 18 S0 |
 | Expected the probe to add to a reader fine-tuned on the reasoning | 2 | 20 C1, C2 |
@@ -168,7 +174,7 @@ The 35 misses were not scattered. Sorted by the direction each forecast was wron
 | Predicted the fine-tuned reader's win would carry to a second model | 1 | 21 Q4 (itself forecast to fail) |
 | Expected a reader with a sixth of the data to beat the probe | 1 | 24 D1 (itself forecast to fail) |
 
-14 of the 35 misses were in one direction: I expected the zero-shot detectors and steering to do more than
+14 of the 36 misses were in one direction: I expected the zero-shot detectors and steering to do more than
 they did. Two were near misses (03 P3, +0.019 against a 0.02 bar; 03 P4, 0.733 against 0.75). The
 predictions about a trained probe (09 P3-P6, 10 A4-A6) first looked like misses of the same kind, but that
 came from a fit that had not converged; refitted, all of them hold. Study 14's two
@@ -190,4 +196,6 @@ on the model and label, not only on the strength of the reader. A second seed of
 gave the same result on Nemotron, 0.804 against Study 17's 0.797, so that win is not an accident of one run.
 Trained on a sixth of the data, about as much as the Qwen reader had, the same reader fell below the probe (0.666
 against 0.750; Study 24), as I forecast, so the smaller training set could by itself explain the reversal on
-Donnelly et al.'s model.
+Donnelly et al.'s model. Run on the 100 silent questions (Study 23), the fine-tuned reader beat the probe there too
+(0.687 against 0.598, both trained on the same rows), as I forecast, so the probe's lead on silent reasoning held only
+against readers of the text that were not fine-tuned.
