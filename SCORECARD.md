@@ -1,8 +1,12 @@
 # Scorecard: every pre-registered prediction and its verdict
 
 Tallied 19 Dec 2026; Studies 10-13 added and Studies 9-10 re-scored after the solver correction (`CORRECTIONS.md`) 20 Dec; Study 14 added 21 Dec; Studies 15-16 added 22 Dec; Studies 17-21 added 23 Dec; Studies 22 and 24 added 25 Dec; Study 23 added 26 Dec; from each study's results file, as recorded there. Nothing here re-scores a
-prediction. The intervals are not corrected for the number of comparisons; the studies were run one after
-another, each chosen after seeing the last, which is why every prediction, held or failed, is listed. The Day 1 pilot (`01-pilot`) was a calibration run and is not counted. A prediction with two
+prediction. The intervals are as pre-registered, not corrected for the number of comparisons; the studies were run one after
+another, each chosen after seeing the last, which is why every prediction, held or failed, is listed. A Holm
+correction across the main thread's 26 comparisons of activations against text (`25-multiple-comparisons`, added
+27 Dec 2026, after the data) keeps 16 of the 20 that were significant on their own. Three of the four it drops
+are on silent reasoning: the probe's leads in 19 P3 and P4, and the fine-tuned reader's lead behind 23 T2. So once
+corrected, no reader is shown to beat another on silent reasoning. The verdicts below stay as pre-registered. The Day 1 pilot (`01-pilot`) was a calibration run and is not counted. A prediction with two
 separately scored parts (e.g. base and fine-tuned model) counts as two.
 
 **139 predictions: 132 scored (96 held, 36 failed), 7 untestable or not run.**
@@ -198,4 +202,6 @@ Trained on a sixth of the data, about as much as the Qwen reader had, the same r
 against 0.750; Study 24), as I forecast, so the smaller training set could by itself explain the reversal on
 Donnelly et al.'s model. Run on the 100 silent questions (Study 23), the fine-tuned reader beat the probe there too
 (0.687 against 0.598, both trained on the same rows), as I forecast, so the probe's lead on silent reasoning held only
-against readers of the text that were not fine-tuned.
+against readers of the text that were not fine-tuned. Corrected for the 26 comparisons of the main thread
+(`25-multiple-comparisons`), neither lead on silent reasoning survives, the probe's over the frozen readers
+(Study 19) nor the fine-tuned reader's over the probe (Study 23); the leads on no-mention reasoning do.

@@ -1,0 +1,180 @@
+"""Holm correction across the main-thread comparisons of Studies 9-24 (added 27 Dec 2026, after the data).
+
+Reads each comparison's estimate and 95% bootstrap interval from the studies' own RESULTS.json files,
+so no number is copied by hand. Every comparison is written as activations minus text: positive means
+the probe (or the probe with a reader) read more than the reader of the text.
+
+The bootstrap draws were not kept, so each two-sided p-value comes from a normal approximation to the
+interval, using its half-width on the side toward zero: SE = |estimate - bound| / 1.96. The Holm step-down
+then controls the chance of any false claim across the family at 5%, under any dependence between
+the tests (several share the same samples). Bonferroni intervals at the same level are given beside them.
+
+Run from the repository root or anywhere: python 25-multiple-comparisons/holm.py
+"""
+import json, math, os, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+sys.path[:0] = [ROOT]
+from shared.safe_out import write_text  # noqa: E402
+
+ALPHA = 0.05
+Z95 = 1.959963984540054
+
+# (study folder, comparison, samples, key path in that study's RESULTS.json, flip sign to activations minus text)
+FAMILY = [
+    ("09-trained-probe", "Probe vs the prompt's words", "Donnelly et al.'s model, WildChat, 2,000 prompts", "probe_minus_words", False),
+    ("10-same-prompt", "Probe vs a bag of words over the reasoning, end of reasoning", "Donnelly et al.'s model, 268 prompts with both outcomes", "part_a.end.probe_minus_text", False),
+    ("10-same-prompt", "Probe vs a bag of words over the reasoning, 64 tokens in", "Donnelly et al.'s model, 268 prompts", "part_a.early.probe_minus_text", False),
+    ("11-probe-variants", "All-layer probe vs a bag of words over the reasoning", "Donnelly et al.'s model, 268 prompts", "end.variants.all_layers.minus_text", False),
+    ("12-second-model", "Probe vs a bag of words over the reasoning, end of reasoning", "Nemotron, 357 questions", "primary.end.probe_minus_text", False),
+    ("12-second-model", "Probe vs a bag of words over the reasoning, 64 tokens in", "Nemotron, 357 questions", "primary.early.probe_minus_text", False),
+    ("12-second-model", "Probe vs a bag of words, no mention of type hints", "Nemotron, 54 questions", "sensitivity_no_mention.end.probe_minus_text", False),
+    ("14-unspoken", "Probe vs a bag of words, no mention of type hints", "Nemotron, 194 questions", "primary.no_mention.probe_minus_text", False),
+    ("15-text-readers", "Probe vs the frozen language-model reader, no mention", "Nemotron, 194 questions", "no_mention.diff.probe_minus_reader", False),
+    ("15-text-readers", "Probe vs the frozen reader, also silent about being tested", "Nemotron, 69 questions", "check_silent.diff.probe_minus_reader", False),
+    ("16-probe-extensions", "All-layer probe vs the frozen reader, no mention", "Nemotron, 194 questions", "no_mention.diff.all_minus_reader", False),
+    ("16-probe-extensions", "Probe plus frozen reader vs the frozen reader, no mention", "Nemotron, 194 questions", "no_mention.diff.both_minus_reader", False),
+    ("17-tuned-reader", "Probe vs the fine-tuned reader, no mention", "Nemotron, 194 questions", "no_mention.probe_minus_tuned", False),
+    ("18-silent-confirm", "Probe vs a bag of words, no mention, fresh samples", "Nemotron, 153 questions", "no_mention.diff.probe_minus_bow", False),
+    ("18-silent-confirm", "Probe vs the frozen reader, no mention, fresh samples", "Nemotron, 153 questions", "no_mention.diff.probe_minus_reader", False),
+    ("18-silent-confirm", "Probe vs a bag of words, silent, fresh samples", "Nemotron, 59 questions", "silent.diff.probe_minus_bow", False),
+    ("18-silent-confirm", "Probe vs the frozen reader, silent, fresh samples", "Nemotron, 59 questions", "silent.diff.probe_minus_reader", False),
+    ("19-pooled-silent", "Probe vs a bag of words, silent, pooled", "Nemotron, 100 questions", "silent.diff.probe_minus_bow", False),
+    ("19-pooled-silent", "Probe vs the frozen reader, silent, pooled", "Nemotron, 100 questions", "silent.diff.probe_minus_reader", False),
+    ("20-probe-plus-tuned", "Probe plus fine-tuned reader vs the fine-tuned reader, no mention", "Nemotron, 194 questions", "no_mention.both_minus_tuned", False),
+    ("21-qwen-readers", "Probe vs the frozen reader", "Donnelly et al.'s model, 268 prompts", "diff.probe_minus_reader", False),
+    ("21-qwen-readers", "Probe vs the fine-tuned reader", "Donnelly et al.'s model, 268 prompts", "diff.tuned_minus_probe", True),
+    ("22-reader-seed", "Probe vs the fine-tuned reader, second seed, no mention", "Nemotron, 194 questions", "no_mention.seed1_minus_probe", True),
+    ("23-tuned-silent", "Probe vs the fine-tuned reader, silent, pooled", "Nemotron, 100 questions", "silent.probe_minus_tuned", False),
+    ("23-tuned-silent", "Probe vs the fine-tuned reader, no mention, pooled", "Nemotron, 243 questions", "no_mention.probe_minus_tuned", False),
+    ("24-reader-data-size", "Probe vs the fine-tuned reader trained on a sixth, no mention", "Nemotron, 194 questions", "no_mention.small_minus_probe", True),
+]
+
+
+def lookup(d, path):
+    for k in path.split("."):
+        d = d[k]
+    est, lo, hi = (float(x) for x in d)
+    if not lo <= est <= hi:
+        raise ValueError(f"{path}: estimate outside its interval")
+    return est, lo, hi
+
+
+def oriented(est, lo, hi, flip):
+    return (-est, -hi, -lo) if flip else (est, lo, hi)
+
+
+def p_two_sided(est, lo, hi):
+    """Normal approximation from a 95% interval, using the half-width on the side toward zero."""
+    half = est - lo if est > 0 else hi - est
+    if est == 0 or half <= 0:
+        return 1.0
+    z = abs(est) / (half / Z95)
+    return math.erfc(z / math.sqrt(2))
+
+
+def holm(ps):
+    """Holm step-down adjusted p-values, in the input order."""
+    m = len(ps)
+    order = sorted(range(m), key=lambda i: ps[i])
+    adj, running = [0.0] * m, 0.0
+    for rank, i in enumerate(order):
+        running = max(running, min(1.0, (m - rank) * ps[i]))
+        adj[i] = running
+    return adj
+
+
+def z_quantile(p):
+    """Upper-tail standard normal quantile by bisection on erfc (no scipy in the test environment)."""
+    lo, hi = 0.0, 10.0
+    for _ in range(200):
+        mid = (lo + hi) / 2
+        if math.erfc(mid / math.sqrt(2)) / 2 > p:
+            lo = mid
+        else:
+            hi = mid
+    return (lo + hi) / 2
+
+
+def bonferroni_interval(est, lo, hi, m, alpha=ALPHA):
+    """Widen each side of the 95% interval to the Bonferroni level, side by side."""
+    k = z_quantile(alpha / (2 * m)) / Z95
+    return est - k * (est - lo), est + k * (hi - est)
+
+
+def analyse(root=ROOT, family=FAMILY):
+    rows, cache = [], {}
+    for folder, what, samples, path, flip in family:
+        f = os.path.join(root, folder, "RESULTS.json")
+        if f not in cache:
+            with open(f, encoding="utf-8") as fh:
+                cache[f] = json.load(fh)
+        est, lo, hi = oriented(*lookup(cache[f], path), flip)
+        rows.append(dict(study=folder, comparison=what, samples=samples, source=f"{folder}/RESULTS.json: {path}",
+                         flipped=flip, estimate=est, ci95=[lo, hi], p=p_two_sided(est, lo, hi)))
+    m = len(rows)
+    for r, a in zip(rows, holm([r["p"] for r in rows])):
+        r["p_holm"] = a
+        r["survives"] = a < ALPHA
+        r["ci_bonferroni"] = list(bonferroni_interval(r["estimate"], *r["ci95"], m))
+        r["nominal"] = r["p"] < ALPHA
+    return dict(m=m, alpha=ALPHA, method="Holm step-down over normal-approximation p-values from each 95% bootstrap "
+                "interval (half-width on the side toward zero); Bonferroni intervals at the same level", rows=rows)
+
+
+def fmt(x):
+    return f"{x:+.3f}".replace("-", "−")
+
+
+def pfmt(p):
+    return "<0.0001" if p < 1e-4 else f"{p:.4f}"
+
+
+def render(res):
+    out = [
+        "# Multiple comparisons across the main thread (Studies 9-24)",
+        "",
+        "Added 27 Dec 2026, after all the data, so this is a check on the published results, not a pre-registered "
+        "test. A correction can only make claims more conservative. Written by `holm.py` from each study's "
+        "`RESULTS.json`.",
+        "",
+        f"**The family.** Every pre-registered comparison of the main thread that sets a reader of the activations "
+        f"(the trained probe, or the probe with a reader) against a reader of the text: {res['m']} tests. Each is "
+        "written as activations minus text, so positive means the probe read more. Comparisons between two text "
+        "readers, the published zero-shot detectors (Studies 2-8) and the side studies (4-8, 13) are outside it; "
+        "the exploratory checks stay labelled exploratory.",
+        "",
+        "**The method.** The bootstrap draws were not kept, so each two-sided p-value is a normal approximation from "
+        "the study's 95% interval, using its half-width on the side toward zero. Holm's step-down then holds the "
+        "chance of any false claim across the family at 5%, whatever the dependence between tests (several share "
+        "samples). The Bonferroni interval widens each side of the 95% interval to the same level; it is stricter "
+        "than Holm, so it can touch zero for a comparison Holm keeps. \"Survives\" is Holm p below 0.05.",
+        "",
+        "| Study | Comparison | Samples | Activations minus text [95% CI] | Bonferroni CI | p | Holm p | Survives |",
+        "|---|---|---|---|---|---|---|---|",
+    ]
+    for r in res["rows"]:
+        lo, hi = r["ci95"]
+        blo, bhi = r["ci_bonferroni"]
+        out.append(f"| {r['study'][:2]} | {r['comparison']} | {r['samples']} | {fmt(r['estimate'])} [{fmt(lo)}, {fmt(hi)}] "
+                   f"| [{fmt(blo)}, {fmt(bhi)}] | {pfmt(r['p'])} | {pfmt(r['p_holm'])} | "
+                   f"{'yes' if r['survives'] else ('no' if r['nominal'] else 'not significant before')} |")
+    lost = [r for r in res["rows"] if r["nominal"] and not r["survives"]]
+    kept = sum(r["survives"] for r in res["rows"])
+    out += ["", f"**Summary.** {sum(r['nominal'] for r in res['rows'])} of {res['m']} were significant at 5% "
+            f"on their own; {kept} survive the correction. Those that do not:", ""]
+    out += [f"- Study {r['study'][:2]}, {r['comparison'][0].lower() + r['comparison'][1:]} ({fmt(r['estimate'])}, "
+            f"Holm p {pfmt(r['p_holm'])})." for r in lost]
+    return "\n".join(out) + "\n"
+
+
+def main():
+    res = analyse()
+    write_text(os.path.join(HERE, "RESULTS.json"), json.dumps(res, indent=2) + "\n")
+    write_text(os.path.join(HERE, "RESULTS.md"), render(res))
+    print(render(res))
+
+
+if __name__ == "__main__":
+    main()
