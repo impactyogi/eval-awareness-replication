@@ -28,6 +28,17 @@ The paper fine-tunes Qwen3.5-27B to write a hidden marker, §, when it recognise
 
 Full tables are in `02-replication/results-run-20261203-organism/SUMMARY.md` (fine-tuned model), `02-replication/results-run-20261203/SUMMARY.md` (base model) and `02-replication/results-run-20261201/LABELS-SUMMARY.md` (labels). The pilot's results are in `01-pilot/results/` and its diagnosis in `01-pilot/ROOT-CAUSES.md`. Each study folder's README gives its headline numbers and where they come from.
 
+## How the project was run
+
+The sprint ran in weekly stages, each reviewed before the next. The project was not one replication: each stage asked the next question the last one raised.
+
+- **The question (Part 1)** named Heidari et al. (2026) as a starting point.
+- **The study (Part 2)**, after talking with my facilitator, chose Donnelly et al. (2026) instead: their fine-tuned model writes a marker, so a detector can be scored against a label. It planned one extension, a test of whether the detectors read the question format.
+- **The pilot, the replication and its follow-up (Studies 01-03, through Week 2)** found the format confound, replicated the paper, and found that the prompt's words alone matched the detectors. That raised the question the rest of the project follows: does a detector read test awareness beyond what the text already shows?
+- **Weeks 3 and 4 (Studies 04-07)** tried other published methods: natural awareness, steering, a logit monitor and Aranguri's own setup. The three detector studies among them (04, 06, 07) also reported the prompt's text beside the detector.
+- **The main thread (Studies 09-25)** tests the question in depth, each study chosen after the last, as the table below shows.
+- **Study 13** finished the Heidari et al. replication named in Part 1.
+
 ## Research path
 
 The studies were run one after another, each chosen after seeing the last. This is the order, with the question each asked and why it followed. The main thread narrows one question: does a detector read test awareness beyond what the text already shows?
@@ -56,7 +67,14 @@ The studies were run one after another, each chosen after seeing the last. This 
 | `24` | Could the smaller training set explain Study 21? | Yes: on Nemotron a reader trained on a sixth also falls behind the probe, by 0.084 |
 | `25` | Which results survive correction for the number of comparisons? | 35 of the 40 significant on their own, across 45 tests from 38 predictions; on silent reasoning no reader is shown to beat another |
 
-**Side studies** (kept, outside the main claim): `04` natural test awareness, `05` steering, `06` the logit monitor, `07` Fortress and the hand check, `08` a draft follow-up (not run), `13` Heidari et al.'s direction. Each tested a published method on its own terms; none is part of the evidence for the main result.
+**Side studies** (the Week 3 and 4 stages and two others, outside the main claim). Each tested a published method on its own terms; none is part of the evidence for the main result.
+
+- `04` Does the lens read test awareness in models never trained to signal it? No: 0.439 and 0.541 on two Qwen models, against 0.690 and 0.966 for the prompt's text.
+- `05` Does steering along a test-awareness direction change behaviour? Yes on Hua et al.'s model (−46.9 points), mixed on other models.
+- `06` Does a cheaper detector, Aranguri's logit monitor, do better? It beat the lens but added nothing clear to the text.
+- `07` Does the monitor hold on Aranguri's own setup, and does the AI judge agree with hand labels? The monitor holds, the text does better, and the judge agreed on 75 of 77.
+- `08` A draft follow-up on the untestable predictions, not run.
+- `13` Part 1's planned replication of Heidari et al., finished: their direction reaches 0.703 under the paper's protocol, but 0.546 with the layer chosen on training data, and a trained probe reaches 0.717. Its label is whether a prompt comes from a benchmark, not test awareness, and its bag of words did worse than chance on a test pool unlike its training set (0.448), so it is outside the main claim and the correction.
 
 **What the main thread adds up to**
 
@@ -98,7 +116,7 @@ One folder per study phase, in the order they ran. Each has a README, its pre-re
 | `10-same-prompt/` | The same prompt answered 8 times: detectors vs the reasoning text within a prompt; Study 9 on BBH | Part 6 "Main result" |
 | `11-probe-variants/` | Study 10's data: every stored layer, an all-layer probe and a nonlinear probe vs the reasoning text | Part 6 "Main result" |
 | `12-second-model/` | Second model family: Nemotron-49B with Hua et al.'s type-hint LoRA, 8 answers per question; trained probe and Hua's direction vs the reasoning text, and an exploratory check on the samples whose reasoning never mentions type hints | Part 6 "Main result" |
-| `13-heidari-text/` | Side study: Heidari et al.'s 16-pair direction on Qwen3-8B, replicated, then against a bag of words and a trained probe on the same prompts. Replicates under the paper's protocol (0.703); with the layer chosen on training data 0.546; a trained probe 0.717 | Part 6 "Main result" |
+| `13-heidari-text/` | Side study, Part 1's plan finished: Heidari et al.'s 16-pair direction on Qwen3-8B, replicated, then against a bag of words and a trained probe on the same prompts. Replicates under the paper's protocol (0.703); with the layer chosen on training data 0.546; a trained probe 0.717 | Part 6 "Main result" |
 | `14-unspoken/` | On Nemotron, many more answers to the questions where the reasoning sometimes never mentions type hints: on those samples the trained probe beats the reasoning text, 0.750 against 0.665 | Part 6 "Main result" |
 | `15-text-readers/` | Study 14's data with stronger readers of the reasoning: word pairs and a frozen language model, run locally. The probe still leads, by 0.045 instead of 0.085 | Part 6 "Main result" |
 | `16-probe-extensions/` | Study 14's data: a probe trained on talk of being tested, scored against type hints; all-layer and nonlinear probes; probe plus language-model reader | Part 6 "Main result" |
