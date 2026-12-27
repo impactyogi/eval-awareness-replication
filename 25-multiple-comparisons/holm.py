@@ -187,7 +187,7 @@ def render(res):
         "comparing two readers of the activations (09 P3, 10 B3, 11 V5, 12 N4, 16 B4); predictions "
         "of a tie or of \"no worse\" (09 P4, 10 B4, 11 V4, 12 N3, 12 N6), which a correction would make easier to hold, "
         "except a failed tie whose lead is now stated as a result (14 U3 and U4), which is in; predictions about one reader against chance or about two text readers; the published zero-shot "
-        "detectors; the side studies (4-8, 13); and checks that were planned but not scored as predictions "
+        "detectors; the side studies (4-8) and Study 13, Part 1's plan; and checks that were planned but not scored as predictions "
         "(Study 10 at 64 tokens, Study 12's 54 no-mention questions, Study 15's 69 silent questions).",
         "",
         "**The method.** Study 11 stored a bootstrap p-value for each comparison (one-sided, doubled here to "

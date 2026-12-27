@@ -18,7 +18,7 @@ Study 11's V1 (at least 5 of 9 layers beat the text) is one test per layer. Outs
   hold, not harder. The exception is 14 U3 and U4, a tie that failed and whose lead is now stated as a result, so
   that lead is tested like the others;
 - predictions about one reader against chance, or about two text readers;
-- the published zero-shot detectors and the side studies (`04`-`08`, `13`);
+- the published zero-shot detectors, the side studies (`04`-`08`) and Study 13, Part 1's plan (its label is a prompt's source, not test awareness);
 - checks that were planned but not scored as predictions (Study 10 at 64 tokens, Study 12's 54 no-mention
   questions, Study 15's 69 silent questions), which stay reported as checks.
 
