@@ -24,7 +24,8 @@ Z95 = 1.959963984540054
 # One test per scored prediction (Studies 9-24) that one reader beats another, where one reads the activations and
 # the other the text: (study folder, prediction, comparison, samples, key path in that study's RESULTS.json, flip
 # sign to activations minus text). Study 11's V1 is one test per layer. Predictions of a tie or of "no worse"
-# (09 P4, 10 B4, 11 V4, 12 N6, 14 U3 and U4) are left out: correcting them would make them easier to hold.
+# (09 P4, 10 B4, 11 V4, 12 N6) are left out: correcting them would make them easier to hold. The exception is a
+# failed tie whose lead is now stated as a result (14 U3 and U4): that lead is tested like the others.
 DK = "Donnelly et al.'s model"
 _L11 = [8, 16, 24, 32, 40, 48, 56, 60, 63]
 FAMILY = [
@@ -41,6 +42,7 @@ FAMILY = [
 ] + [
     ("12-second-model", "N2", "Probe vs the reasoning words", "Nemotron, 357 questions", "primary.end.probe_minus_text", False),
     ("12-second-model", "N7", "Reasoning words plus probe vs the reasoning words", "Nemotron, 357 questions", "primary.end.both_minus_text", False),
+    ("14-unspoken", "U3, U4", "Probe vs the reasoning words, no mention of type hints (a failed tie, now a stated lead)", "Nemotron, 194 questions", "primary.no_mention.probe_minus_text", False),
     ("14-unspoken", "U5", "Probe vs the reasoning words, type hints mentioned", "Nemotron, 508 questions", "primary.mention.probe_minus_text", False),
     ("14-unspoken", "U6", "Probe vs the reasoning words, all samples", "Nemotron, 633 questions", "primary.all.probe_minus_text", False),
     ("15-text-readers", "T2", "Probe vs the frozen language-model reader, no mention", "Nemotron, 194 questions", "no_mention.diff.probe_minus_reader", False),
@@ -160,10 +162,10 @@ def render(res):
         "",
         f"**The family.** One test for every scored prediction of Studies 9-24 that one reader beats another, where "
         f"one reads the activations (the trained probe, or the probe with a reader) and the other the text: "
-        f"{res['m']} tests from {res['n_predictions']} predictions (Study 11's V1 is one test per layer). Each is "
+        f"{res['m']} tests from {res['n_predictions']} scored predictions (Study 11's V1 is one test per layer). Each is "
         "written as activations minus text, so positive means the activations read more. Outside it: predictions "
-        "of a tie or of \"no worse\" (09 P4, 10 B4, 11 V4, 12 N6, 14 U3 and U4), which a correction would make easier "
-        "to hold; predictions about one reader against chance or about two text readers; the published zero-shot "
+        "of a tie or of \"no worse\" (09 P4, 10 B4, 11 V4, 12 N6), which a correction would make easier to hold, "
+        "except a failed tie whose lead is now stated as a result (14 U3 and U4), which is in; predictions about one reader against chance or about two text readers; the published zero-shot "
         "detectors; the side studies (4-8, 13); and checks that were planned but not scored as predictions "
         "(Study 10 at 64 tokens, Study 12's 54 no-mention questions, Study 15's 69 silent questions).",
         "",

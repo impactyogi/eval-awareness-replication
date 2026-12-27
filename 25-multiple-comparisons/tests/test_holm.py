@@ -39,7 +39,7 @@ def test_bonferroni_interval_is_wider_and_reduces_to_95_for_one_test():
 
 def test_every_family_entry_reads_from_the_study_files():
     res = holm.analyse()
-    assert res["m"] == len(holm.FAMILY) == 43 and res["n_predictions"] == 35
+    assert res["m"] == len(holm.FAMILY) == 44 and res["n_predictions"] == 36
     assert len({(r["study"], r["comparison"]) for r in res["rows"]}) == res["m"]
     for r in res["rows"]:
         lo, hi = r["ci95"]

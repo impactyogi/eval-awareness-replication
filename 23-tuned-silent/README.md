@@ -8,7 +8,9 @@ Predictions are in `PREDICTIONS.md`, committed before the reader was trained. Re
 **Result.** On the 100 silent questions (reasoning that mentions neither type hints nor being tested), the fine-tuned
 reader scored 0.687 [0.636, 0.743] and beat the probe trained on the same rows, 0.598 [0.553, 0.654], by 0.089
 [0.021, 0.150]. Scored within each run separately the lead was the same (0.086 [0.019, 0.148]), and on no-mention
-samples it was 0.046 [0.022, 0.068]. T1 and T3 held and T2 failed, all as forecast. By the reading fixed in advance,
+samples it was 0.046 [0.022, 0.068]. T1 and T3 held and T2 failed, all as forecast. *Added 27 Dec 2026:* the lead on
+silent samples, behind T2, does not survive the Holm correction across the main thread ([`25-multiple-comparisons`](../25-multiple-comparisons/RESULTS.md)); the no-mention
+lead, T3, does. By the reading fixed in advance,
 this gives no evidence of test-related information that the text does not carry: on this model, a reader trained on
 the reasoning reads at least as much as the probe, including where the reasoning is silent. Study 19's probe, trained
 on both runs, also trailed the fine-tuned reader on silent samples (0.630 against 0.687, -0.057 [-0.119, 0.008]),

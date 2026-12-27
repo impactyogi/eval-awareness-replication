@@ -9,7 +9,9 @@ prompts, label and layers, the silent set reaches 100. The rules are Study 18's,
 count (100) was made from text rules and labels only before `PREDICTIONS.md` was written; no detector was run on the
 pooled data before then.
 
-**Result** (`RESULTS.md`). All four predictions held; my forecast was right for two.
+**Result** (`RESULTS.md`). All four predictions held; my forecast was right for two. *Added 27 Dec 2026:* the two leads,
+P3 and P4, do not survive the Holm correction across the main thread ([`25-multiple-comparisons`](../25-multiple-comparisons/RESULTS.md)), so once corrected the probe is not
+shown to beat the text readers on silent reasoning.
 
 - **Silent reasoning** (100 questions, 4,621 samples). The trained probe scores 0.630 [0.596, 0.671] (P1 holds). The
   frozen language-model reader, 0.568 [0.518, 0.631], is above chance, narrowly (P2 holds, against my forecast). The

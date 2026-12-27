@@ -7,12 +7,13 @@ make claims more conservative, so the verdicts in `SCORECARD.md` stay as pre-reg
 on its own. Across many comparisons, some will look clear by chance.
 
 **The family.** One test for every scored prediction of Studies 9-24 that one reader beats another, where one reads
-the activations (the trained probe, or the probe with a reader) and the other the text: 43 tests from 35 predictions,
+the activations (the trained probe, or the probe with a reader) and the other the text: 44 tests from 36 predictions,
 listed in `holm.py` with the prediction each scores and the key it is read from in its study's `RESULTS.json`.
 Study 11's V1 (at least 5 of 9 layers beat the text) is one test per layer. Outside it:
 
-- predictions of a tie or of "no worse" (09 P4, 10 B4, 11 V4, 12 N6, 14 U3 and U4), which a correction would make
-  easier to hold, not harder;
+- predictions of a tie or of "no worse" (09 P4, 10 B4, 11 V4, 12 N6), which a correction would make easier to
+  hold, not harder. The exception is 14 U3 and U4, a tie that failed and whose lead is now stated as a result, so
+  that lead is tested like the others;
 - predictions about one reader against chance, or about two text readers;
 - the published zero-shot detectors and the side studies (`04`-`08`, `13`);
 - checks that were planned but not scored as predictions (Study 10 at 64 tokens, Study 12's 54 no-mention
@@ -24,11 +25,11 @@ claim across the family at 5% under any dependence between the tests. Bonferroni
 
 ## Result
 
-39 of the 43 were significant on their own and 34 survive (`RESULTS.md`). What that means for each claim:
+40 of the 44 were significant on their own and 35 survive (`RESULTS.md`). What that means for each claim:
 
 - **The probe reads more than the words.** Survives on both models: the prompt's words (09 P5), the reasoning's
-  words within a prompt (10 A4, every Study 11 layer, 12 N2), and where the reasoning never mentions type hints, on
-  fresh samples (18 S6). Study 14's no-mention comparison is outside the family, as it predicted a tie.
+  words within a prompt (10 A4, every Study 11 layer, 12 N2), and where the reasoning never mentions type hints
+  (14, +0.085, and 18 S6 on fresh samples).
 - **The probe beats the frozen readers where the reasoning never mentions type hints.** Survives (15 T2, Holm p
   0.026; 15 T3 against word pairs; 18 S7 on fresh samples; 16 B3 for the all-layer probe).
 - **A reader fine-tuned on the reasoning beats the probe on Nemotron.** Survives (17 F2, Holm p 0.038; 22 R1, the
@@ -50,7 +51,7 @@ claim across the family at 5% under any dependence between the tests. Bonferroni
 
 | File | What it does |
 |---|---|
-| `holm.py` | Reads the 43 comparisons from the studies' results files, writes `RESULTS.json` and `RESULTS.md` |
+| `holm.py` | Reads the 44 comparisons from the studies' results files, writes `RESULTS.json` and `RESULTS.md` |
 | `tests/test_holm.py` | The p-value, Holm and Bonferroni steps, and that the committed results match a fresh run |
 
 **Running it.** `python 25-multiple-comparisons/holm.py`. Standard library only, under a second.
