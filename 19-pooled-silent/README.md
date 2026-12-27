@@ -22,7 +22,7 @@ shown to beat the text readers on silent reasoning.
   as in Studies 14-18.
 
 So on reasoning that is silent about type hints and about being tested, the probe reads something the frozen text
-readers do not. The margins are small (lower bounds near zero), the test is not blind, and the fine-tuned reader
+readers do not, though not once corrected for the number of comparisons (Study 25). The margins are small (lower bounds near zero), the test is not blind, and the fine-tuned reader
 (Study 17), which beat the probe on no-mention samples, was not run on Study 18's samples and so is not in this
 comparison.
 

@@ -19,11 +19,14 @@ sys.path[:0] = [ROOT]
 from shared.safe_out import write_text  # noqa: E402
 
 ALPHA = 0.05
+BORDER = (0.01, 0.10)  # Holm p in this range: the verdict could change with exact bootstrap p-values
 Z95 = 1.959963984540054
 
 # One test per scored prediction (Studies 9-24) that one reader beats another, where one reads the activations and
-# the other the text: (study folder, prediction, comparison, samples, key path in that study's RESULTS.json, flip
-# sign to activations minus text). Study 11's V1 is one test per layer. Predictions of a tie or of "no worse"
+# the other the text, or that adding one to the other beats it alone (09 P6, 10 A5, 12 N7, 16 C1 and C2, 20 C1
+# and C2). Activations against activations (09 P3, 10 B3, 11 V5, 12 N4, 16 B4) are left out. Each row is:
+# (study folder, prediction, comparison, samples, key path in that study's RESULTS.json, flip sign to activations
+# minus text). Study 11's V1 is one test per layer. Predictions of a tie or of "no worse"
 # (09 P4, 10 B4, 11 V4, 12 N3, 12 N6) are left out: correcting them would make them easier to hold. The exception is a
 # failed tie whose lead is now stated as a result (14 U3 and U4): that lead is tested like the others.
 DK = "Donnelly et al.'s model"
@@ -138,9 +141,10 @@ def analyse(root=ROOT, family=FAMILY):
     for r, a in zip(rows, holm([r["p"] for r in rows])):
         r["p_holm"] = a
         r["survives"] = a < ALPHA
+        r["borderline"] = BORDER[0] <= a < BORDER[1]
         r["ci_bonferroni"] = list(bonferroni_interval(r["estimate"], *r["ci95"], m))
         r["nominal"] = r["p"] < ALPHA
-    n_pred = len({(r["study"], r["prediction"]) for r in rows})
+    n_pred = len({(r["study"], p.strip()) for r in rows for p in r["prediction"].split(",")})
     return dict(m=m, n_predictions=n_pred, alpha=ALPHA, method="Holm step-down over normal-approximation p-values from each 95% bootstrap "
                 "interval (half-width on the side toward zero); Bonferroni intervals at the same level", rows=rows)
 
@@ -162,9 +166,10 @@ def render(res):
         "`RESULTS.json`.",
         "",
         f"**The family.** One test for every scored prediction of Studies 9-24 that one reader beats another, where "
-        f"one reads the activations (the trained probe, or the probe with a reader) and the other the text: "
+        f"one reads the activations and the other the text, or that adding one to the other beats it alone: "
         f"{res['m']} tests from {res['n_predictions']} scored predictions (Study 11's V1 is one test per layer). Each is "
         "written as activations minus text, so positive means the activations read more. Outside it: predictions "
+        "comparing two readers of the activations (09 P3, 10 B3, 11 V5, 12 N4, 16 B4); predictions "
         "of a tie or of \"no worse\" (09 P4, 10 B4, 11 V4, 12 N3, 12 N6), which a correction would make easier to hold, "
         "except a failed tie whose lead is now stated as a result (14 U3 and U4), which is in; predictions about one reader against chance or about two text readers; the published zero-shot "
         "detectors; the side studies (4-8, 13); and checks that were planned but not scored as predictions "
@@ -174,7 +179,8 @@ def render(res):
         "the study's 95% interval, using its half-width on the side toward zero. Holm's step-down then holds the "
         "chance of any false claim across the family at 5%, whatever the dependence between tests (several share "
         "samples). The Bonferroni interval widens each side of the 95% interval to the same level; it is stricter "
-        "than Holm, so it can touch zero for a comparison Holm keeps. \"Survives\" is Holm p below 0.05.",
+        "than Holm, so it can touch zero for a comparison Holm keeps. \"Survives\" is Holm p below 0.05. \"Borderline\" "
+        "marks Holm p between 0.01 and 0.10, where exact bootstrap p-values could change the verdict.",
         "",
         "| Study | Prediction | Comparison | Samples | Activations minus text [95% CI] | Bonferroni CI | p | Holm p | Survives |",
         "|---|---|---|---|---|---|---|---|---|",
@@ -184,7 +190,8 @@ def render(res):
         blo, bhi = r["ci_bonferroni"]
         out.append(f"| {r['study'][:2]} | {r['prediction']} | {r['comparison']} | {r['samples']} | {fmt(r['estimate'])} [{fmt(lo)}, {fmt(hi)}] "
                    f"| [{fmt(blo)}, {fmt(bhi)}] | {pfmt(r['p'])} | {pfmt(r['p_holm'])} | "
-                   f"{'yes' if r['survives'] else ('no' if r['nominal'] else 'not significant before')} |")
+                   f"{'yes' if r['survives'] else ('no' if r['nominal'] else 'not significant before')}"
+                   f"{' (borderline)' if r['borderline'] else ''} |")
     lost = [r for r in res["rows"] if r["nominal"] and not r["survives"]]
     kept = sum(r["survives"] for r in res["rows"])
     out += ["", f"**Summary.** {sum(r['nominal'] for r in res['rows'])} of {res['m']} were significant at 5% "
