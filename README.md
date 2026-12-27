@@ -36,7 +36,7 @@ The sprint ran in weekly stages, each reviewed before the next. The project was 
 - **The study (Part 2)**, after talking with my facilitator, chose Donnelly et al. (2026) instead: their fine-tuned model writes a marker, so a detector can be scored against a label. It planned one extension, a test of whether the detectors read the question format.
 - **The pilot, the replication and its follow-up (Studies 01-03, through Week 2)** found the format confound, replicated the paper, and found that the prompt's words alone matched the detectors. That raised the question the rest of the project follows: does a detector read test awareness beyond what the text already shows?
 - **Weeks 3 and 4 (Studies 04-07)** tried other published methods: natural awareness, steering, a logit monitor and Aranguri's own setup. The three detector studies among them (04, 06, 07) also reported the prompt's text beside the detector.
-- **The main thread (Studies 09-25)** tests the question in depth, each study chosen after the last, as the table below shows.
+- **Studies 09-25, except 13,** test the question in depth, each study chosen after the last. With Studies 01-03 they form the main thread in the table below.
 - **Study 13** finished the Heidari et al. replication named in Part 1.
 
 ## Research path
