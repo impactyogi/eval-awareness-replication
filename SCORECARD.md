@@ -7,7 +7,8 @@ correction (`25-multiple-comparisons`, added 27 Dec 2026, after the data) across
 predictions that one reader of the activations or the text beats the other keeps 35 of the 40 that were
 significant on their own. It drops all three leads on silent reasoning (19 P3 and P4, and the fine-tuned reader's
 lead behind 23 T2), so once corrected no reader is shown to beat another there, and 16 B2 and C2. Predictions of a
-tie or of "no worse" are outside it, as a correction would make them easier to hold. The verdicts below stay as pre-registered. The Day 1 pilot (`01-pilot`) was a calibration run and is not counted. A prediction with two
+tie or of "no worse" are outside it, as a correction would make them easier to hold, except 14 U3 and U4, whose
+failed tie is now stated as a lead (it survives). The verdicts below stay as pre-registered. The Day 1 pilot (`01-pilot`) was a calibration run and is not counted. A prediction with two
 separately scored parts (e.g. base and fine-tuned model) counts as two.
 
 **139 predictions: 132 scored (96 held, 36 failed), 7 untestable or not run.**
