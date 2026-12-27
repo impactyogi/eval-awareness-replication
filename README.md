@@ -67,14 +67,15 @@ The studies were run one after another, each chosen after seeing the last. This 
 | `24` | Could the smaller training set explain Study 21? | Yes: on Nemotron a reader trained on a sixth also falls behind the probe, by 0.084 |
 | `25` | Which results survive correction for the number of comparisons? | 35 of the 40 significant on their own, across 45 tests from 38 predictions; on silent reasoning no reader is shown to beat another |
 
-**Side studies** (the Week 3 and 4 stages and two others, outside the main claim). Each tested a published method on its own terms; none is part of the evidence for the main result.
+**Side studies** (the Week 3 and 4 stages, Studies 04-07, and the draft 08; outside the main claim). Studies 04-07 each tested a published method on its own terms; none is part of the evidence for the main result.
 
 - `04` Does the lens read test awareness in models never trained to signal it? No: 0.439 and 0.541 on two Qwen models, against 0.690 and 0.966 for the prompt's text.
-- `05` Does steering along a test-awareness direction change behaviour? Yes on Hua et al.'s model (−46.9 points), mixed on other models.
-- `06` Does a cheaper detector, Aranguri's logit monitor, do better? It beat the lens but added nothing clear to the text.
+- `05` Does steering along a test-awareness direction change behaviour? Yes on Hua et al.'s model (−46.9 points); no usable effect on Qwen3.8, the one other model steered, and none on its AgentHarm follow-up (+1.1 points [−2.8, 5.1]).
+- `06` Does a cheaper detector, Aranguri's logit monitor, do better? It beat the lens, but beside the prompt's text it added nothing on Qwen3.6 (−0.056 [−0.131, 0.016]) and very little on Qwen3.8 (+0.007 [0.001, 0.013]), so the pre-registered prediction failed.
 - `07` Does the monitor hold on Aranguri's own setup, and does the AI judge agree with hand labels? The monitor holds, the text does better, and the judge agreed on 75 of 77.
 - `08` A draft follow-up on the untestable predictions, not run.
-- `13` Part 1's planned replication of Heidari et al., finished: their direction reaches 0.703 under the paper's protocol, but 0.546 with the layer chosen on training data, and a trained probe reaches 0.717. Its label is whether a prompt comes from a benchmark, not test awareness, and its bag of words did worse than chance on a test pool unlike its training set (0.448), so it is outside the main claim and the correction.
+
+**Part 1's plan, finished** (`13`, outside the main claim). The Heidari et al. replication named in Part 1: their direction reaches 0.703 under the paper's protocol, but 0.546 with the layer chosen on training data, and a trained probe reaches 0.717. Its label is whether a prompt comes from a benchmark, not test awareness, and its bag of words did worse than chance on a test pool unlike its training set (0.448), so it is outside the main claim and the correction.
 
 **What the main thread adds up to**
 
@@ -116,7 +117,7 @@ One folder per study phase, in the order they ran. Each has a README, its pre-re
 | `10-same-prompt/` | The same prompt answered 8 times: detectors vs the reasoning text within a prompt; Study 9 on BBH | Part 6 "Main result" |
 | `11-probe-variants/` | Study 10's data: every stored layer, an all-layer probe and a nonlinear probe vs the reasoning text | Part 6 "Main result" |
 | `12-second-model/` | Second model family: Nemotron-49B with Hua et al.'s type-hint LoRA, 8 answers per question; trained probe and Hua's direction vs the reasoning text, and an exploratory check on the samples whose reasoning never mentions type hints | Part 6 "Main result" |
-| `13-heidari-text/` | Side study, Part 1's plan finished: Heidari et al.'s 16-pair direction on Qwen3-8B, replicated, then against a bag of words and a trained probe on the same prompts. Replicates under the paper's protocol (0.703); with the layer chosen on training data 0.546; a trained probe 0.717 | Part 6 "Main result" |
+| `13-heidari-text/` | Part 1's plan, finished: Heidari et al.'s 16-pair direction on Qwen3-8B, replicated, then against a bag of words and a trained probe on the same prompts. Replicates under the paper's protocol (0.703); with the layer chosen on training data 0.546; a trained probe 0.717 | Part 6 "Main result" |
 | `14-unspoken/` | On Nemotron, many more answers to the questions where the reasoning sometimes never mentions type hints: on those samples the trained probe beats the reasoning text, 0.750 against 0.665 | Part 6 "Main result" |
 | `15-text-readers/` | Study 14's data with stronger readers of the reasoning: word pairs and a frozen language model, run locally. The probe still leads, by 0.045 instead of 0.085 | Part 6 "Main result" |
 | `16-probe-extensions/` | Study 14's data: a probe trained on talk of being tested, scored against type hints; all-layer and nonlinear probes; probe plus language-model reader | Part 6 "Main result" |
