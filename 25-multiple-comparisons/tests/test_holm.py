@@ -39,26 +39,43 @@ def test_bonferroni_interval_is_wider_and_reduces_to_95_for_one_test():
 
 def test_every_family_entry_reads_from_the_study_files():
     res = holm.analyse()
-    assert res["m"] == len(holm.FAMILY) == 26
+    assert res["m"] == len(holm.FAMILY) == 57
+    assert len({(r["study"], r["comparison"]) for r in res["rows"]}) == res["m"]
     for r in res["rows"]:
         lo, hi = r["ci95"]
         assert lo <= r["estimate"] <= hi and 0 <= r["p"] <= r["p_holm"] <= 1
+
+
+def close(a, b):
+    """Equal up to floating-point rounding (libm can differ by an ulp between machines)."""
+    if isinstance(a, dict):
+        return isinstance(b, dict) and a.keys() == b.keys() and all(close(a[k], b[k]) for k in a)
+    if isinstance(a, list):
+        return isinstance(b, list) and len(a) == len(b) and all(close(x, y) for x, y in zip(a, b))
+    if isinstance(a, float) and not isinstance(b, bool) and isinstance(b, (int, float)):
+        return math.isclose(a, b, rel_tol=1e-9, abs_tol=1e-12)
+    return type(a) is type(b) and a == b
+
+
+def test_close_compares_values_not_rounding():
+    assert close({"a": [0.1 + 0.2]}, {"a": [0.3]}) and not close({"a": [0.3]}, {"a": [0.31]})
+    assert not close({"a": True}, {"a": 1}) and not close({"a": "x"}, {"b": "x"})
 
 
 def test_committed_results_match_a_fresh_run():
     with open(os.path.join(HERE, "RESULTS.json"), encoding="utf-8") as f:
         committed = json.load(f)
     fresh = json.loads(json.dumps(holm.analyse()))
-    assert committed == fresh
+    assert close(committed, fresh)
     with open(os.path.join(HERE, "RESULTS.md"), encoding="utf-8") as f:
-        assert f.read() == holm.render(fresh)
+        assert f.read() == holm.render(committed)
 
 
 def test_synthetic_family(tmp_path):
     d = tmp_path / "99-x"
     d.mkdir()
     (d / "RESULTS.json").write_text(json.dumps({"a": {"b": [0.1, 0.0, 0.2]}, "c": [-0.3, -0.35, -0.25]}))
-    fam = [("99-x", "A", "s", "a.b", False), ("99-x", "C", "s", "c", True)]
+    fam = [("99-x", "X1", "A", "s", "a.b", False), ("99-x", "X2", "C", "s", "c", True)]
     res = holm.analyse(str(tmp_path), fam)
     a, c = res["rows"]
     assert c["estimate"] == 0.3 and c["survives"]

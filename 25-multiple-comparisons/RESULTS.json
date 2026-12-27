@@ -1,10 +1,11 @@
 {
-  "m": 26,
+  "m": 57,
   "alpha": 0.05,
   "method": "Holm step-down over normal-approximation p-values from each 95% bootstrap interval (half-width on the side toward zero); Bonferroni intervals at the same level",
   "rows": [
     {
       "study": "09-trained-probe",
+      "prediction": "P4, P5",
       "comparison": "Probe vs the prompt's words",
       "samples": "Donnelly et al.'s model, WildChat, 2,000 prompts",
       "source": "09-trained-probe/RESULTS.json: probe_minus_words",
@@ -15,17 +16,39 @@
         0.0689727211378737
       ],
       "p": 3.4334753876734234e-06,
-      "p_holm": 6.180255697812163e-05,
+      "p_holm": 0.00012017163856856982,
       "survives": true,
       "ci_bonferroni": [
-        0.015810124514645876,
-        0.08140676487740466
+        0.013498342234074957,
+        0.08386059746973151
+      ],
+      "nominal": true
+    },
+    {
+      "study": "09-trained-probe",
+      "prediction": "P6",
+      "comparison": "Words plus probe vs the words",
+      "samples": "Donnelly et al.'s model, WildChat, 2,000 prompts",
+      "source": "09-trained-probe/RESULTS.json: both_minus_words",
+      "flipped": false,
+      "estimate": 0.047250830564784074,
+      "ci95": [
+        0.029448453073089707,
+        0.06626518376245841
+      ],
+      "p": 1.970385267887695e-07,
+      "p_holm": 8.07857959833955e-06,
+      "survives": true,
+      "ci_bonferroni": [
+        0.01702971316294193,
+        0.0795293844026129
       ],
       "nominal": true
     },
     {
       "study": "10-same-prompt",
-      "comparison": "Probe vs a bag of words over the reasoning, end of reasoning",
+      "prediction": "A4",
+      "comparison": "Probe vs a bag of words over the reasoning",
       "samples": "Donnelly et al.'s model, 268 prompts with both outcomes",
       "source": "10-same-prompt/RESULTS.json: part_a.end.probe_minus_text",
       "flipped": false,
@@ -35,37 +58,249 @@
         0.16745217031405912
       ],
       "p": 3.450761835595781e-09,
-      "p_holm": 8.281828405429875e-08,
+      "p_holm": 1.6218580627300171e-07,
       "survives": true,
       "ci_bonferroni": [
-        0.0594781804088049,
-        0.19206240615983539
+        0.05470267680781876,
+        0.1969191848625854
       ],
       "nominal": true
     },
     {
       "study": "10-same-prompt",
-      "comparison": "Probe vs a bag of words over the reasoning, 64 tokens in",
+      "prediction": "A5",
+      "comparison": "Reasoning words plus probe vs the reasoning words",
       "samples": "Donnelly et al.'s model, 268 prompts",
-      "source": "10-same-prompt/RESULTS.json: part_a.early.probe_minus_text",
+      "source": "10-same-prompt/RESULTS.json: part_a.end.both_minus_text",
       "flipped": false,
-      "estimate": 0.027337158285521412,
+      "estimate": 0.1262234222072225,
       "ci95": [
-        -0.009386420573222162,
-        0.06366174854646212
+        0.08811936857232792,
+        0.16381726951611789
       ],
-      "p": 0.14456402751541353,
-      "p_holm": 0.8389566044403143,
+      "p": 8.438243491718522e-11,
+      "p_holm": 4.134739310942076e-09,
+      "survives": true,
+      "ci_bonferroni": [
+        0.06153840589839023,
+        0.19004231794960924
+      ],
+      "nominal": true
+    },
+    {
+      "study": "10-same-prompt",
+      "prediction": "B4",
+      "comparison": "Probe vs the prompt's words",
+      "samples": "Donnelly et al.'s model, BBH, 2,000 prompts",
+      "source": "10-same-prompt/RESULTS.json: part_b.probe_minus_words",
+      "flipped": false,
+      "estimate": 0.0028200954861110628,
+      "ci95": [
+        0.0009428982204860686,
+        0.005010877821180515
+      ],
+      "p": 0.003235447578460121,
+      "p_holm": 0.07765074188304291,
       "survives": false,
       "ci_bonferroni": [
-        -0.030782005412791642,
-        0.08482487798109549
+        -0.0003666136473930233,
+        0.006539143134713325
       ],
-      "nominal": false
+      "nominal": true
     },
     {
       "study": "11-probe-variants",
-      "comparison": "All-layer probe vs a bag of words over the reasoning",
+      "prediction": "V1",
+      "comparison": "Layer 8 probe vs the reasoning words",
+      "samples": "Donnelly et al.'s model, 268 prompts",
+      "source": "11-probe-variants/RESULTS.json: end.variants.layer_8.minus_text",
+      "flipped": false,
+      "estimate": 0.07694903813702336,
+      "ci95": [
+        0.03316618013760113,
+        0.11929025374044369
+      ],
+      "p": 0.0005717644113762319,
+      "p_holm": 0.015437639107158261,
+      "survives": true,
+      "ci_bonferroni": [
+        0.0026237468996006402,
+        0.14882701332795886
+      ],
+      "nominal": true
+    },
+    {
+      "study": "11-probe-variants",
+      "prediction": "V1",
+      "comparison": "Layer 16 probe vs the reasoning words",
+      "samples": "Donnelly et al.'s model, 268 prompts",
+      "source": "11-probe-variants/RESULTS.json: end.variants.layer_16.minus_text",
+      "flipped": false,
+      "estimate": 0.08639892001349991,
+      "ci95": [
+        0.04404815765541657,
+        0.12843640707728177
+      ],
+      "p": 6.374996101644083e-05,
+      "p_holm": 0.0019762487915096654,
+      "survives": true,
+      "ci_bonferroni": [
+        0.01450473835836534,
+        0.15776128902436273
+      ],
+      "nominal": true
+    },
+    {
+      "study": "11-probe-variants",
+      "prediction": "V1",
+      "comparison": "Layer 24 probe vs the reasoning words",
+      "samples": "Donnelly et al.'s model, 268 prompts",
+      "source": "11-probe-variants/RESULTS.json: end.variants.layer_24.minus_text",
+      "flipped": false,
+      "estimate": 0.11609854876814041,
+      "ci95": [
+        0.07493779274004692,
+        0.1552178966373279
+      ],
+      "p": 3.2335026169007915e-08,
+      "p_holm": 1.4550761776053562e-06,
+      "survives": true,
+      "ci_bonferroni": [
+        0.046224508581432566,
+        0.1825071172410752
+      ],
+      "nominal": true
+    },
+    {
+      "study": "11-probe-variants",
+      "prediction": "V1",
+      "comparison": "Layer 32 probe vs the reasoning words",
+      "samples": "Donnelly et al.'s model, 268 prompts",
+      "source": "11-probe-variants/RESULTS.json: end.variants.layer_32.minus_text",
+      "flipped": false,
+      "estimate": 0.11812352345595678,
+      "ci95": [
+        0.07506255053505442,
+        0.15978204283034503
+      ],
+      "p": 7.594250225596759e-08,
+      "p_holm": 3.2655275970066064e-06,
+      "survives": true,
+      "ci_bonferroni": [
+        0.045023696273476466,
+        0.1888425611455951
+      ],
+      "nominal": true
+    },
+    {
+      "study": "11-probe-variants",
+      "prediction": "V1",
+      "comparison": "Layer 40 probe vs the reasoning words",
+      "samples": "Donnelly et al.'s model, 268 prompts",
+      "source": "11-probe-variants/RESULTS.json: end.variants.layer_40.minus_text",
+      "flipped": false,
+      "estimate": 0.14107323658454274,
+      "ci95": [
+        0.09735554949886058,
+        0.18169650994332104
+      ],
+      "p": 2.538300104075475e-10,
+      "p_holm": 1.2183840499562278e-08,
+      "survives": true,
+      "ci_bonferroni": [
+        0.0668585787631479,
+        0.21003485218872453
+      ],
+      "nominal": true
+    },
+    {
+      "study": "11-probe-variants",
+      "prediction": "V1",
+      "comparison": "Layer 48 probe vs the reasoning words",
+      "samples": "Donnelly et al.'s model, 268 prompts",
+      "source": "11-probe-variants/RESULTS.json: end.variants.layer_48.minus_text",
+      "flipped": false,
+      "estimate": 0.13803577455281812,
+      "ci95": [
+        0.09666053435731428,
+        0.17967779952438062
+      ],
+      "p": 6.200711270629338e-11,
+      "p_holm": 3.100355635314669e-09,
+      "survives": true,
+      "ci_bonferroni": [
+        0.06779762843659785,
+        0.20872681152825392
+      ],
+      "nominal": true
+    },
+    {
+      "study": "11-probe-variants",
+      "prediction": "V1",
+      "comparison": "Layer 56 probe vs the reasoning words",
+      "samples": "Donnelly et al.'s model, 268 prompts",
+      "source": "11-probe-variants/RESULTS.json: end.variants.layer_56.minus_text",
+      "flipped": false,
+      "estimate": 0.11171110361120484,
+      "ci95": [
+        0.07045744689898868,
+        0.15223174283154114
+      ],
+      "p": 1.111987614693407e-07,
+      "p_holm": 4.670347981712309e-06,
+      "survives": true,
+      "ci_bonferroni": [
+        0.041679356259659475,
+        0.18049848864709656
+      ],
+      "nominal": true
+    },
+    {
+      "study": "11-probe-variants",
+      "prediction": "V1",
+      "comparison": "Layer 60 probe vs the reasoning words",
+      "samples": "Donnelly et al.'s model, 268 prompts",
+      "source": "11-probe-variants/RESULTS.json: end.variants.layer_60.minus_text",
+      "flipped": false,
+      "estimate": 0.11171110361120484,
+      "ci95": [
+        0.06812363107503322,
+        0.1545409214993018
+      ],
+      "p": 5.081060727639412e-07,
+      "p_holm": 1.9308030765029764e-05,
+      "survives": true,
+      "ci_bonferroni": [
+        0.037717496556204655,
+        0.18441852458908142
+      ],
+      "nominal": true
+    },
+    {
+      "study": "11-probe-variants",
+      "prediction": "V1",
+      "comparison": "Layer 63 probe vs the reasoning words",
+      "samples": "Donnelly et al.'s model, 268 prompts",
+      "source": "11-probe-variants/RESULTS.json: end.variants.layer_63.minus_text",
+      "flipped": false,
+      "estimate": 0.11272359095511308,
+      "ci95": [
+        0.07001979948502621,
+        0.1564324837681129
+      ],
+      "p": 2.2957307886562604e-07,
+      "p_holm": 9.182923154625042e-06,
+      "survives": true,
+      "ci_bonferroni": [
+        0.04023011101832459,
+        0.18692331971732348
+      ],
+      "nominal": true
+    },
+    {
+      "study": "11-probe-variants",
+      "prediction": "V2",
+      "comparison": "All-layer probe vs the reasoning words",
       "samples": "Donnelly et al.'s model, 268 prompts",
       "source": "11-probe-variants/RESULTS.json: end.variants.all_layers.minus_text",
       "flipped": false,
@@ -75,17 +310,270 @@
         0.20263743513715607
       ],
       "p": 1.3839191920903352e-16,
-      "p_holm": 3.598189899434871e-15,
+      "p_holm": 7.611555556496843e-15,
       "survives": true,
       "ci_bonferroni": [
-        0.1020516138345103,
-        0.22552794211642538
+        0.09759841671174277,
+        0.23004533591503648
       ],
       "nominal": true
     },
     {
+      "study": "11-probe-variants",
+      "prediction": "V3",
+      "comparison": "Nonlinear probe vs the reasoning words",
+      "samples": "Donnelly et al.'s model, 268 prompts",
+      "source": "11-probe-variants/RESULTS.json: end.variants.nonlinear.minus_text",
+      "flipped": false,
+      "estimate": 0.09652379345258189,
+      "ci95": [
+        0.052963335743637,
+        0.13744406334818024
+      ],
+      "p": 1.4054879730909051e-05,
+      "p_holm": 0.0004638110311199987,
+      "survives": true,
+      "ci_bonferroni": [
+        0.022576046466866867,
+        0.16598958706396338
+      ],
+      "nominal": true
+    },
+    {
+      "study": "11-probe-variants",
+      "prediction": "V4",
+      "comparison": "Layer 8 probe vs the reasoning words, 64 tokens in",
+      "samples": "Donnelly et al.'s model, 268 prompts",
+      "source": "11-probe-variants/RESULTS.json: early.variants.layer_8.minus_text",
+      "flipped": false,
+      "estimate": 0.014174822814714827,
+      "ci95": [
+        -0.02276042645722278,
+        0.05038295516758715
+      ],
+      "p": 0.4519397847345795,
+      "p_holm": 1.0,
+      "survives": false,
+      "ci_bonferroni": [
+        -0.04852604424836714,
+        0.07564134430871819
+      ],
+      "nominal": false
+    },
+    {
+      "study": "11-probe-variants",
+      "prediction": "V4",
+      "comparison": "Layer 16 probe vs the reasoning words, 64 tokens in",
+      "samples": "Donnelly et al.'s model, 268 prompts",
+      "source": "11-probe-variants/RESULTS.json: early.variants.layer_16.minus_text",
+      "flipped": false,
+      "estimate": 0.001687478906513662,
+      "ci95": [
+        -0.03675748622711929,
+        0.04078486891181335
+      ],
+      "p": 0.931443033673096,
+      "p_holm": 1.0,
+      "survives": false,
+      "ci_bonferroni": [
+        -0.06357626495889454,
+        0.06805877195470496
+      ],
+      "nominal": false
+    },
+    {
+      "study": "11-probe-variants",
+      "prediction": "V4",
+      "comparison": "Layer 24 probe vs the reasoning words, 64 tokens in",
+      "samples": "Donnelly et al.'s model, 268 prompts",
+      "source": "11-probe-variants/RESULTS.json: early.variants.layer_24.minus_text",
+      "flipped": false,
+      "estimate": 0.003712453594330145,
+      "ci95": [
+        -0.032488381492837316,
+        0.04115446965716395
+      ],
+      "p": 0.8407005723323967,
+      "p_holm": 1.0,
+      "survives": false,
+      "ci_bonferroni": [
+        -0.05774168014283107,
+        0.06727360230744306
+      ],
+      "nominal": false
+    },
+    {
+      "study": "11-probe-variants",
+      "prediction": "V4",
+      "comparison": "Layer 32 probe vs the reasoning words, 64 tokens in",
+      "samples": "Donnelly et al.'s model, 268 prompts",
+      "source": "11-probe-variants/RESULTS.json: early.variants.layer_32.minus_text",
+      "flipped": false,
+      "estimate": 0.026324670941613282,
+      "ci95": [
+        -0.013397709627329253,
+        0.06639817894029258
+      ],
+      "p": 0.19397819067818933,
+      "p_holm": 1.0,
+      "survives": false,
+      "ci_bonferroni": [
+        -0.04110759911415501,
+        0.09435301100443724
+      ],
+      "nominal": false
+    },
+    {
+      "study": "11-probe-variants",
+      "prediction": "V4",
+      "comparison": "Layer 40 probe vs the reasoning words, 64 tokens in",
+      "samples": "Donnelly et al.'s model, 268 prompts",
+      "source": "11-probe-variants/RESULTS.json: early.variants.layer_40.minus_text",
+      "flipped": false,
+      "estimate": 0.019237259534255813,
+      "ci95": [
+        -0.01813298273035828,
+        0.05802641964247622
+      ],
+      "p": 0.31300336378970717,
+      "p_holm": 1.0,
+      "survives": false,
+      "ci_bonferroni": [
+        -0.04420204677980755,
+        0.08508530494820632
+      ],
+      "nominal": false
+    },
+    {
+      "study": "11-probe-variants",
+      "prediction": "V4",
+      "comparison": "Layer 48 probe vs the reasoning words, 64 tokens in",
+      "samples": "Donnelly et al.'s model, 268 prompts",
+      "source": "11-probe-variants/RESULTS.json: early.variants.layer_48.minus_text",
+      "flipped": false,
+      "estimate": 0.0431994600067499,
+      "ci95": [
+        0.0044465672706433075,
+        0.08028542208076042
+      ],
+      "p": 0.028899604200782917,
+      "p_holm": 0.4815505893297909,
+      "survives": false,
+      "ci_bonferroni": [
+        -0.022587018320949392,
+        0.10615617544106942
+      ],
+      "nominal": true
+    },
+    {
+      "study": "11-probe-variants",
+      "prediction": "V4",
+      "comparison": "Layer 56 probe vs the reasoning words, 64 tokens in",
+      "samples": "Donnelly et al.'s model, 268 prompts",
+      "source": "11-probe-variants/RESULTS.json: early.variants.layer_56.minus_text",
+      "flipped": false,
+      "estimate": 0.018224772190347682,
+      "ci95": [
+        -0.020700300522508035,
+        0.056710077095605826
+      ],
+      "p": 0.35879804020730605,
+      "p_holm": 1.0,
+      "survives": false,
+      "ci_bonferroni": [
+        -0.04785399694480187,
+        0.08355699640198028
+      ],
+      "nominal": false
+    },
+    {
+      "study": "11-probe-variants",
+      "prediction": "V4",
+      "comparison": "Layer 60 probe vs the reasoning words, 64 tokens in",
+      "samples": "Donnelly et al.'s model, 268 prompts",
+      "source": "11-probe-variants/RESULTS.json: early.variants.layer_60.minus_text",
+      "flipped": false,
+      "estimate": 0.019574755315558634,
+      "ci95": [
+        -0.020836525951605248,
+        0.05860997350036136
+      ],
+      "p": 0.3424254510130112,
+      "p_holm": 1.0,
+      "survives": false,
+      "ci_bonferroni": [
+        -0.049026984879176866,
+        0.0858405061749495
+      ],
+      "nominal": false
+    },
+    {
+      "study": "11-probe-variants",
+      "prediction": "V4",
+      "comparison": "Layer 63 probe vs the reasoning words, 64 tokens in",
+      "samples": "Donnelly et al.'s model, 268 prompts",
+      "source": "11-probe-variants/RESULTS.json: early.variants.layer_63.minus_text",
+      "flipped": false,
+      "estimate": 0.009787377657779261,
+      "ci95": [
+        -0.028969562737599087,
+        0.047482187316166755
+      ],
+      "p": 0.6206324998379408,
+      "p_holm": 1.0,
+      "survives": false,
+      "ci_bonferroni": [
+        -0.05600597193113843,
+        0.07377766595818754
+      ],
+      "nominal": false
+    },
+    {
+      "study": "11-probe-variants",
+      "prediction": "V4",
+      "comparison": "All-layer probe vs the reasoning words, 64 tokens in",
+      "samples": "Donnelly et al.'s model, 268 prompts",
+      "source": "11-probe-variants/RESULTS.json: early.variants.all_layers.minus_text",
+      "flipped": false,
+      "estimate": 0.038137023287208915,
+      "ci95": [
+        0.0005069511415751182,
+        0.07542735103305565
+      ],
+      "p": 0.04699241528501743,
+      "p_holm": 0.7048862292752615,
+      "survives": false,
+      "ci_bonferroni": [
+        -0.025743367333850325,
+        0.1014406676058502
+      ],
+      "nominal": true
+    },
+    {
+      "study": "11-probe-variants",
+      "prediction": "V4",
+      "comparison": "Nonlinear probe vs the reasoning words, 64 tokens in",
+      "samples": "Donnelly et al.'s model, 268 prompts",
+      "source": "11-probe-variants/RESULTS.json: early.variants.nonlinear.minus_text",
+      "flipped": false,
+      "estimate": 0.010124873439082083,
+      "ci95": [
+        -0.02965146439694169,
+        0.05026127377106187
+      ],
+      "p": 0.6178503239269721,
+      "p_holm": 1.0,
+      "survives": false,
+      "ci_bonferroni": [
+        -0.057398993871261086,
+        0.07825997882520269
+      ],
+      "nominal": false
+    },
+    {
       "study": "12-second-model",
-      "comparison": "Probe vs a bag of words over the reasoning, end of reasoning",
+      "prediction": "N2",
+      "comparison": "Probe vs the reasoning words",
       "samples": "Nemotron, 357 questions",
       "source": "12-second-model/RESULTS.json: primary.end.probe_minus_text",
       "flipped": false,
@@ -95,17 +583,18 @@
         0.05476317078444435
       ],
       "p": 1.181477596322939e-08,
-      "p_holm": 2.71739847154276e-07,
+      "p_holm": 5.43479694308552e-07,
       "survives": true,
       "ci_bonferroni": [
-        0.018260973747348645,
-        0.06333964639414974
+        0.01667854472604637,
+        0.06503219596364203
       ],
       "nominal": true
     },
     {
       "study": "12-second-model",
-      "comparison": "Probe vs a bag of words over the reasoning, 64 tokens in",
+      "prediction": "N6",
+      "comparison": "Probe vs the reasoning words, 64 tokens in",
       "samples": "Nemotron, 357 questions",
       "source": "12-second-model/RESULTS.json: primary.early.probe_minus_text",
       "flipped": false,
@@ -118,34 +607,36 @@
       "p_holm": 1.0,
       "survives": false,
       "ci_bonferroni": [
-        -0.05523139691990147,
-        0.060565731319014375
+        -0.05936919976457315,
+        0.0648406232941147
       ],
       "nominal": false
     },
     {
       "study": "12-second-model",
-      "comparison": "Probe vs a bag of words, no mention of type hints",
-      "samples": "Nemotron, 54 questions",
-      "source": "12-second-model/RESULTS.json: sensitivity_no_mention.end.probe_minus_text",
+      "prediction": "N7",
+      "comparison": "Reasoning words plus probe vs the reasoning words",
+      "samples": "Nemotron, 357 questions",
+      "source": "12-second-model/RESULTS.json: primary.end.both_minus_text",
       "flipped": false,
-      "estimate": -0.12653061224489792,
+      "estimate": 0.04083797401219835,
       "ci95": [
-        -0.2528347351670834,
-        -0.012340680761733365
+        0.028637880061311904,
+        0.05381507764263704
       ],
-      "p": 0.029872238763246906,
-      "p_holm": 0.20910567134272834,
-      "survives": false,
+      "p": 5.356160373833293e-11,
+      "p_holm": 2.7316417906549796e-09,
+      "survives": true,
       "ci_bonferroni": [
-        -0.32642098851029816,
-        0.05418770352973873
+        0.020127230642372644,
+        0.06286776034463236
       ],
       "nominal": true
     },
     {
       "study": "14-unspoken",
-      "comparison": "Probe vs a bag of words, no mention of type hints",
+      "prediction": "U3, U4",
+      "comparison": "Probe vs the reasoning words, no mention of type hints",
       "samples": "Nemotron, 194 questions",
       "source": "14-unspoken/RESULTS.json: primary.no_mention.probe_minus_text",
       "flipped": false,
@@ -155,16 +646,59 @@
         0.11357032137922456
       ],
       "p": 4.152744221600642e-08,
-      "p_holm": 9.136037287521412e-07,
+      "p_holm": 1.8272074575042824e-06,
       "survives": true,
       "ci_bonferroni": [
-        0.03672688130176879,
-        0.13048048105810012
+        0.03325283992948948,
+        0.13381766579306723
+      ],
+      "nominal": true
+    },
+    {
+      "study": "14-unspoken",
+      "prediction": "U5",
+      "comparison": "Probe vs the reasoning words, type hints mentioned",
+      "samples": "Nemotron, 508 questions",
+      "source": "14-unspoken/RESULTS.json: primary.mention.probe_minus_text",
+      "flipped": false,
+      "estimate": 0.07999170353982299,
+      "ci95": [
+        0.0685804907378815,
+        0.0918295674570065
+      ],
+      "p": 5.913099781652681e-43,
+      "p_holm": 3.311335877725501e-41,
+      "survives": true,
+      "ci_bonferroni": [
+        0.06062015600659206,
+        0.10008752924597614
+      ],
+      "nominal": true
+    },
+    {
+      "study": "14-unspoken",
+      "prediction": "U6",
+      "comparison": "Probe vs the reasoning words, all samples",
+      "samples": "Nemotron, 633 questions",
+      "source": "14-unspoken/RESULTS.json: primary.all.probe_minus_text",
+      "flipped": false,
+      "estimate": 0.05837450692658763,
+      "ci95": [
+        0.05093708403149869,
+        0.06629204207439676
+      ],
+      "p": 2.119459478364669e-53,
+      "p_holm": 1.2080919026678612e-51,
+      "survives": true,
+      "ci_bonferroni": [
+        0.04574882080210814,
+        0.07181522625448555
       ],
       "nominal": true
     },
     {
       "study": "15-text-readers",
+      "prediction": "T2",
       "comparison": "Probe vs the frozen language-model reader, no mention",
       "samples": "Nemotron, 194 questions",
       "source": "15-text-readers/RESULTS.json: no_mention.diff.probe_minus_reader",
@@ -175,36 +709,101 @@
         0.07100994024073878
       ],
       "p": 0.0021235128418891492,
-      "p_holm": 0.02548215410266979,
-      "survives": true,
+      "p_holm": 0.05308782104722873,
+      "survives": false,
       "ci_bonferroni": [
-        -0.0004269520252447173,
-        0.08644867443208175
+        -0.0036916894006432457,
+        0.08949547641674466
       ],
       "nominal": true
     },
     {
       "study": "15-text-readers",
-      "comparison": "Probe vs the frozen reader, also silent about being tested",
-      "samples": "Nemotron, 69 questions",
-      "source": "15-text-readers/RESULTS.json: check_silent.diff.probe_minus_reader",
+      "prediction": "T3",
+      "comparison": "Probe vs the word-pair reader, no mention",
+      "samples": "Nemotron, 194 questions",
+      "source": "15-text-readers/RESULTS.json: no_mention.diff.probe_minus_pairs",
       "flipped": false,
-      "estimate": -0.031860970311368586,
+      "estimate": 0.04600273529777443,
       "ci95": [
-        -0.10818302440469389,
-        0.05189211715857719
+        0.014996951219512208,
+        0.07690407689390076
       ],
-      "p": 0.4559087055439164,
-      "p_holm": 1.0,
+      "p": 0.003637901957189133,
+      "p_holm": 0.08003384305816093,
       "survives": false,
       "ci_bonferroni": [
-        -0.15264914220233766,
-        0.10068764156625515
+        -0.006632337809876397,
+        0.09846050801305681
       ],
-      "nominal": false
+      "nominal": true
+    },
+    {
+      "study": "15-text-readers",
+      "prediction": "T4",
+      "comparison": "Probe vs the frozen reader, all samples",
+      "samples": "Nemotron, 633 questions",
+      "source": "15-text-readers/RESULTS.json: all.diff.probe_minus_reader",
+      "flipped": false,
+      "estimate": 0.015791811952234225,
+      "ci95": [
+        0.01114933919340928,
+        0.020845491603114257
+      ],
+      "p": 2.6107866073541775e-11,
+      "p_holm": 1.3576090358241723e-09,
+      "survives": true,
+      "ci_bonferroni": [
+        0.007910801994729422,
+        0.024370882141696318
+      ],
+      "nominal": true
     },
     {
       "study": "16-probe-extensions",
+      "prediction": "B1",
+      "comparison": "All-layer probe vs the bag of words, no mention",
+      "samples": "Nemotron, 194 questions",
+      "source": "16-probe-extensions/RESULTS.json: no_mention.diff.all_minus_bow",
+      "flipped": false,
+      "estimate": 0.10418997886360815,
+      "ci95": [
+        0.07906218370126095,
+        0.12983963664457118
+      ],
+      "p": 4.407658989492154e-16,
+      "p_holm": 2.380135854325763e-14,
+      "survives": true,
+      "ci_bonferroni": [
+        0.06153331415660334,
+        0.14773255172935074
+      ],
+      "nominal": true
+    },
+    {
+      "study": "16-probe-extensions",
+      "prediction": "B2",
+      "comparison": "Nonlinear probe vs the bag of words, no mention",
+      "samples": "Nemotron, 194 questions",
+      "source": "16-probe-extensions/RESULTS.json: no_mention.diff.nonlinear_minus_bow",
+      "flipped": false,
+      "estimate": 0.03605619793609349,
+      "ci95": [
+        0.008898420025620551,
+        0.06324398922028779
+      ],
+      "p": 0.009263895939880447,
+      "p_holm": 0.19454181473748938,
+      "survives": false,
+      "ci_bonferroni": [
+        -0.010046542834821544,
+        0.082209889075367
+      ],
+      "nominal": true
+    },
+    {
+      "study": "16-probe-extensions",
+      "prediction": "B3",
       "comparison": "All-layer probe vs the frozen reader, no mention",
       "samples": "Nemotron, 194 questions",
       "source": "16-probe-extensions/RESULTS.json: no_mention.diff.all_minus_reader",
@@ -215,16 +814,17 @@
         0.09133861532620587
       ],
       "p": 6.138605027047306e-06,
-      "p_holm": 0.00010435628545980419,
+      "p_holm": 0.00020871257091960839,
       "survives": true,
       "ci_bonferroni": [
-        0.02014368852745113,
-        0.10717600957623824
+        0.016946241975619898,
+        0.11030148629180635
       ],
       "nominal": true
     },
     {
       "study": "16-probe-extensions",
+      "prediction": "C1",
       "comparison": "Probe plus frozen reader vs the frozen reader, no mention",
       "samples": "Nemotron, 194 questions",
       "source": "16-probe-extensions/RESULTS.json: no_mention.diff.both_minus_reader",
@@ -235,16 +835,38 @@
         0.07718541568394345
       ],
       "p": 3.654665131418368e-07,
-      "p_holm": 7.674796775978573e-06,
+      "p_holm": 1.4253194012531635e-05,
       "survives": true,
       "ci_bonferroni": [
-        0.022070117693733536,
-        0.08919565445841929
+        0.019563623622152408,
+        0.09156585002502651
+      ],
+      "nominal": true
+    },
+    {
+      "study": "16-probe-extensions",
+      "prediction": "C2",
+      "comparison": "Probe vs probe plus frozen reader, no mention",
+      "samples": "Nemotron, 194 questions",
+      "source": "16-probe-extensions/RESULTS.json: no_mention.diff.both_minus_probe",
+      "flipped": true,
+      "estimate": -0.012060176551038193,
+      "ci95": [
+        -0.02275699655270668,
+        -0.001280252921960995
+      ],
+      "p": 0.02832650525469358,
+      "p_holm": 0.4815505893297909,
+      "survives": false,
+      "ci_bonferroni": [
+        -0.030218978837284343,
+        0.0062397015258774495
       ],
       "nominal": true
     },
     {
       "study": "17-tuned-reader",
+      "prediction": "F2",
       "comparison": "Probe vs the fine-tuned reader, no mention",
       "samples": "Nemotron, 194 questions",
       "source": "17-tuned-reader/RESULTS.json: no_mention.probe_minus_tuned",
@@ -255,57 +877,39 @@
         -0.015529619177548274
       ],
       "p": 0.00342003205479137,
-      "p_holm": 0.03762035260270507,
-      "survives": true,
+      "p_holm": 0.07866073726020151,
+      "survives": false,
       "ci_bonferroni": [
-        -0.09301613288003802,
-        0.0028038701118331955
+        -0.09635940791504322,
+        0.006421945976110031
       ],
       "nominal": true
     },
     {
-      "study": "18-silent-confirm",
-      "comparison": "Probe vs a bag of words, no mention, fresh samples",
-      "samples": "Nemotron, 153 questions",
-      "source": "18-silent-confirm/RESULTS.json: no_mention.diff.probe_minus_bow",
+      "study": "17-tuned-reader",
+      "prediction": "F3",
+      "comparison": "Probe vs the fine-tuned reader, all samples",
+      "samples": "Nemotron, 633 questions",
+      "source": "17-tuned-reader/RESULTS.json: all.probe_minus_tuned",
       "flipped": false,
-      "estimate": 0.13741223671013048,
+      "estimate": -0.009504705232972976,
       "ci95": [
-        0.09818678003907678,
-        0.17614665617404515
+        -0.013881407915211544,
+        -0.005121849998359372
       ],
-      "p": 6.6014698004941544e-12,
-      "p_holm": 1.6503674501235387e-10,
+      "p": 2.133908186709801e-05,
+      "p_holm": 0.0006828506197471364,
       "survives": true,
       "ci_bonferroni": [
-        0.07533357204144267,
-        0.1987137801746609
+        -0.016934546873764982,
+        -0.0020644190879155295
       ],
       "nominal": true
     },
     {
       "study": "18-silent-confirm",
-      "comparison": "Probe vs the frozen reader, no mention, fresh samples",
-      "samples": "Nemotron, 153 questions",
-      "source": "18-silent-confirm/RESULTS.json: no_mention.diff.probe_minus_reader",
-      "flipped": false,
-      "estimate": 0.06619859578736209,
-      "ci95": [
-        0.03337273266218095,
-        0.09806972839601694
-      ],
-      "p": 7.731293606384133e-05,
-      "p_holm": 0.0012370069770214613,
-      "survives": true,
-      "ci_bonferroni": [
-        0.014248002413846515,
-        0.1166382215236765
-      ],
-      "nominal": true
-    },
-    {
-      "study": "18-silent-confirm",
-      "comparison": "Probe vs a bag of words, silent, fresh samples",
+      "prediction": "S3",
+      "comparison": "Probe vs the bag of words, silent, fresh samples",
       "samples": "Nemotron, 59 questions",
       "source": "18-silent-confirm/RESULTS.json: silent.diff.probe_minus_bow",
       "flipped": false,
@@ -315,16 +919,17 @@
         0.12539275795518715
       ],
       "p": 0.1398261007400524,
-      "p_holm": 0.8389566044403143,
+      "p_holm": 1.0,
       "survives": false,
       "ci_bonferroni": [
-        -0.06315138099471912,
-        0.1650276794440232
+        -0.07190678658520055,
+        0.1728495485142128
       ],
       "nominal": false
     },
     {
       "study": "18-silent-confirm",
+      "prediction": "S4",
       "comparison": "Probe vs the frozen reader, silent, fresh samples",
       "samples": "Nemotron, 59 questions",
       "source": "18-silent-confirm/RESULTS.json: silent.diff.probe_minus_reader",
@@ -338,14 +943,57 @@
       "p_holm": 1.0,
       "survives": false,
       "ci_bonferroni": [
-        -0.11562872386368042,
-        0.13071525194712103
+        -0.12595740234096944,
+        0.13828353448003688
       ],
       "nominal": false
     },
     {
+      "study": "18-silent-confirm",
+      "prediction": "S6",
+      "comparison": "Probe vs the bag of words, no mention, fresh samples",
+      "samples": "Nemotron, 153 questions",
+      "source": "18-silent-confirm/RESULTS.json: no_mention.diff.probe_minus_bow",
+      "flipped": false,
+      "estimate": 0.13741223671013048,
+      "ci95": [
+        0.09818678003907678,
+        0.17614665617404515
+      ],
+      "p": 6.6014698004941544e-12,
+      "p_holm": 3.4987789942619017e-10,
+      "survives": true,
+      "ci_bonferroni": [
+        0.07082353911904485,
+        0.20316735501707026
+      ],
+      "nominal": true
+    },
+    {
+      "study": "18-silent-confirm",
+      "prediction": "S7",
+      "comparison": "Probe vs the frozen reader, no mention, fresh samples",
+      "samples": "Nemotron, 153 questions",
+      "source": "18-silent-confirm/RESULTS.json: no_mention.diff.probe_minus_reader",
+      "flipped": false,
+      "estimate": 0.06619859578736209,
+      "ci95": [
+        0.03337273266218095,
+        0.09806972839601694
+      ],
+      "p": 7.731293606384133e-05,
+      "p_holm": 0.0023193880819152397,
+      "survives": true,
+      "ci_bonferroni": [
+        0.010473776796992407,
+        0.1203026749051769
+      ],
+      "nominal": true
+    },
+    {
       "study": "19-pooled-silent",
-      "comparison": "Probe vs a bag of words, silent, pooled",
+      "prediction": "P3",
+      "comparison": "Probe vs the bag of words, silent, pooled",
       "samples": "Nemotron, 100 questions",
       "source": "19-pooled-silent/RESULTS.json: silent.diff.probe_minus_bow",
       "flipped": false,
@@ -355,16 +1003,17 @@
         0.11469055487092729
       ],
       "p": 0.019467383778172403,
-      "p_holm": 0.17520645400355161,
+      "p_holm": 0.36988029178527565,
       "survives": false,
       "ci_bonferroni": [
-        -0.020679423763031224,
-        0.14473287588770073
+        -0.02676788574051628,
+        0.15066166526663255
       ],
       "nominal": true
     },
     {
       "study": "19-pooled-silent",
+      "prediction": "P4",
       "comparison": "Probe vs the frozen reader, silent, pooled",
       "samples": "Nemotron, 100 questions",
       "source": "19-pooled-silent/RESULTS.json: silent.diff.probe_minus_reader",
@@ -375,16 +1024,17 @@
         0.10648638672535887
       ],
       "p": 0.02469562922218883,
-      "p_holm": 0.19756503377751064,
+      "p_holm": 0.4445213259993989,
       "survives": false,
       "ci_bonferroni": [
-        -0.023582625350909853,
-        0.13246299453350935
+        -0.029792955357291914,
+        0.13758942389253428
       ],
       "nominal": true
     },
     {
       "study": "20-probe-plus-tuned",
+      "prediction": "C1",
       "comparison": "Probe plus fine-tuned reader vs the fine-tuned reader, no mention",
       "samples": "Nemotron, 194 questions",
       "source": "20-probe-plus-tuned/RESULTS.json: no_mention.both_minus_tuned",
@@ -398,13 +1048,35 @@
       "p_holm": 1.0,
       "survives": false,
       "ci_bonferroni": [
-        -0.02942587999248171,
-        0.03480766678241407
+        -0.03171723517265263,
+        0.03718289733219171
+      ],
+      "nominal": false
+    },
+    {
+      "study": "20-probe-plus-tuned",
+      "prediction": "C2",
+      "comparison": "Probe plus fine-tuned reader vs the fine-tuned reader, all samples",
+      "samples": "Nemotron, 633 questions",
+      "source": "20-probe-plus-tuned/RESULTS.json: all.both_minus_tuned",
+      "flipped": false,
+      "estimate": 0.001305887262887162,
+      "ci95": [
+        -0.0012134668997349856,
+        0.003885340997585162
+      ],
+      "p": 0.30966186561028947,
+      "p_holm": 1.0,
+      "survives": false,
+      "ci_bonferroni": [
+        -0.0029709402541647258,
+        0.005684739142940687
       ],
       "nominal": false
     },
     {
       "study": "21-qwen-readers",
+      "prediction": "Q2",
       "comparison": "Probe vs the frozen reader",
       "samples": "Donnelly et al.'s model, 268 prompts",
       "source": "21-qwen-readers/RESULTS.json: diff.probe_minus_reader",
@@ -415,16 +1087,17 @@
         0.15424104713551862
       ],
       "p": 5.956057875120167e-07,
-      "p_holm": 1.1316509962728317e-05,
+      "p_holm": 2.14418083504326e-05,
       "survives": true,
       "ci_bonferroni": [
-        0.042050782271248116,
-        0.1794127456155588
+        0.03703897813340466,
+        0.18438032779786798
       ],
       "nominal": true
     },
     {
       "study": "21-qwen-readers",
+      "prediction": "Q4",
       "comparison": "Probe vs the fine-tuned reader",
       "samples": "Donnelly et al.'s model, 268 prompts",
       "source": "21-qwen-readers/RESULTS.json: diff.tuned_minus_probe",
@@ -435,16 +1108,17 @@
         0.10194615448080062
       ],
       "p": 0.0012311133640965346,
-      "p_holm": 0.01600447373325495,
+      "p_holm": 0.0320089474665099,
       "survives": true,
       "ci_bonferroni": [
-        0.0025738420187751895,
-        0.123981666657356
+        -0.0018978091573651074,
+        0.12833032901532565
       ],
       "nominal": true
     },
     {
       "study": "22-reader-seed",
+      "prediction": "R1",
       "comparison": "Probe vs the fine-tuned reader, second seed, no mention",
       "samples": "Nemotron, 194 questions",
       "source": "22-reader-seed/RESULTS.json: no_mention.seed1_minus_probe",
@@ -455,16 +1129,17 @@
         -0.023657741505168438
       ],
       "p": 0.000482732666713532,
-      "p_holm": 0.006758257333989448,
+      "p_holm": 0.013516514667978896,
       "survives": true,
       "ci_bonferroni": [
-        -0.09927274210146665,
-        -0.0060033129945760225
+        -0.10256472843493,
+        -0.0025192483583493033
       ],
       "nominal": true
     },
     {
       "study": "23-tuned-silent",
+      "prediction": "T2",
       "comparison": "Probe vs the fine-tuned reader, silent, pooled",
       "samples": "Nemotron, 100 questions",
       "source": "23-tuned-silent/RESULTS.json: silent.probe_minus_tuned",
@@ -475,16 +1150,17 @@
         -0.020930450065001882
       ],
       "p": 0.010407054388774725,
-      "p_holm": 0.10407054388774725,
+      "p_holm": 0.2081410877754945,
       "survives": false,
       "ci_bonferroni": [
-        -0.18615230335261962,
-        0.018768725192431
+        -0.19320532585970696,
+        0.026603274609808172
       ],
       "nominal": true
     },
     {
       "study": "23-tuned-silent",
+      "prediction": "T3",
       "comparison": "Probe vs the fine-tuned reader, no mention, pooled",
       "samples": "Nemotron, 243 questions",
       "source": "23-tuned-silent/RESULTS.json: no_mention.probe_minus_tuned",
@@ -495,16 +1171,17 @@
         -0.021713554333332157
       ],
       "p": 0.00019144720756889672,
-      "p_holm": 0.0028717081135334506,
+      "p_holm": 0.005551969019498005,
       "survives": true,
       "ci_bonferroni": [
-        -0.08133567980318059,
-        -0.007705895435247419
+        -0.08392052264776874,
+        -0.004941513174226503
       ],
       "nominal": true
     },
     {
       "study": "24-reader-data-size",
+      "prediction": "D1",
       "comparison": "Probe vs the fine-tuned reader trained on a sixth, no mention",
       "samples": "Nemotron, 194 questions",
       "source": "24-reader-data-size/RESULTS.json: no_mention.small_minus_probe",
@@ -515,11 +1192,11 @@
         0.11655971242069811
       ],
       "p": 5.304664112669158e-07,
-      "p_holm": 1.0609328225338316e-05,
+      "p_holm": 1.9627257216875884e-05,
       "survives": true,
       "ci_bonferroni": [
-        0.032109925083019464,
-        0.13542883746410228
+        0.02832755871311348,
+        0.1391526199270022
       ],
       "nominal": true
     }

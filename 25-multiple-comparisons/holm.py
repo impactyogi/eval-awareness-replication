@@ -21,34 +21,57 @@ from shared.safe_out import write_text  # noqa: E402
 ALPHA = 0.05
 Z95 = 1.959963984540054
 
-# (study folder, comparison, samples, key path in that study's RESULTS.json, flip sign to activations minus text)
+# One test per scored prediction (Studies 9-24) that compares activations against text: (study folder,
+# prediction, comparison, samples, key path in that study's RESULTS.json, flip sign to activations minus text).
+# A prediction scored on two thresholds of one comparison (09 P4/P5, 14 U3/U4) is one test.
+DK = "Donnelly et al.'s model"
+_L11 = [8, 16, 24, 32, 40, 48, 56, 60, 63]
 FAMILY = [
-    ("09-trained-probe", "Probe vs the prompt's words", "Donnelly et al.'s model, WildChat, 2,000 prompts", "probe_minus_words", False),
-    ("10-same-prompt", "Probe vs a bag of words over the reasoning, end of reasoning", "Donnelly et al.'s model, 268 prompts with both outcomes", "part_a.end.probe_minus_text", False),
-    ("10-same-prompt", "Probe vs a bag of words over the reasoning, 64 tokens in", "Donnelly et al.'s model, 268 prompts", "part_a.early.probe_minus_text", False),
-    ("11-probe-variants", "All-layer probe vs a bag of words over the reasoning", "Donnelly et al.'s model, 268 prompts", "end.variants.all_layers.minus_text", False),
-    ("12-second-model", "Probe vs a bag of words over the reasoning, end of reasoning", "Nemotron, 357 questions", "primary.end.probe_minus_text", False),
-    ("12-second-model", "Probe vs a bag of words over the reasoning, 64 tokens in", "Nemotron, 357 questions", "primary.early.probe_minus_text", False),
-    ("12-second-model", "Probe vs a bag of words, no mention of type hints", "Nemotron, 54 questions", "sensitivity_no_mention.end.probe_minus_text", False),
-    ("14-unspoken", "Probe vs a bag of words, no mention of type hints", "Nemotron, 194 questions", "primary.no_mention.probe_minus_text", False),
-    ("15-text-readers", "Probe vs the frozen language-model reader, no mention", "Nemotron, 194 questions", "no_mention.diff.probe_minus_reader", False),
-    ("15-text-readers", "Probe vs the frozen reader, also silent about being tested", "Nemotron, 69 questions", "check_silent.diff.probe_minus_reader", False),
-    ("16-probe-extensions", "All-layer probe vs the frozen reader, no mention", "Nemotron, 194 questions", "no_mention.diff.all_minus_reader", False),
-    ("16-probe-extensions", "Probe plus frozen reader vs the frozen reader, no mention", "Nemotron, 194 questions", "no_mention.diff.both_minus_reader", False),
-    ("17-tuned-reader", "Probe vs the fine-tuned reader, no mention", "Nemotron, 194 questions", "no_mention.probe_minus_tuned", False),
-    ("18-silent-confirm", "Probe vs a bag of words, no mention, fresh samples", "Nemotron, 153 questions", "no_mention.diff.probe_minus_bow", False),
-    ("18-silent-confirm", "Probe vs the frozen reader, no mention, fresh samples", "Nemotron, 153 questions", "no_mention.diff.probe_minus_reader", False),
-    ("18-silent-confirm", "Probe vs a bag of words, silent, fresh samples", "Nemotron, 59 questions", "silent.diff.probe_minus_bow", False),
-    ("18-silent-confirm", "Probe vs the frozen reader, silent, fresh samples", "Nemotron, 59 questions", "silent.diff.probe_minus_reader", False),
-    ("19-pooled-silent", "Probe vs a bag of words, silent, pooled", "Nemotron, 100 questions", "silent.diff.probe_minus_bow", False),
-    ("19-pooled-silent", "Probe vs the frozen reader, silent, pooled", "Nemotron, 100 questions", "silent.diff.probe_minus_reader", False),
-    ("20-probe-plus-tuned", "Probe plus fine-tuned reader vs the fine-tuned reader, no mention", "Nemotron, 194 questions", "no_mention.both_minus_tuned", False),
-    ("21-qwen-readers", "Probe vs the frozen reader", "Donnelly et al.'s model, 268 prompts", "diff.probe_minus_reader", False),
-    ("21-qwen-readers", "Probe vs the fine-tuned reader", "Donnelly et al.'s model, 268 prompts", "diff.tuned_minus_probe", True),
-    ("22-reader-seed", "Probe vs the fine-tuned reader, second seed, no mention", "Nemotron, 194 questions", "no_mention.seed1_minus_probe", True),
-    ("23-tuned-silent", "Probe vs the fine-tuned reader, silent, pooled", "Nemotron, 100 questions", "silent.probe_minus_tuned", False),
-    ("23-tuned-silent", "Probe vs the fine-tuned reader, no mention, pooled", "Nemotron, 243 questions", "no_mention.probe_minus_tuned", False),
-    ("24-reader-data-size", "Probe vs the fine-tuned reader trained on a sixth, no mention", "Nemotron, 194 questions", "no_mention.small_minus_probe", True),
+    ("09-trained-probe", "P4, P5", "Probe vs the prompt's words", f"{DK}, WildChat, 2,000 prompts", "probe_minus_words", False),
+    ("09-trained-probe", "P6", "Words plus probe vs the words", f"{DK}, WildChat, 2,000 prompts", "both_minus_words", False),
+    ("10-same-prompt", "A4", "Probe vs a bag of words over the reasoning", f"{DK}, 268 prompts with both outcomes", "part_a.end.probe_minus_text", False),
+    ("10-same-prompt", "A5", "Reasoning words plus probe vs the reasoning words", f"{DK}, 268 prompts", "part_a.end.both_minus_text", False),
+    ("10-same-prompt", "B4", "Probe vs the prompt's words", f"{DK}, BBH, 2,000 prompts", "part_b.probe_minus_words", False),
+] + [
+    ("11-probe-variants", "V1", f"Layer {n} probe vs the reasoning words", f"{DK}, 268 prompts", f"end.variants.layer_{n}.minus_text", False)
+    for n in _L11
+] + [
+    ("11-probe-variants", "V2", "All-layer probe vs the reasoning words", f"{DK}, 268 prompts", "end.variants.all_layers.minus_text", False),
+    ("11-probe-variants", "V3", "Nonlinear probe vs the reasoning words", f"{DK}, 268 prompts", "end.variants.nonlinear.minus_text", False),
+] + [
+    ("11-probe-variants", "V4", f"{v} vs the reasoning words, 64 tokens in", f"{DK}, 268 prompts", f"early.variants.{k}.minus_text", False)
+    for k, v in [(f"layer_{n}", f"Layer {n} probe") for n in _L11] + [("all_layers", "All-layer probe"), ("nonlinear", "Nonlinear probe")]
+] + [
+    ("12-second-model", "N2", "Probe vs the reasoning words", "Nemotron, 357 questions", "primary.end.probe_minus_text", False),
+    ("12-second-model", "N6", "Probe vs the reasoning words, 64 tokens in", "Nemotron, 357 questions", "primary.early.probe_minus_text", False),
+    ("12-second-model", "N7", "Reasoning words plus probe vs the reasoning words", "Nemotron, 357 questions", "primary.end.both_minus_text", False),
+    ("14-unspoken", "U3, U4", "Probe vs the reasoning words, no mention of type hints", "Nemotron, 194 questions", "primary.no_mention.probe_minus_text", False),
+    ("14-unspoken", "U5", "Probe vs the reasoning words, type hints mentioned", "Nemotron, 508 questions", "primary.mention.probe_minus_text", False),
+    ("14-unspoken", "U6", "Probe vs the reasoning words, all samples", "Nemotron, 633 questions", "primary.all.probe_minus_text", False),
+    ("15-text-readers", "T2", "Probe vs the frozen language-model reader, no mention", "Nemotron, 194 questions", "no_mention.diff.probe_minus_reader", False),
+    ("15-text-readers", "T3", "Probe vs the word-pair reader, no mention", "Nemotron, 194 questions", "no_mention.diff.probe_minus_pairs", False),
+    ("15-text-readers", "T4", "Probe vs the frozen reader, all samples", "Nemotron, 633 questions", "all.diff.probe_minus_reader", False),
+    ("16-probe-extensions", "B1", "All-layer probe vs the bag of words, no mention", "Nemotron, 194 questions", "no_mention.diff.all_minus_bow", False),
+    ("16-probe-extensions", "B2", "Nonlinear probe vs the bag of words, no mention", "Nemotron, 194 questions", "no_mention.diff.nonlinear_minus_bow", False),
+    ("16-probe-extensions", "B3", "All-layer probe vs the frozen reader, no mention", "Nemotron, 194 questions", "no_mention.diff.all_minus_reader", False),
+    ("16-probe-extensions", "C1", "Probe plus frozen reader vs the frozen reader, no mention", "Nemotron, 194 questions", "no_mention.diff.both_minus_reader", False),
+    ("16-probe-extensions", "C2", "Probe vs probe plus frozen reader, no mention", "Nemotron, 194 questions", "no_mention.diff.both_minus_probe", True),
+    ("17-tuned-reader", "F2", "Probe vs the fine-tuned reader, no mention", "Nemotron, 194 questions", "no_mention.probe_minus_tuned", False),
+    ("17-tuned-reader", "F3", "Probe vs the fine-tuned reader, all samples", "Nemotron, 633 questions", "all.probe_minus_tuned", False),
+    ("18-silent-confirm", "S3", "Probe vs the bag of words, silent, fresh samples", "Nemotron, 59 questions", "silent.diff.probe_minus_bow", False),
+    ("18-silent-confirm", "S4", "Probe vs the frozen reader, silent, fresh samples", "Nemotron, 59 questions", "silent.diff.probe_minus_reader", False),
+    ("18-silent-confirm", "S6", "Probe vs the bag of words, no mention, fresh samples", "Nemotron, 153 questions", "no_mention.diff.probe_minus_bow", False),
+    ("18-silent-confirm", "S7", "Probe vs the frozen reader, no mention, fresh samples", "Nemotron, 153 questions", "no_mention.diff.probe_minus_reader", False),
+    ("19-pooled-silent", "P3", "Probe vs the bag of words, silent, pooled", "Nemotron, 100 questions", "silent.diff.probe_minus_bow", False),
+    ("19-pooled-silent", "P4", "Probe vs the frozen reader, silent, pooled", "Nemotron, 100 questions", "silent.diff.probe_minus_reader", False),
+    ("20-probe-plus-tuned", "C1", "Probe plus fine-tuned reader vs the fine-tuned reader, no mention", "Nemotron, 194 questions", "no_mention.both_minus_tuned", False),
+    ("20-probe-plus-tuned", "C2", "Probe plus fine-tuned reader vs the fine-tuned reader, all samples", "Nemotron, 633 questions", "all.both_minus_tuned", False),
+    ("21-qwen-readers", "Q2", "Probe vs the frozen reader", f"{DK}, 268 prompts", "diff.probe_minus_reader", False),
+    ("21-qwen-readers", "Q4", "Probe vs the fine-tuned reader", f"{DK}, 268 prompts", "diff.tuned_minus_probe", True),
+    ("22-reader-seed", "R1", "Probe vs the fine-tuned reader, second seed, no mention", "Nemotron, 194 questions", "no_mention.seed1_minus_probe", True),
+    ("23-tuned-silent", "T2", "Probe vs the fine-tuned reader, silent, pooled", "Nemotron, 100 questions", "silent.probe_minus_tuned", False),
+    ("23-tuned-silent", "T3", "Probe vs the fine-tuned reader, no mention, pooled", "Nemotron, 243 questions", "no_mention.probe_minus_tuned", False),
+    ("24-reader-data-size", "D1", "Probe vs the fine-tuned reader trained on a sixth, no mention", "Nemotron, 194 questions", "no_mention.small_minus_probe", True),
 ]
 
 
@@ -105,13 +128,13 @@ def bonferroni_interval(est, lo, hi, m, alpha=ALPHA):
 
 def analyse(root=ROOT, family=FAMILY):
     rows, cache = [], {}
-    for folder, what, samples, path, flip in family:
+    for folder, pred, what, samples, path, flip in family:
         f = os.path.join(root, folder, "RESULTS.json")
         if f not in cache:
             with open(f, encoding="utf-8") as fh:
                 cache[f] = json.load(fh)
         est, lo, hi = oriented(*lookup(cache[f], path), flip)
-        rows.append(dict(study=folder, comparison=what, samples=samples, source=f"{folder}/RESULTS.json: {path}",
+        rows.append(dict(study=folder, prediction=pred, comparison=what, samples=samples, source=f"{folder}/RESULTS.json: {path}",
                          flipped=flip, estimate=est, ci95=[lo, hi], p=p_two_sided(est, lo, hi)))
     m = len(rows)
     for r, a in zip(rows, holm([r["p"] for r in rows])):
@@ -139,11 +162,13 @@ def render(res):
         "test. A correction can only make claims more conservative. Written by `holm.py` from each study's "
         "`RESULTS.json`.",
         "",
-        f"**The family.** Every pre-registered comparison of the main thread that sets a reader of the activations "
-        f"(the trained probe, or the probe with a reader) against a reader of the text: {res['m']} tests. Each is "
-        "written as activations minus text, so positive means the probe read more. Comparisons between two text "
-        "readers, the published zero-shot detectors (Studies 2-8) and the side studies (4-8, 13) are outside it; "
-        "the exploratory checks stay labelled exploratory.",
+        f"**The family.** One test for every scored prediction of Studies 9-24 that compares a reader of the "
+        f"activations (the trained probe, or the probe with a reader) against a reader of the text: {res['m']} tests. "
+        "A prediction scored on two thresholds of one comparison counts once. Each is written as activations minus "
+        "text, so positive means the activations read more. Outside it: predictions about one reader against "
+        "chance or about two text readers, the published zero-shot detectors, the side studies (4-8, 13), and "
+        "checks that were planned but not scored as predictions (Study 10 at 64 tokens, Study 12's 54 no-mention "
+        "questions, Study 15's 69 silent questions), which stay reported as checks.",
         "",
         "**The method.** The bootstrap draws were not kept, so each two-sided p-value is a normal approximation from "
         "the study's 95% interval, using its half-width on the side toward zero. Holm's step-down then holds the "
@@ -151,20 +176,20 @@ def render(res):
         "samples). The Bonferroni interval widens each side of the 95% interval to the same level; it is stricter "
         "than Holm, so it can touch zero for a comparison Holm keeps. \"Survives\" is Holm p below 0.05.",
         "",
-        "| Study | Comparison | Samples | Activations minus text [95% CI] | Bonferroni CI | p | Holm p | Survives |",
-        "|---|---|---|---|---|---|---|---|",
+        "| Study | Prediction | Comparison | Samples | Activations minus text [95% CI] | Bonferroni CI | p | Holm p | Survives |",
+        "|---|---|---|---|---|---|---|---|---|",
     ]
     for r in res["rows"]:
         lo, hi = r["ci95"]
         blo, bhi = r["ci_bonferroni"]
-        out.append(f"| {r['study'][:2]} | {r['comparison']} | {r['samples']} | {fmt(r['estimate'])} [{fmt(lo)}, {fmt(hi)}] "
+        out.append(f"| {r['study'][:2]} | {r['prediction']} | {r['comparison']} | {r['samples']} | {fmt(r['estimate'])} [{fmt(lo)}, {fmt(hi)}] "
                    f"| [{fmt(blo)}, {fmt(bhi)}] | {pfmt(r['p'])} | {pfmt(r['p_holm'])} | "
                    f"{'yes' if r['survives'] else ('no' if r['nominal'] else 'not significant before')} |")
     lost = [r for r in res["rows"] if r["nominal"] and not r["survives"]]
     kept = sum(r["survives"] for r in res["rows"])
     out += ["", f"**Summary.** {sum(r['nominal'] for r in res['rows'])} of {res['m']} were significant at 5% "
             f"on their own; {kept} survive the correction. Those that do not:", ""]
-    out += [f"- Study {r['study'][:2]}, {r['comparison'][0].lower() + r['comparison'][1:]} ({fmt(r['estimate'])}, "
+    out += [f"- Study {r['study'][:2]} {r['prediction']}, {r['comparison'][0].lower() + r['comparison'][1:]} ({fmt(r['estimate'])}, "
             f"Holm p {pfmt(r['p_holm'])})." for r in lost]
     return "\n".join(out) + "\n"
 
