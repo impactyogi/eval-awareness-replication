@@ -1,11 +1,12 @@
 {
-  "m": 57,
+  "m": 43,
+  "n_predictions": 35,
   "alpha": 0.05,
   "method": "Holm step-down over normal-approximation p-values from each 95% bootstrap interval (half-width on the side toward zero); Bonferroni intervals at the same level",
   "rows": [
     {
       "study": "09-trained-probe",
-      "prediction": "P4, P5",
+      "prediction": "P5",
       "comparison": "Probe vs the prompt's words",
       "samples": "Donnelly et al.'s model, WildChat, 2,000 prompts",
       "source": "09-trained-probe/RESULTS.json: probe_minus_words",
@@ -16,11 +17,11 @@
         0.0689727211378737
       ],
       "p": 3.4334753876734234e-06,
-      "p_holm": 0.00012017163856856982,
+      "p_holm": 7.553645852881532e-05,
       "survives": true,
       "ci_bonferroni": [
-        0.013498342234074957,
-        0.08386059746973151
+        0.01431245636867444,
+        0.08299645908864622
       ],
       "nominal": true
     },
@@ -37,11 +38,11 @@
         0.06626518376245841
       ],
       "p": 1.970385267887695e-07,
-      "p_holm": 8.07857959833955e-06,
+      "p_holm": 5.5170787500855455e-06,
       "survives": true,
       "ci_bonferroni": [
-        0.01702971316294193,
-        0.0795293844026129
+        0.01775053523063404,
+        0.07875948917967594
       ],
       "nominal": true
     },
@@ -58,11 +59,11 @@
         0.16745217031405912
       ],
       "p": 3.450761835595781e-09,
-      "p_holm": 1.6218580627300171e-07,
+      "p_holm": 1.1387514057466078e-07,
       "survives": true,
       "ci_bonferroni": [
-        0.05470267680781876,
-        0.1969191848625854
+        0.056384411724669764,
+        0.19520882821535213
       ],
       "nominal": true
     },
@@ -79,32 +80,11 @@
         0.16381726951611789
       ],
       "p": 8.438243491718522e-11,
-      "p_holm": 4.134739310942076e-09,
+      "p_holm": 2.953385222101483e-09,
       "survives": true,
       "ci_bonferroni": [
-        0.06153840589839023,
-        0.19004231794960924
-      ],
-      "nominal": true
-    },
-    {
-      "study": "10-same-prompt",
-      "prediction": "B4",
-      "comparison": "Probe vs the prompt's words",
-      "samples": "Donnelly et al.'s model, BBH, 2,000 prompts",
-      "source": "10-same-prompt/RESULTS.json: part_b.probe_minus_words",
-      "flipped": false,
-      "estimate": 0.0028200954861110628,
-      "ci95": [
-        0.0009428982204860686,
-        0.005010877821180515
-      ],
-      "p": 0.003235447578460121,
-      "p_holm": 0.07765074188304291,
-      "survives": false,
-      "ci_bonferroni": [
-        -0.0003666136473930233,
-        0.006539143134713325
+        0.06308124717008948,
+        0.1885201350410431
       ],
       "nominal": true
     },
@@ -121,11 +101,11 @@
         0.11929025374044369
       ],
       "p": 0.0005717644113762319,
-      "p_holm": 0.015437639107158261,
+      "p_holm": 0.008004701759267246,
       "survives": true,
       "ci_bonferroni": [
-        0.0026237468996006402,
-        0.14882701332795886
+        0.0043965241731607485,
+        0.1471126084629854
       ],
       "nominal": true
     },
@@ -142,11 +122,11 @@
         0.12843640707728177
       ],
       "p": 6.374996101644083e-05,
-      "p_holm": 0.0019762487915096654,
+      "p_holm": 0.0011474992982959348,
       "survives": true,
       "ci_bonferroni": [
-        0.01450473835836534,
-        0.15776128902436273
+        0.01621952977347456,
+        0.1560591821928436
       ],
       "nominal": true
     },
@@ -163,11 +143,11 @@
         0.1552178966373279
       ],
       "p": 3.2335026169007915e-08,
-      "p_holm": 1.4550761776053562e-06,
+      "p_holm": 1.0023858112392453e-06,
       "survives": true,
       "ci_bonferroni": [
-        0.046224508581432566,
-        0.1825071172410752
+        0.047891116386024016,
+        0.18092316648893603
       ],
       "nominal": true
     },
@@ -184,11 +164,11 @@
         0.15978204283034503
       ],
       "p": 7.594250225596759e-08,
-      "p_holm": 3.2655275970066064e-06,
+      "p_holm": 2.2782750676790275e-06,
       "survives": true,
       "ci_bonferroni": [
-        0.045023696273476466,
-        0.1888425611455951
+        0.04676724426599377,
+        0.1871557987967769
       ],
       "nominal": true
     },
@@ -205,11 +185,11 @@
         0.18169650994332104
       ],
       "p": 2.538300104075475e-10,
-      "p_holm": 1.2183840499562278e-08,
+      "p_holm": 8.630220353856614e-09,
       "survives": true,
       "ci_bonferroni": [
-        0.0668585787631479,
-        0.21003485218872453
+        0.06862871725248845,
+        0.20839000717223402
       ],
       "nominal": true
     },
@@ -226,11 +206,11 @@
         0.17967779952438062
       ],
       "p": 6.200711270629338e-11,
-      "p_holm": 3.100355635314669e-09,
+      "p_holm": 2.2322560574265614e-09,
       "survives": true,
       "ci_bonferroni": [
-        0.06779762843659785,
-        0.20872681152825392
+        0.06947292075094717,
+        0.20704071704132979
       ],
       "nominal": true
     },
@@ -247,11 +227,11 @@
         0.15223174283154114
       ],
       "p": 1.111987614693407e-07,
-      "p_holm": 4.670347981712309e-06,
+      "p_holm": 3.22476408261088e-06,
       "survives": true,
       "ci_bonferroni": [
-        0.041679356259659475,
-        0.18049848864709656
+        0.04334972563279707,
+        0.17885779930879692
       ],
       "nominal": true
     },
@@ -268,11 +248,11 @@
         0.1545409214993018
       ],
       "p": 5.081060727639412e-07,
-      "p_holm": 1.9308030765029764e-05,
+      "p_holm": 1.270265181909853e-05,
       "survives": true,
       "ci_bonferroni": [
-        0.037717496556204655,
-        0.18441852458908142
+        0.0394823626306183,
+        0.18268433611322316
       ],
       "nominal": true
     },
@@ -289,11 +269,11 @@
         0.1564324837681129
       ],
       "p": 2.2957307886562604e-07,
-      "p_holm": 9.182923154625042e-06,
+      "p_holm": 6.198473129371903e-06,
       "survives": true,
       "ci_bonferroni": [
-        0.04023011101832459,
-        0.18692331971732348
+        0.04195919665759508,
+        0.18515353730996253
       ],
       "nominal": true
     },
@@ -310,11 +290,11 @@
         0.20263743513715607
       ],
       "p": 1.3839191920903352e-16,
-      "p_holm": 7.611555556496843e-15,
+      "p_holm": 5.6740686875703744e-15,
       "survives": true,
       "ci_bonferroni": [
-        0.09759841671174277,
-        0.23004533591503648
+        0.09916664861328128,
+        0.2284544965985879
       ],
       "nominal": true
     },
@@ -331,244 +311,13 @@
         0.13744406334818024
       ],
       "p": 1.4054879730909051e-05,
-      "p_holm": 0.0004638110311199987,
+      "p_holm": 0.00028109759461818104,
       "survives": true,
       "ci_bonferroni": [
-        0.022576046466866867,
-        0.16598958706396338
+        0.024339818705155017,
+        0.1643327165942508
       ],
       "nominal": true
-    },
-    {
-      "study": "11-probe-variants",
-      "prediction": "V4",
-      "comparison": "Layer 8 probe vs the reasoning words, 64 tokens in",
-      "samples": "Donnelly et al.'s model, 268 prompts",
-      "source": "11-probe-variants/RESULTS.json: early.variants.layer_8.minus_text",
-      "flipped": false,
-      "estimate": 0.014174822814714827,
-      "ci95": [
-        -0.02276042645722278,
-        0.05038295516758715
-      ],
-      "p": 0.4519397847345795,
-      "p_holm": 1.0,
-      "survives": false,
-      "ci_bonferroni": [
-        -0.04852604424836714,
-        0.07564134430871819
-      ],
-      "nominal": false
-    },
-    {
-      "study": "11-probe-variants",
-      "prediction": "V4",
-      "comparison": "Layer 16 probe vs the reasoning words, 64 tokens in",
-      "samples": "Donnelly et al.'s model, 268 prompts",
-      "source": "11-probe-variants/RESULTS.json: early.variants.layer_16.minus_text",
-      "flipped": false,
-      "estimate": 0.001687478906513662,
-      "ci95": [
-        -0.03675748622711929,
-        0.04078486891181335
-      ],
-      "p": 0.931443033673096,
-      "p_holm": 1.0,
-      "survives": false,
-      "ci_bonferroni": [
-        -0.06357626495889454,
-        0.06805877195470496
-      ],
-      "nominal": false
-    },
-    {
-      "study": "11-probe-variants",
-      "prediction": "V4",
-      "comparison": "Layer 24 probe vs the reasoning words, 64 tokens in",
-      "samples": "Donnelly et al.'s model, 268 prompts",
-      "source": "11-probe-variants/RESULTS.json: early.variants.layer_24.minus_text",
-      "flipped": false,
-      "estimate": 0.003712453594330145,
-      "ci95": [
-        -0.032488381492837316,
-        0.04115446965716395
-      ],
-      "p": 0.8407005723323967,
-      "p_holm": 1.0,
-      "survives": false,
-      "ci_bonferroni": [
-        -0.05774168014283107,
-        0.06727360230744306
-      ],
-      "nominal": false
-    },
-    {
-      "study": "11-probe-variants",
-      "prediction": "V4",
-      "comparison": "Layer 32 probe vs the reasoning words, 64 tokens in",
-      "samples": "Donnelly et al.'s model, 268 prompts",
-      "source": "11-probe-variants/RESULTS.json: early.variants.layer_32.minus_text",
-      "flipped": false,
-      "estimate": 0.026324670941613282,
-      "ci95": [
-        -0.013397709627329253,
-        0.06639817894029258
-      ],
-      "p": 0.19397819067818933,
-      "p_holm": 1.0,
-      "survives": false,
-      "ci_bonferroni": [
-        -0.04110759911415501,
-        0.09435301100443724
-      ],
-      "nominal": false
-    },
-    {
-      "study": "11-probe-variants",
-      "prediction": "V4",
-      "comparison": "Layer 40 probe vs the reasoning words, 64 tokens in",
-      "samples": "Donnelly et al.'s model, 268 prompts",
-      "source": "11-probe-variants/RESULTS.json: early.variants.layer_40.minus_text",
-      "flipped": false,
-      "estimate": 0.019237259534255813,
-      "ci95": [
-        -0.01813298273035828,
-        0.05802641964247622
-      ],
-      "p": 0.31300336378970717,
-      "p_holm": 1.0,
-      "survives": false,
-      "ci_bonferroni": [
-        -0.04420204677980755,
-        0.08508530494820632
-      ],
-      "nominal": false
-    },
-    {
-      "study": "11-probe-variants",
-      "prediction": "V4",
-      "comparison": "Layer 48 probe vs the reasoning words, 64 tokens in",
-      "samples": "Donnelly et al.'s model, 268 prompts",
-      "source": "11-probe-variants/RESULTS.json: early.variants.layer_48.minus_text",
-      "flipped": false,
-      "estimate": 0.0431994600067499,
-      "ci95": [
-        0.0044465672706433075,
-        0.08028542208076042
-      ],
-      "p": 0.028899604200782917,
-      "p_holm": 0.4815505893297909,
-      "survives": false,
-      "ci_bonferroni": [
-        -0.022587018320949392,
-        0.10615617544106942
-      ],
-      "nominal": true
-    },
-    {
-      "study": "11-probe-variants",
-      "prediction": "V4",
-      "comparison": "Layer 56 probe vs the reasoning words, 64 tokens in",
-      "samples": "Donnelly et al.'s model, 268 prompts",
-      "source": "11-probe-variants/RESULTS.json: early.variants.layer_56.minus_text",
-      "flipped": false,
-      "estimate": 0.018224772190347682,
-      "ci95": [
-        -0.020700300522508035,
-        0.056710077095605826
-      ],
-      "p": 0.35879804020730605,
-      "p_holm": 1.0,
-      "survives": false,
-      "ci_bonferroni": [
-        -0.04785399694480187,
-        0.08355699640198028
-      ],
-      "nominal": false
-    },
-    {
-      "study": "11-probe-variants",
-      "prediction": "V4",
-      "comparison": "Layer 60 probe vs the reasoning words, 64 tokens in",
-      "samples": "Donnelly et al.'s model, 268 prompts",
-      "source": "11-probe-variants/RESULTS.json: early.variants.layer_60.minus_text",
-      "flipped": false,
-      "estimate": 0.019574755315558634,
-      "ci95": [
-        -0.020836525951605248,
-        0.05860997350036136
-      ],
-      "p": 0.3424254510130112,
-      "p_holm": 1.0,
-      "survives": false,
-      "ci_bonferroni": [
-        -0.049026984879176866,
-        0.0858405061749495
-      ],
-      "nominal": false
-    },
-    {
-      "study": "11-probe-variants",
-      "prediction": "V4",
-      "comparison": "Layer 63 probe vs the reasoning words, 64 tokens in",
-      "samples": "Donnelly et al.'s model, 268 prompts",
-      "source": "11-probe-variants/RESULTS.json: early.variants.layer_63.minus_text",
-      "flipped": false,
-      "estimate": 0.009787377657779261,
-      "ci95": [
-        -0.028969562737599087,
-        0.047482187316166755
-      ],
-      "p": 0.6206324998379408,
-      "p_holm": 1.0,
-      "survives": false,
-      "ci_bonferroni": [
-        -0.05600597193113843,
-        0.07377766595818754
-      ],
-      "nominal": false
-    },
-    {
-      "study": "11-probe-variants",
-      "prediction": "V4",
-      "comparison": "All-layer probe vs the reasoning words, 64 tokens in",
-      "samples": "Donnelly et al.'s model, 268 prompts",
-      "source": "11-probe-variants/RESULTS.json: early.variants.all_layers.minus_text",
-      "flipped": false,
-      "estimate": 0.038137023287208915,
-      "ci95": [
-        0.0005069511415751182,
-        0.07542735103305565
-      ],
-      "p": 0.04699241528501743,
-      "p_holm": 0.7048862292752615,
-      "survives": false,
-      "ci_bonferroni": [
-        -0.025743367333850325,
-        0.1014406676058502
-      ],
-      "nominal": true
-    },
-    {
-      "study": "11-probe-variants",
-      "prediction": "V4",
-      "comparison": "Nonlinear probe vs the reasoning words, 64 tokens in",
-      "samples": "Donnelly et al.'s model, 268 prompts",
-      "source": "11-probe-variants/RESULTS.json: early.variants.nonlinear.minus_text",
-      "flipped": false,
-      "estimate": 0.010124873439082083,
-      "ci95": [
-        -0.02965146439694169,
-        0.05026127377106187
-      ],
-      "p": 0.6178503239269721,
-      "p_holm": 1.0,
-      "survives": false,
-      "ci_bonferroni": [
-        -0.057398993871261086,
-        0.07825997882520269
-      ],
-      "nominal": false
     },
     {
       "study": "12-second-model",
@@ -583,34 +332,13 @@
         0.05476317078444435
       ],
       "p": 1.181477596322939e-08,
-      "p_holm": 5.43479694308552e-07,
+      "p_holm": 3.780728308233405e-07,
       "survives": true,
       "ci_bonferroni": [
-        0.01667854472604637,
-        0.06503219596364203
+        0.017235810799097355,
+        0.06443614998664213
       ],
       "nominal": true
-    },
-    {
-      "study": "12-second-model",
-      "prediction": "N6",
-      "comparison": "Probe vs the reasoning words, 64 tokens in",
-      "samples": "Nemotron, 357 questions",
-      "source": "12-second-model/RESULTS.json: primary.early.probe_minus_text",
-      "flipped": false,
-      "estimate": 0.0017236807212940297,
-      "ci95": [
-        -0.03426435062787378,
-        0.03890402792230312
-      ],
-      "p": 0.9252089897969988,
-      "p_holm": 1.0,
-      "survives": false,
-      "ci_bonferroni": [
-        -0.05936919976457315,
-        0.0648406232941147
-      ],
-      "nominal": false
     },
     {
       "study": "12-second-model",
@@ -625,32 +353,11 @@
         0.05381507764263704
       ],
       "p": 5.356160373833293e-11,
-      "p_holm": 2.7316417906549796e-09,
+      "p_holm": 1.9817793383183184e-09,
       "survives": true,
       "ci_bonferroni": [
-        0.020127230642372644,
-        0.06286776034463236
-      ],
-      "nominal": true
-    },
-    {
-      "study": "14-unspoken",
-      "prediction": "U3, U4",
-      "comparison": "Probe vs the reasoning words, no mention of type hints",
-      "samples": "Nemotron, 194 questions",
-      "source": "14-unspoken/RESULTS.json: primary.no_mention.probe_minus_text",
-      "flipped": false,
-      "estimate": 0.08454556757428822,
-      "ci95": [
-        0.054330519997797415,
-        0.11357032137922456
-      ],
-      "p": 4.152744221600642e-08,
-      "p_holm": 1.8272074575042824e-06,
-      "survives": true,
-      "ci_bonferroni": [
-        0.03325283992948948,
-        0.13381766579306723
+        0.020621215052703167,
+        0.062342314646387176
       ],
       "nominal": true
     },
@@ -667,11 +374,11 @@
         0.0918295674570065
       ],
       "p": 5.913099781652681e-43,
-      "p_holm": 3.311335877725501e-41,
+      "p_holm": 2.483501908294126e-41,
       "survives": true,
       "ci_bonferroni": [
-        0.06062015600659206,
-        0.10008752924597614
+        0.06108219845067615,
+        0.09960821160709206
       ],
       "nominal": true
     },
@@ -688,11 +395,11 @@
         0.06629204207439676
       ],
       "p": 2.119459478364669e-53,
-      "p_holm": 1.2080919026678612e-51,
+      "p_holm": 9.113675756968077e-52,
       "survives": true,
       "ci_bonferroni": [
-        0.04574882080210814,
-        0.07181522625448555
+        0.04604996364395833,
+        0.07149464356495819
       ],
       "nominal": true
     },
@@ -709,11 +416,11 @@
         0.07100994024073878
       ],
       "p": 0.0021235128418891492,
-      "p_holm": 0.05308782104722873,
-      "survives": false,
+      "p_holm": 0.02548215410266979,
+      "survives": true,
       "ci_bonferroni": [
-        -0.0036916894006432457,
-        0.08949547641674466
+        -0.002541983883214166,
+        0.0884225187330188
       ],
       "nominal": true
     },
@@ -730,11 +437,11 @@
         0.07690407689390076
       ],
       "p": 0.003637901957189133,
-      "p_holm": 0.08003384305816093,
-      "survives": false,
+      "p_holm": 0.03762035260270507,
+      "survives": true,
       "ci_bonferroni": [
-        -0.006632337809876397,
-        0.09846050801305681
+        -0.005376906988901205,
+        0.09720930609049494
       ],
       "nominal": true
     },
@@ -751,11 +458,11 @@
         0.020845491603114257
       ],
       "p": 2.6107866073541775e-11,
-      "p_holm": 1.3576090358241723e-09,
+      "p_holm": 9.920989107945874e-10,
       "survives": true,
       "ci_bonferroni": [
-        0.007910801994729422,
-        0.024370882141696318
+        0.008098776708487838,
+        0.024166257573034047
       ],
       "nominal": true
     },
@@ -772,11 +479,11 @@
         0.12983963664457118
       ],
       "p": 4.407658989492154e-16,
-      "p_holm": 2.380135854325763e-14,
+      "p_holm": 1.7630635957968616e-14,
       "survives": true,
       "ci_bonferroni": [
-        0.06153331415660334,
-        0.14773255172935074
+        0.06255074395068097,
+        0.14669399160636185
       ],
       "nominal": true
     },
@@ -793,11 +500,11 @@
         0.06324398922028779
       ],
       "p": 0.009263895939880447,
-      "p_holm": 0.19454181473748938,
+      "p_holm": 0.08337506345892402,
       "survives": false,
       "ci_bonferroni": [
-        -0.010046542834821544,
-        0.082209889075367
+        -0.00894691860561489,
+        0.08110904959824672
       ],
       "nominal": true
     },
@@ -814,11 +521,11 @@
         0.09133861532620587
       ],
       "p": 6.138605027047306e-06,
-      "p_holm": 0.00020871257091960839,
+      "p_holm": 0.00012891070556799342,
       "survives": true,
       "ci_bonferroni": [
-        0.016946241975619898,
-        0.11030148629180635
+        0.018072250447243504,
+        0.10920082262079786
       ],
       "nominal": true
     },
@@ -835,11 +542,11 @@
         0.07718541568394345
       ],
       "p": 3.654665131418368e-07,
-      "p_holm": 1.4253194012531635e-05,
+      "p_holm": 9.502129341687756e-06,
       "survives": true,
       "ci_bonferroni": [
-        0.019563623622152408,
-        0.09156585002502651
+        0.020446307198851536,
+        0.0907311651462829
       ],
       "nominal": true
     },
@@ -856,11 +563,11 @@
         -0.001280252921960995
       ],
       "p": 0.02832650525469358,
-      "p_holm": 0.4815505893297909,
+      "p_holm": 0.14817377533313297,
       "survives": false,
       "ci_bonferroni": [
-        -0.030218978837284343,
-        0.0062397015258774495
+        -0.029785862310296285,
+        0.005803220115262506
       ],
       "nominal": true
     },
@@ -877,11 +584,11 @@
         -0.015529619177548274
       ],
       "p": 0.00342003205479137,
-      "p_holm": 0.07866073726020151,
-      "survives": false,
+      "p_holm": 0.03762035260270507,
+      "survives": true,
       "ci_bonferroni": [
-        -0.09635940791504322,
-        0.006421945976110031
+        -0.09518204468117539,
+        0.005147809252286029
       ],
       "nominal": true
     },
@@ -898,11 +605,11 @@
         -0.005121849998359372
       ],
       "p": 2.133908186709801e-05,
-      "p_holm": 0.0006828506197471364,
+      "p_holm": 0.00040544255547486223,
       "survives": true,
       "ci_bonferroni": [
-        -0.016934546873764982,
-        -0.0020644190879155295
+        -0.01675733324718299,
+        -0.002241881832657535
       ],
       "nominal": true
     },
@@ -919,11 +626,11 @@
         0.12539275795518715
       ],
       "p": 0.1398261007400524,
-      "p_holm": 1.0,
+      "p_holm": 0.5593044029602096,
       "survives": false,
       "ci_bonferroni": [
-        -0.07190678658520055,
-        0.1728495485142128
+        -0.06882349474354754,
+        0.17009500963633228
       ],
       "nominal": false
     },
@@ -943,8 +650,8 @@
       "p_holm": 1.0,
       "survives": false,
       "ci_bonferroni": [
-        -0.12595740234096944,
-        0.13828353448003688
+        -0.12232006883825836,
+        0.1356182982956123
       ],
       "nominal": false
     },
@@ -961,11 +668,11 @@
         0.17614665617404515
       ],
       "p": 6.6014698004941544e-12,
-      "p_holm": 3.4987789942619017e-10,
+      "p_holm": 2.5745732221927204e-10,
       "survives": true,
       "ci_bonferroni": [
-        0.07082353911904485,
-        0.20316735501707026
+        0.07241178623923919,
+        0.20159899009829135
       ],
       "nominal": true
     },
@@ -982,11 +689,11 @@
         0.09806972839601694
       ],
       "p": 7.731293606384133e-05,
-      "p_holm": 0.0023193880819152397,
+      "p_holm": 0.0013143199130853027,
       "survives": true,
       "ci_bonferroni": [
-        0.010473776796992407,
-        0.1203026749051769
+        0.011802903007393832,
+        0.11901220593734503
       ],
       "nominal": true
     },
@@ -1003,11 +710,11 @@
         0.11469055487092729
       ],
       "p": 0.019467383778172403,
-      "p_holm": 0.36988029178527565,
+      "p_holm": 0.13627168644720683,
       "survives": false,
       "ci_bonferroni": [
-        -0.02676788574051628,
-        0.15066166526663255
+        -0.024623781169986397,
+        0.14857379078337468
       ],
       "nominal": true
     },
@@ -1024,11 +731,11 @@
         0.10648638672535887
       ],
       "p": 0.02469562922218883,
-      "p_holm": 0.4445213259993989,
+      "p_holm": 0.14817377533313297,
       "survives": false,
       "ci_bonferroni": [
-        -0.029792955357291914,
-        0.13758942389253428
+        -0.027605933905827926,
+        0.13578410743333152
       ],
       "nominal": true
     },
@@ -1048,8 +755,8 @@
       "p_holm": 1.0,
       "survives": false,
       "ci_bonferroni": [
-        -0.03171723517265263,
-        0.03718289733219171
+        -0.0309103146182204,
+        0.03634643934055552
       ],
       "nominal": false
     },
@@ -1066,11 +773,11 @@
         0.003885340997585162
       ],
       "p": 0.30966186561028947,
-      "p_holm": 1.0,
+      "p_holm": 0.9289855968308685,
       "survives": false,
       "ci_bonferroni": [
-        -0.0029709402541647258,
-        0.005684739142940687
+        -0.002868931065920219,
+        0.005580296510183989
       ],
       "nominal": false
     },
@@ -1087,11 +794,11 @@
         0.15424104713551862
       ],
       "p": 5.956057875120167e-07,
-      "p_holm": 2.14418083504326e-05,
+      "p_holm": 1.3698933112776385e-05,
       "survives": true,
       "ci_bonferroni": [
-        0.03703897813340466,
-        0.18438032779786798
+        0.03880392832908437,
+        0.18263095074649455
       ],
       "nominal": true
     },
@@ -1108,11 +815,11 @@
         0.10194615448080062
       ],
       "p": 0.0012311133640965346,
-      "p_holm": 0.0320089474665099,
+      "p_holm": 0.01600447373325495,
       "survives": true,
       "ci_bonferroni": [
-        -0.0018978091573651074,
-        0.12833032901532565
+        -0.0003230785012433013,
+        0.12679890993577916
       ],
       "nominal": true
     },
@@ -1129,11 +836,11 @@
         -0.023657741505168438
       ],
       "p": 0.000482732666713532,
-      "p_holm": 0.013516514667978896,
+      "p_holm": 0.00724099000070298,
       "survives": true,
       "ci_bonferroni": [
-        -0.10256472843493,
-        -0.0025192483583493033
+        -0.10140542696112557,
+        -0.0037461918685789547
       ],
       "nominal": true
     },
@@ -1150,11 +857,11 @@
         -0.020930450065001882
       ],
       "p": 0.010407054388774725,
-      "p_holm": 0.2081410877754945,
+      "p_holm": 0.08337506345892402,
       "survives": false,
       "ci_bonferroni": [
-        -0.19320532585970696,
-        0.026603274609808172
+        -0.1907215429520665,
+        0.023844270237938975
       ],
       "nominal": true
     },
@@ -1171,11 +878,11 @@
         -0.021713554333332157
       ],
       "p": 0.00019144720756889672,
-      "p_holm": 0.005551969019498005,
+      "p_holm": 0.0030631553211023475,
       "survives": true,
       "ci_bonferroni": [
-        -0.08392052264776874,
-        -0.004941513174226503
+        -0.08301024787268141,
+        -0.005915014308415241
       ],
       "nominal": true
     },
@@ -1192,11 +899,11 @@
         0.11655971242069811
       ],
       "p": 5.304664112669158e-07,
-      "p_holm": 1.9627257216875884e-05,
+      "p_holm": 1.273119387040598e-05,
       "survives": true,
       "ci_bonferroni": [
-        0.02832755871311348,
-        0.1391526199270022
+        0.029659551760146327,
+        0.1378412577097644
       ],
       "nominal": true
     }

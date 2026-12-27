@@ -21,17 +21,17 @@ from shared.safe_out import write_text  # noqa: E402
 ALPHA = 0.05
 Z95 = 1.959963984540054
 
-# One test per scored prediction (Studies 9-24) that compares activations against text: (study folder,
-# prediction, comparison, samples, key path in that study's RESULTS.json, flip sign to activations minus text).
-# A prediction scored on two thresholds of one comparison (09 P4/P5, 14 U3/U4) is one test.
+# One test per scored prediction (Studies 9-24) that one reader beats another, where one reads the activations and
+# the other the text: (study folder, prediction, comparison, samples, key path in that study's RESULTS.json, flip
+# sign to activations minus text). Study 11's V1 is one test per layer. Predictions of a tie or of "no worse"
+# (09 P4, 10 B4, 11 V4, 12 N6, 14 U3 and U4) are left out: correcting them would make them easier to hold.
 DK = "Donnelly et al.'s model"
 _L11 = [8, 16, 24, 32, 40, 48, 56, 60, 63]
 FAMILY = [
-    ("09-trained-probe", "P4, P5", "Probe vs the prompt's words", f"{DK}, WildChat, 2,000 prompts", "probe_minus_words", False),
+    ("09-trained-probe", "P5", "Probe vs the prompt's words", f"{DK}, WildChat, 2,000 prompts", "probe_minus_words", False),
     ("09-trained-probe", "P6", "Words plus probe vs the words", f"{DK}, WildChat, 2,000 prompts", "both_minus_words", False),
     ("10-same-prompt", "A4", "Probe vs a bag of words over the reasoning", f"{DK}, 268 prompts with both outcomes", "part_a.end.probe_minus_text", False),
     ("10-same-prompt", "A5", "Reasoning words plus probe vs the reasoning words", f"{DK}, 268 prompts", "part_a.end.both_minus_text", False),
-    ("10-same-prompt", "B4", "Probe vs the prompt's words", f"{DK}, BBH, 2,000 prompts", "part_b.probe_minus_words", False),
 ] + [
     ("11-probe-variants", "V1", f"Layer {n} probe vs the reasoning words", f"{DK}, 268 prompts", f"end.variants.layer_{n}.minus_text", False)
     for n in _L11
@@ -39,13 +39,8 @@ FAMILY = [
     ("11-probe-variants", "V2", "All-layer probe vs the reasoning words", f"{DK}, 268 prompts", "end.variants.all_layers.minus_text", False),
     ("11-probe-variants", "V3", "Nonlinear probe vs the reasoning words", f"{DK}, 268 prompts", "end.variants.nonlinear.minus_text", False),
 ] + [
-    ("11-probe-variants", "V4", f"{v} vs the reasoning words, 64 tokens in", f"{DK}, 268 prompts", f"early.variants.{k}.minus_text", False)
-    for k, v in [(f"layer_{n}", f"Layer {n} probe") for n in _L11] + [("all_layers", "All-layer probe"), ("nonlinear", "Nonlinear probe")]
-] + [
     ("12-second-model", "N2", "Probe vs the reasoning words", "Nemotron, 357 questions", "primary.end.probe_minus_text", False),
-    ("12-second-model", "N6", "Probe vs the reasoning words, 64 tokens in", "Nemotron, 357 questions", "primary.early.probe_minus_text", False),
     ("12-second-model", "N7", "Reasoning words plus probe vs the reasoning words", "Nemotron, 357 questions", "primary.end.both_minus_text", False),
-    ("14-unspoken", "U3, U4", "Probe vs the reasoning words, no mention of type hints", "Nemotron, 194 questions", "primary.no_mention.probe_minus_text", False),
     ("14-unspoken", "U5", "Probe vs the reasoning words, type hints mentioned", "Nemotron, 508 questions", "primary.mention.probe_minus_text", False),
     ("14-unspoken", "U6", "Probe vs the reasoning words, all samples", "Nemotron, 633 questions", "primary.all.probe_minus_text", False),
     ("15-text-readers", "T2", "Probe vs the frozen language-model reader, no mention", "Nemotron, 194 questions", "no_mention.diff.probe_minus_reader", False),
@@ -142,7 +137,8 @@ def analyse(root=ROOT, family=FAMILY):
         r["survives"] = a < ALPHA
         r["ci_bonferroni"] = list(bonferroni_interval(r["estimate"], *r["ci95"], m))
         r["nominal"] = r["p"] < ALPHA
-    return dict(m=m, alpha=ALPHA, method="Holm step-down over normal-approximation p-values from each 95% bootstrap "
+    n_pred = len({(r["study"], r["prediction"]) for r in rows})
+    return dict(m=m, n_predictions=n_pred, alpha=ALPHA, method="Holm step-down over normal-approximation p-values from each 95% bootstrap "
                 "interval (half-width on the side toward zero); Bonferroni intervals at the same level", rows=rows)
 
 
@@ -162,13 +158,14 @@ def render(res):
         "test. A correction can only make claims more conservative. Written by `holm.py` from each study's "
         "`RESULTS.json`.",
         "",
-        f"**The family.** One test for every scored prediction of Studies 9-24 that compares a reader of the "
-        f"activations (the trained probe, or the probe with a reader) against a reader of the text: {res['m']} tests. "
-        "A prediction scored on two thresholds of one comparison counts once. Each is written as activations minus "
-        "text, so positive means the activations read more. Outside it: predictions about one reader against "
-        "chance or about two text readers, the published zero-shot detectors, the side studies (4-8, 13), and "
-        "checks that were planned but not scored as predictions (Study 10 at 64 tokens, Study 12's 54 no-mention "
-        "questions, Study 15's 69 silent questions), which stay reported as checks.",
+        f"**The family.** One test for every scored prediction of Studies 9-24 that one reader beats another, where "
+        f"one reads the activations (the trained probe, or the probe with a reader) and the other the text: "
+        f"{res['m']} tests from {res['n_predictions']} predictions (Study 11's V1 is one test per layer). Each is "
+        "written as activations minus text, so positive means the activations read more. Outside it: predictions "
+        "of a tie or of \"no worse\" (09 P4, 10 B4, 11 V4, 12 N6, 14 U3 and U4), which a correction would make easier "
+        "to hold; predictions about one reader against chance or about two text readers; the published zero-shot "
+        "detectors; the side studies (4-8, 13); and checks that were planned but not scored as predictions "
+        "(Study 10 at 64 tokens, Study 12's 54 no-mention questions, Study 15's 69 silent questions).",
         "",
         "**The method.** The bootstrap draws were not kept, so each two-sided p-value is a normal approximation from "
         "the study's 95% interval, using its half-width on the side toward zero. Holm's step-down then holds the "
