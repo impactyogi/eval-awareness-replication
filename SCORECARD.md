@@ -8,7 +8,7 @@ predictions that one reader of the activations or the text beats the other keeps
 significant on their own. It drops all three leads on silent reasoning (19 P3 and P4, and the fine-tuned reader's
 lead behind 23 T2), so once corrected no reader is shown to beat another there, and 16 B2 and C2. Predictions of a
 tie or of "no worse" are outside it, as a correction would make them easier to hold, except 14 U3 and U4, whose
-failed tie is now stated as a lead (it survives). The p-values are approximations from the intervals; rows
+failed tie is now stated as a lead (it survives). Outside Study 11 the p-values are approximations from the intervals; rows
 near the line are marked borderline there, and each claim they support has a clear repeat except 21 Q4. The verdicts below stay as pre-registered. The Day 1 pilot (`01-pilot`) was a calibration run and is not counted. A prediction with two
 separately scored parts (e.g. base and fine-tuned model) counts as two.
 
@@ -207,4 +207,5 @@ Donnelly et al.'s model. Run on the 100 silent questions (Study 23), the fine-tu
 (0.687 against 0.598, both trained on the same rows), as I forecast, so the probe's lead on silent reasoning held only
 against readers of the text that were not fine-tuned. Corrected for the number of comparisons
 (`25-multiple-comparisons`), neither lead on silent reasoning survives, the probe's over the frozen readers
-(Study 19) nor the fine-tuned reader's over the probe (Study 23); the leads on no-mention reasoning survive.
+(Study 19) nor the fine-tuned reader's over the probe (Study 23); the probe's leads over the text readers and the fine-tuned reader's over the probe on no-mention
+reasoning survive, except 16 B2 and C2.

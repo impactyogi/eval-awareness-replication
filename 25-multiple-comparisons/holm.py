@@ -4,8 +4,9 @@ Reads each comparison's estimate and 95% bootstrap interval from the studies' ow
 so no number is copied by hand. Every comparison is written as activations minus text: positive means
 the probe (or the probe with a reader) read more than the reader of the text.
 
-The bootstrap draws were not kept, so each two-sided p-value comes from a normal approximation to the
-interval, using its half-width on the side toward zero: SE = |estimate - bound| / 1.96. The Holm step-down
+Study 11 stored a bootstrap p-value for each of its comparisons (one-sided, doubled here to two-sided); the other
+studies kept only the interval, so their two-sided p-value comes from a normal approximation to it, using its
+half-width on the side toward zero: SE = |estimate - bound| / 1.96. The Holm step-down
 then controls the chance of any false claim across the family at 5%, under any dependence between
 the tests (several share the same samples). Bonferroni intervals at the same level are given beside them.
 
@@ -77,12 +78,20 @@ FAMILY = [
 
 
 def lookup(d, path):
+    parent = None
     for k in path.split("."):
-        d = d[k]
+        parent, d = d, d[k]
     est, lo, hi = (float(x) for x in d)
     if not lo <= est <= hi:
         raise ValueError(f"{path}: estimate outside its interval")
-    return est, lo, hi
+    return (est, lo, hi), parent
+
+
+def stored_p(parent, est):
+    """Study 11 stores a one-sided bootstrap p that the probe does not beat the text; doubled, it is two-sided."""
+    if isinstance(parent, dict) and "p" in parent and est > 0:
+        return min(1.0, 2 * float(parent["p"]))
+    return None
 
 
 def oriented(est, lo, hi, flip):
@@ -134,14 +143,20 @@ def analyse(root=ROOT, family=FAMILY):
         if f not in cache:
             with open(f, encoding="utf-8") as fh:
                 cache[f] = json.load(fh)
-        est, lo, hi = oriented(*lookup(cache[f], path), flip)
+        vals, parent = lookup(cache[f], path)
+        est, lo, hi = oriented(*vals, flip)
+        boot = None if flip else stored_p(parent, est)
         rows.append(dict(study=folder, prediction=pred, comparison=what, samples=samples, source=f"{folder}/RESULTS.json: {path}",
-                         flipped=flip, estimate=est, ci95=[lo, hi], p=p_two_sided(est, lo, hi)))
+                         flipped=flip, estimate=est, ci95=[lo, hi],
+                         p=p_two_sided(est, lo, hi) if boot is None else boot,
+                         p_source="approximation" if boot is None else "bootstrap (stored by the study)"))
     m = len(rows)
     for r, a in zip(rows, holm([r["p"] for r in rows])):
         r["p_holm"] = a
         r["survives"] = a < ALPHA
-        r["borderline"] = BORDER[0] <= a < BORDER[1]
+        # Only approximate p-values can be borderline: a stored bootstrap p is at most its true value plus the
+        # draws' resolution, so a verdict it supports can only get stronger with more draws.
+        r["borderline"] = r["p_source"] == "approximation" and BORDER[0] <= a < BORDER[1]
         r["ci_bonferroni"] = list(bonferroni_interval(r["estimate"], *r["ci95"], m))
         r["nominal"] = r["p"] < ALPHA
     n_pred = len({(r["study"], p.strip()) for r in rows for p in r["prediction"].split(",")})
@@ -175,12 +190,16 @@ def render(res):
         "detectors; the side studies (4-8, 13); and checks that were planned but not scored as predictions "
         "(Study 10 at 64 tokens, Study 12's 54 no-mention questions, Study 15's 69 silent questions).",
         "",
-        "**The method.** The bootstrap draws were not kept, so each two-sided p-value is a normal approximation from "
-        "the study's 95% interval, using its half-width on the side toward zero. Holm's step-down then holds the "
+        "**The method.** Study 11 stored a bootstrap p-value for each comparison (one-sided, doubled here to "
+        "two-sided), and these are used; Study 11 had also applied Holm across its own 22 comparisons. The other "
+        "studies kept only the 95% interval, so their two-sided p-value is a normal approximation from it, using its "
+        "half-width on the side toward zero. Holm's step-down then holds the "
         "chance of any false claim across the family at 5%, whatever the dependence between tests (several share "
         "samples). The Bonferroni interval widens each side of the 95% interval to the same level; it is stricter "
         "than Holm, so it can touch zero for a comparison Holm keeps. \"Survives\" is Holm p below 0.05. \"Borderline\" "
-        "marks Holm p between 0.01 and 0.10, where exact bootstrap p-values could change the verdict.",
+        "marks an approximate p-value whose Holm p is between 0.01 and 0.10, where exact bootstrap p-values could change "
+        "the verdict. Study 11's stored p-values sit at the floor its 2,000 draws allow, so their Holm p (0.025) is "
+        "an upper bound.",
         "",
         "| Study | Prediction | Comparison | Samples | Activations minus text [95% CI] | Bonferroni CI | p | Holm p | Survives |",
         "|---|---|---|---|---|---|---|---|---|",

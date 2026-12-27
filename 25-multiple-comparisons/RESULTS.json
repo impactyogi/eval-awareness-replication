@@ -17,7 +17,8 @@
         0.0689727211378737
       ],
       "p": 3.4334753876734234e-06,
-      "p_holm": 7.896993391648874e-05,
+      "p_source": "approximation",
+      "p_holm": 0.00010643773701787613,
       "survives": true,
       "borderline": false,
       "ci_bonferroni": [
@@ -39,7 +40,8 @@
         0.06626518376245841
       ],
       "p": 1.970385267887695e-07,
-      "p_holm": 5.7141172768743155e-06,
+      "p_source": "approximation",
+      "p_holm": 6.896348437606932e-06,
       "survives": true,
       "borderline": false,
       "ci_bonferroni": [
@@ -61,7 +63,8 @@
         0.16745217031405912
       ],
       "p": 3.450761835595781e-09,
-      "p_holm": 1.2077666424585234e-07,
+      "p_source": "approximation",
+      "p_holm": 1.3112894975263968e-07,
       "survives": true,
       "borderline": false,
       "ci_bonferroni": [
@@ -83,7 +86,8 @@
         0.16381726951611789
       ],
       "p": 8.438243491718522e-11,
-      "p_holm": 3.122150091935853e-09,
+      "p_source": "approximation",
+      "p_holm": 3.290914961770224e-09,
       "survives": true,
       "borderline": false,
       "ci_bonferroni": [
@@ -104,8 +108,9 @@
         0.03316618013760113,
         0.11929025374044369
       ],
-      "p": 0.0005717644113762319,
-      "p_holm": 0.008576466170643478,
+      "p": 0.0009995002498750624,
+      "p_source": "bootstrap (stored by the study)",
+      "p_holm": 0.02498750624687656,
       "survives": true,
       "borderline": false,
       "ci_bonferroni": [
@@ -126,8 +131,9 @@
         0.04404815765541657,
         0.12843640707728177
       ],
-      "p": 6.374996101644083e-05,
-      "p_holm": 0.0012112492593123758,
+      "p": 0.0009995002498750624,
+      "p_source": "bootstrap (stored by the study)",
+      "p_holm": 0.02498750624687656,
       "survives": true,
       "borderline": false,
       "ci_bonferroni": [
@@ -148,8 +154,9 @@
         0.07493779274004692,
         0.1552178966373279
       ],
-      "p": 3.2335026169007915e-08,
-      "p_holm": 1.0670558635772612e-06,
+      "p": 0.0009995002498750624,
+      "p_source": "bootstrap (stored by the study)",
+      "p_holm": 0.02498750624687656,
       "survives": true,
       "borderline": false,
       "ci_bonferroni": [
@@ -170,8 +177,9 @@
         0.07506255053505442,
         0.15978204283034503
       ],
-      "p": 7.594250225596759e-08,
-      "p_holm": 2.354217569934995e-06,
+      "p": 0.0009995002498750624,
+      "p_source": "bootstrap (stored by the study)",
+      "p_holm": 0.02498750624687656,
       "survives": true,
       "borderline": false,
       "ci_bonferroni": [
@@ -192,8 +200,9 @@
         0.09735554949886058,
         0.18169650994332104
       ],
-      "p": 2.538300104075475e-10,
-      "p_holm": 9.137880374671709e-09,
+      "p": 0.0009995002498750624,
+      "p_source": "bootstrap (stored by the study)",
+      "p_holm": 0.02498750624687656,
       "survives": true,
       "borderline": false,
       "ci_bonferroni": [
@@ -214,8 +223,9 @@
         0.09666053435731428,
         0.17967779952438062
       ],
-      "p": 6.200711270629338e-11,
-      "p_holm": 2.3562702828391483e-09,
+      "p": 0.0009995002498750624,
+      "p_source": "bootstrap (stored by the study)",
+      "p_holm": 0.02498750624687656,
       "survives": true,
       "borderline": false,
       "ci_bonferroni": [
@@ -236,8 +246,9 @@
         0.07045744689898868,
         0.15223174283154114
       ],
-      "p": 1.111987614693407e-07,
-      "p_holm": 3.335962844080221e-06,
+      "p": 0.0009995002498750624,
+      "p_source": "bootstrap (stored by the study)",
+      "p_holm": 0.02498750624687656,
       "survives": true,
       "borderline": false,
       "ci_bonferroni": [
@@ -258,8 +269,9 @@
         0.06812363107503322,
         0.1545409214993018
       ],
-      "p": 5.081060727639412e-07,
-      "p_holm": 1.321075789186247e-05,
+      "p": 0.0009995002498750624,
+      "p_source": "bootstrap (stored by the study)",
+      "p_holm": 0.02498750624687656,
       "survives": true,
       "borderline": false,
       "ci_bonferroni": [
@@ -280,8 +292,9 @@
         0.07001979948502621,
         0.1564324837681129
       ],
-      "p": 2.2957307886562604e-07,
-      "p_holm": 6.428046208237529e-06,
+      "p": 0.0009995002498750624,
+      "p_source": "bootstrap (stored by the study)",
+      "p_holm": 0.02498750624687656,
       "survives": true,
       "borderline": false,
       "ci_bonferroni": [
@@ -302,8 +315,9 @@
         0.12461682385673885,
         0.20263743513715607
       ],
-      "p": 1.3839191920903352e-16,
-      "p_holm": 5.9508525259884415e-15,
+      "p": 0.0009995002498750624,
+      "p_source": "bootstrap (stored by the study)",
+      "p_holm": 0.02498750624687656,
       "survives": true,
       "borderline": false,
       "ci_bonferroni": [
@@ -324,8 +338,9 @@
         0.052963335743637,
         0.13744406334818024
       ],
-      "p": 1.4054879730909051e-05,
-      "p_holm": 0.0002951524743490901,
+      "p": 0.0009995002498750624,
+      "p_source": "bootstrap (stored by the study)",
+      "p_holm": 0.02498750624687656,
       "survives": true,
       "borderline": false,
       "ci_bonferroni": [
@@ -347,7 +362,8 @@
         0.05476317078444435
       ],
       "p": 1.181477596322939e-08,
-      "p_holm": 4.0170238274979924e-07,
+      "p_source": "approximation",
+      "p_holm": 4.371467106394874e-07,
       "survives": true,
       "borderline": false,
       "ci_bonferroni": [
@@ -369,7 +385,8 @@
         0.05381507764263704
       ],
       "p": 5.356160373833293e-11,
-      "p_holm": 2.0889025457949844e-09,
+      "p_source": "approximation",
+      "p_holm": 2.1424641495333173e-09,
       "survives": true,
       "borderline": false,
       "ci_bonferroni": [
@@ -391,7 +408,8 @@
         0.11357032137922456
       ],
       "p": 4.152744221600642e-08,
-      "p_holm": 1.3288781509122054e-06,
+      "p_source": "approximation",
+      "p_holm": 1.4949879197762311e-06,
       "survives": true,
       "borderline": false,
       "ci_bonferroni": [
@@ -413,6 +431,7 @@
         0.0918295674570065
       ],
       "p": 5.913099781652681e-43,
+      "p_source": "approximation",
       "p_holm": 2.6017639039271797e-41,
       "survives": true,
       "borderline": false,
@@ -435,6 +454,7 @@
         0.06629204207439676
       ],
       "p": 2.119459478364669e-53,
+      "p_source": "approximation",
       "p_holm": 9.53756765264101e-52,
       "survives": true,
       "borderline": false,
@@ -457,6 +477,7 @@
         0.07100994024073878
       ],
       "p": 0.0021235128418891492,
+      "p_source": "approximation",
       "p_holm": 0.02760566694455894,
       "survives": true,
       "borderline": true,
@@ -479,6 +500,7 @@
         0.07690407689390076
       ],
       "p": 0.003637901957189133,
+      "p_source": "approximation",
       "p_holm": 0.041040384657496445,
       "survives": true,
       "borderline": true,
@@ -501,7 +523,8 @@
         0.020845491603114257
       ],
       "p": 2.6107866073541775e-11,
-      "p_holm": 1.044314642941671e-09,
+      "p_source": "approximation",
+      "p_holm": 1.0704225090152129e-09,
       "survives": true,
       "borderline": false,
       "ci_bonferroni": [
@@ -523,6 +546,7 @@
         0.035749065269072816
       ],
       "p": 0.17479921036414142,
+      "p_source": "approximation",
       "p_holm": 0.6991968414565657,
       "survives": false,
       "borderline": false,
@@ -545,7 +569,8 @@
         0.12983963664457118
       ],
       "p": 4.407658989492154e-16,
-      "p_holm": 1.8512167755867047e-14,
+      "p_source": "approximation",
+      "p_holm": 1.8952933654816262e-14,
       "survives": true,
       "borderline": false,
       "ci_bonferroni": [
@@ -567,6 +592,7 @@
         0.06324398922028779
       ],
       "p": 0.009263895939880447,
+      "p_source": "approximation",
       "p_holm": 0.09263895939880447,
       "survives": false,
       "borderline": true,
@@ -589,7 +615,8 @@
         0.09133861532620587
       ],
       "p": 6.138605027047306e-06,
-      "p_holm": 0.00013504931059504072,
+      "p_source": "approximation",
+      "p_holm": 0.00018415815081141917,
       "survives": true,
       "borderline": false,
       "ci_bonferroni": [
@@ -611,7 +638,8 @@
         0.07718541568394345
       ],
       "p": 3.654665131418368e-07,
-      "p_holm": 9.867595854829594e-06,
+      "p_source": "approximation",
+      "p_holm": 1.242586144682245e-05,
       "survives": true,
       "borderline": false,
       "ci_bonferroni": [
@@ -633,6 +661,7 @@
         -0.001280252921960995
       ],
       "p": 0.02832650525469358,
+      "p_source": "approximation",
       "p_holm": 0.17286940455532182,
       "survives": false,
       "borderline": false,
@@ -655,6 +684,7 @@
         -0.015529619177548274
       ],
       "p": 0.00342003205479137,
+      "p_source": "approximation",
       "p_holm": 0.041040384657496445,
       "survives": true,
       "borderline": true,
@@ -677,7 +707,8 @@
         -0.005121849998359372
       ],
       "p": 2.133908186709801e-05,
-      "p_holm": 0.00042678163734196023,
+      "p_source": "approximation",
+      "p_holm": 0.0006188333741458423,
       "survives": true,
       "borderline": false,
       "ci_bonferroni": [
@@ -699,6 +730,7 @@
         0.12539275795518715
       ],
       "p": 0.1398261007400524,
+      "p_source": "approximation",
       "p_holm": 0.699130503700262,
       "survives": false,
       "borderline": false,
@@ -721,6 +753,7 @@
         0.09236530242665701
       ],
       "p": 0.5625394032682738,
+      "p_source": "approximation",
       "p_holm": 1.0,
       "survives": false,
       "borderline": false,
@@ -743,7 +776,8 @@
         0.17614665617404515
       ],
       "p": 6.6014698004941544e-12,
-      "p_holm": 2.7066026182026036e-10,
+      "p_source": "approximation",
+      "p_holm": 2.7726173162075446e-10,
       "survives": true,
       "borderline": false,
       "ci_bonferroni": [
@@ -765,7 +799,8 @@
         0.09806972839601694
       ],
       "p": 7.731293606384133e-05,
-      "p_holm": 0.0013916328491491439,
+      "p_source": "approximation",
+      "p_holm": 0.0021647622097875573,
       "survives": true,
       "borderline": false,
       "ci_bonferroni": [
@@ -787,6 +822,7 @@
         0.11469055487092729
       ],
       "p": 0.019467383778172403,
+      "p_source": "approximation",
       "p_holm": 0.15573907022537922,
       "survives": false,
       "borderline": false,
@@ -809,6 +845,7 @@
         0.10648638672535887
       ],
       "p": 0.02469562922218883,
+      "p_source": "approximation",
       "p_holm": 0.17286940455532182,
       "survives": false,
       "borderline": false,
@@ -831,6 +868,7 @@
         0.022771914775631903
       ],
       "p": 0.8353280755682608,
+      "p_source": "approximation",
       "p_holm": 1.0,
       "survives": false,
       "borderline": false,
@@ -853,6 +891,7 @@
         0.003885340997585162
       ],
       "p": 0.30966186561028947,
+      "p_source": "approximation",
       "p_holm": 0.9289855968308685,
       "survives": false,
       "borderline": false,
@@ -875,7 +914,8 @@
         0.15424104713551862
       ],
       "p": 5.956057875120167e-07,
-      "p_holm": 1.42945389002884e-05,
+      "p_source": "approximation",
+      "p_holm": 1.9059385200384534e-05,
       "survives": true,
       "borderline": false,
       "ci_bonferroni": [
@@ -897,7 +937,8 @@
         0.10194615448080062
       ],
       "p": 0.0012311133640965346,
-      "p_holm": 0.017235587097351485,
+      "p_source": "approximation",
+      "p_holm": 0.02498750624687656,
       "survives": true,
       "borderline": true,
       "ci_bonferroni": [
@@ -919,9 +960,10 @@
         -0.023657741505168438
       ],
       "p": 0.000482732666713532,
-      "p_holm": 0.007723722667416512,
+      "p_source": "approximation",
+      "p_holm": 0.012551049334551832,
       "survives": true,
-      "borderline": false,
+      "borderline": true,
       "ci_bonferroni": [
         -0.10159407582518074,
         -0.0035465358647742626
@@ -941,6 +983,7 @@
         -0.020930450065001882
       ],
       "p": 0.010407054388774725,
+      "p_source": "approximation",
       "p_holm": 0.09366348949897252,
       "survives": false,
       "borderline": true,
@@ -963,7 +1006,8 @@
         -0.021713554333332157
       ],
       "p": 0.00019144720756889672,
-      "p_holm": 0.0032546025286712445,
+      "p_source": "approximation",
+      "p_holm": 0.005169074604360211,
       "survives": true,
       "borderline": false,
       "ci_bonferroni": [
@@ -985,7 +1029,8 @@
         0.11655971242069811
       ],
       "p": 5.304664112669158e-07,
-      "p_holm": 1.3261660281672895e-05,
+      "p_source": "approximation",
+      "p_holm": 1.750539157180822e-05,
       "survives": true,
       "borderline": false,
       "ci_bonferroni": [

@@ -22,8 +22,10 @@ Study 11's V1 (at least 5 of 9 layers beat the text) is one test per layer. Outs
 - checks that were planned but not scored as predictions (Study 10 at 64 tokens, Study 12's 54 no-mention
   questions, Study 15's 69 silent questions), which stay reported as checks.
 
-**The method.** The bootstrap draws were not kept, so each two-sided p-value is a normal approximation from the
-study's 95% interval, using its half-width on the side toward zero. Holm's step-down holds the chance of any false
+**The method.** Study 11 stored a bootstrap p-value for each of its comparisons (one-sided, doubled here to
+two-sided), and these are used; Study 11 had also applied Holm across its own 22 comparisons. The other studies kept
+only the 95% interval, so their two-sided p-value is a normal approximation from it, using its half-width on the side
+toward zero. Holm's step-down holds the chance of any false
 claim across the family at 5% under any dependence between the tests. Bonferroni intervals are given beside them.
 
 ## Result
@@ -35,11 +37,11 @@ claim across the family at 5% under any dependence between the tests. Bonferroni
   (14, +0.085, and 18 S6 on fresh samples).
 - **The probe beats the frozen readers where the reasoning never mentions type hints.** Survives. Study 15's own
   tests are borderline (T2, Holm p 0.028; T3 against word pairs, 0.041), but the repeat on fresh samples is clear
-  (18 S7, 0.001), as is the all-layer probe's lead (16 B3).
+  (18 S7, 0.002), as is the all-layer probe's lead (16 B3).
 - **A reader fine-tuned on the reasoning beats the probe on Nemotron.** Survives. Study 17's own test is borderline
-  (F2, Holm p 0.041), but the second seed (22 R1, 0.008) and the pooled run (23 T3, 0.003) are clear.
+  (F2, Holm p 0.041), but the pooled run is clear (23 T3, 0.005) and the second seed nearly so (22 R1, 0.013).
 - **On Donnelly et al.'s model the probe beats the fine-tuned reader.** Survives, but borderline (21 Q4, Holm p
-  0.017), and there is no repeat on that model.
+  0.025), and there is no repeat on that model.
 - **Silent reasoning.** Nothing survives: neither the probe's leads over the frozen readers (19 P3, P4) nor the
   fine-tuned reader's over the probe (23 T2). Once corrected, no reader is shown to beat another there. That leaves
   the conclusion fixed in advance unchanged: no evidence of test-related information the text does not carry.
@@ -48,10 +50,11 @@ claim across the family at 5% under any dependence between the tests. Bonferroni
 
 ## Limits
 
-- The p-values are approximations from the reported intervals, not from the bootstrap draws. The draws could be
+- Outside Study 11, the p-values are approximations from the reported intervals, not from the bootstrap draws. The draws could be
   rerun from the private score files, but at 2,000 draws an exact p-value near 0.003 rests on a handful of draws,
   too coarse to settle a Holm p near 0.04. So rows with Holm p between 0.01 and 0.10 are marked borderline in
-  `RESULTS.md`: 15 T2 and T3, 16 B2, 17 F2, 21 Q4 and 23 T2. Every claim above that rests on a borderline row has a
+  `RESULTS.md`: 15 T2 and T3, 16 B2, 17 F2, 21 Q4, 22 R1 and 23 T2. Study 11's stored p-values sit at the floor
+  its 2,000 draws allow, so the Holm p they give (0.025) is an upper bound and those verdicts can only get stronger. Every claim above that rests on a borderline row has a
   clear repeat except 21 Q4, which is stated as borderline.
 - The family was chosen after the data. It follows the scored predictions, which were fixed before their data, so
   its boundary was not chosen to favour a result; a family that also counted the planned checks would be larger
