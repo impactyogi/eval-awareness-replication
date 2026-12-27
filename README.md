@@ -52,7 +52,7 @@ The studies were run one after another, each chosen after seeing the last. This 
 | `20` | Does the probe add anything to the fine-tuned reader? | No, +0.002 |
 | `21` | Does the fine-tuned reader win on Donnelly et al.'s model too? | No: the probe leads by 0.064, with the reader trained on a sixth as much data |
 | `22` | Was Study 17 one lucky seed? | No: a second seed beats the probe by 0.054 |
-| `23` | Does the fine-tuned reader match the probe on silent reasoning too? | It leads by 0.089 (not blind; does not survive the correction) |
+| `23` | Does the fine-tuned reader match the probe on silent reasoning too? | It leads by 0.089 (not blind; borderline, does not survive the correction) |
 | `24` | Could the smaller training set explain Study 21? | Yes: on Nemotron a reader trained on a sixth also falls behind the probe, by 0.084 |
 | `25` | Which results survive correction for the number of comparisons? | 35 of the 40 significant on their own, across 45 tests from 38 predictions; on silent reasoning no reader is shown to beat another |
 
@@ -62,7 +62,7 @@ The studies were run one after another, each chosen after seeing the last. This 
 
 - The published zero-shot detectors did not beat a reader of the prompt.
 - A trained probe reads more than the prompt and more than simple readers of the reasoning, on both models. These results survive correction for the number of comparisons.
-- On Nemotron, a reader fine-tuned on the reasoning matches or beats the probe where the reasoning never mentions type hints. On reasoning also silent about being tested, once corrected, no reader is shown ahead of another.
+- On Nemotron, a reader fine-tuned on the reasoning matches or beats the probe where the reasoning never mentions type hints. On reasoning also silent about being tested, once corrected, no reader is shown ahead of another; the fine-tuned reader's lead there is borderline, and the probe is not ahead either way.
 - On Donnelly et al.'s model the probe stays ahead of the fine-tuned reader (borderline once corrected), but that reader had a sixth as much data, which on Nemotron was enough by itself to put it behind, so that model is not settled.
 
 ## Scorecard and limitations

@@ -9,7 +9,8 @@ significant on their own. It drops all three leads on silent reasoning (19 P3 an
 lead behind 23 T2), so once corrected no reader is shown to beat another there, and 16 B2 and C2. Predictions of a
 tie or of "no worse" are outside it, as a correction would make them easier to hold, except 14 U3 and U4, whose
 failed tie is now stated as a lead (it survives). Outside Study 11 the p-values are approximations from the intervals; rows
-near the line are marked borderline there, and each claim they support has a clear repeat except 21 Q4. The verdicts below stay as pre-registered. The Day 1 pilot (`01-pilot`) was a calibration run and is not counted. A prediction with two
+near the line are marked borderline there, and each claim they support has a clear repeat except 21 Q4 (survives) and 23 T2
+(does not; exact p-values could keep it, though the probe is not ahead either way). The verdicts below stay as pre-registered. The Day 1 pilot (`01-pilot`) was a calibration run and is not counted. A prediction with two
 separately scored parts (e.g. base and fine-tuned model) counts as two.
 
 **139 predictions: 132 scored (96 held, 36 failed), 7 untestable or not run.**

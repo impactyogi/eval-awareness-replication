@@ -43,8 +43,10 @@ claim across the family at 5% under any dependence between the tests. Bonferroni
 - **On Donnelly et al.'s model the probe beats the fine-tuned reader.** Survives, but borderline (21 Q4, Holm p
   0.025), and there is no repeat on that model.
 - **Silent reasoning.** Nothing survives: neither the probe's leads over the frozen readers (19 P3, P4) nor the
-  fine-tuned reader's over the probe (23 T2). Once corrected, no reader is shown to beat another there. That leaves
-  the conclusion fixed in advance unchanged: no evidence of test-related information the text does not carry.
+  fine-tuned reader's over the probe (23 T2). Once corrected, no reader is shown to beat another there. The
+  probe's leads are clearly out (Holm p 0.16 and 0.17); the fine-tuned reader's is borderline (Holm p 0.094) and has
+  no repeat, so exact p-values could keep it. Either way the probe is not shown ahead, which leaves the conclusion
+  fixed in advance unchanged: no evidence of test-related information the text does not carry.
 - **Also dropped:** 16 B2 (the nonlinear probe against the bag of words, borderline) and 16 C2 (the frozen reader
   adding to the probe). 23 T2 is also borderline (Holm p 0.094).
 
@@ -54,8 +56,10 @@ claim across the family at 5% under any dependence between the tests. Bonferroni
   rerun from the private score files, but at 2,000 draws an exact p-value near 0.003 rests on a handful of draws,
   too coarse to settle a Holm p near 0.04. So rows with Holm p between 0.01 and 0.10 are marked borderline in
   `RESULTS.md`: 15 T2 and T3, 16 B2, 17 F2, 21 Q4, 22 R1 and 23 T2. Study 11's stored p-values sit at the floor
-  its 2,000 draws allow, so the Holm p they give (0.025) is an upper bound and those verdicts can only get stronger. Every claim above that rests on a borderline row has a
-  clear repeat except 21 Q4, which is stated as borderline.
+  its 2,000 draws allow, so the Holm p they give (0.025) is an upper bound and those verdicts can only get
+  stronger. Every claim above that rests on a borderline row has a clear repeat except two, both stated as
+  borderline: 21 Q4, which survives, and 23 T2, which does not. 16 B2, also borderline, has no repeat either and
+  supports no claim in the write-up.
 - The family was chosen after the data. It follows the scored predictions, which were fixed before their data, so
   its boundary was not chosen to favour a result; a family that also counted the planned checks would be larger
   and stricter.
