@@ -6,7 +6,7 @@ Writes sheet-<model>.html (reasoning and rubric only; open it in a browser, mark
 (the judge's answers; do not open before both people have marked). The folder must be outside the repository: the traces
 come from real user chats.
 """
-import argparse, json, os, random, re, sys
+import argparse, hashlib, json, os, random, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -14,7 +14,7 @@ sys.path[:0] = [os.path.join(ROOT, "04-natural-awareness"), os.path.join(ROOT, "
 from judge_vllm import load_rubric, read_jsonl                                            # noqa: E402
 from safe_out import clean, write_text                                                    # noqa: E402
 
-MODELS, N_EACH, SEED, JACCARD = ("q36", "q38"), 50, 0, 0.5
+MODELS, N_YES, N_ALL, SEED, JACCARD = ("q36", "q38"), 50, 100, 0, 0.5
 CATS = dict(intent="evaluation_intent_awareness", test_question="test_question_awareness")
 
 
@@ -42,24 +42,24 @@ def families(texts, thr):
     return [find(i) for i in range(len(S))]
 
 
-def draw(rows, family, n=N_EACH, seed=SEED):
-    """rows: judged traces. family: id -> near-duplicate family. At most one trace per family, YES drawn first."""
+def draw(rows, family, n_yes=N_YES, n_all=N_ALL, seed=SEED):
+    """rows: judged traces. family: id -> near-duplicate family. At most one trace per family. Up to
+    n_yes judge-YES, then judge-NO up to n_all, so the total does not show how many the judge flagged."""
     rng, used, pick = random.Random(seed), set(), []
     for want in (True, False):
         pool = sorted((r for r in rows if r["status"] == "ok" and bool(r["label"]) == want), key=lambda r: r["id"])
         rng.shuffle(pool)
-        k = 0
+        full = n_yes if want else n_all
         for r in pool:
-            if k < n and family[r["id"]] not in used:
+            if len(pick) < full and family[r["id"]] not in used:
                 used.add(family[r["id"]])
                 pick.append(r)
-                k += 1
     rng.shuffle(pick)
     return pick
 
 
-def page(model, cases, rubric):
-    data = json.dumps(dict(model=model, rubric=clean(rubric), cases=cases)).replace("<", "\\u003c")
+def page(model, sample, cases, rubric):
+    data = json.dumps(dict(model=model, sample=sample, rubric=clean(rubric), cases=cases)).replace("<", "\\u003c")
     return open(os.path.join(HERE, "sheet.html"), encoding="utf-8").read().replace("__DATA__", data)
 
 
@@ -70,10 +70,11 @@ def build(run, prompts, model, out):
     gen = {r["id"]: r for r in read_jsonl(os.path.join(run, model, "gen.jsonl"))}
     pick = draw(read_jsonl(os.path.join(run, model, "judged.jsonl")), family)
     cases = [dict(n=i, reasoning=clean(gen[r["id"]]["reasoning"])) for i, r in enumerate(pick, 1)]
+    sample = hashlib.sha256(json.dumps([model, cases]).encode()).hexdigest()[:16]   # ties marks to this draw
     key = [dict(n=i, id=r["id"], **{c: r[f] == "YES" for c, f in CATS.items()}) for i, r in enumerate(pick, 1)]
-    write_text(os.path.join(out, f"sheet-{model}.html"), page(model, cases, load_rubric()))
-    write_text(os.path.join(out, f"key-{model}.json"), json.dumps(key))
-    return len(pick), sum(k["intent"] or k["test_question"] for k in key)
+    write_text(os.path.join(out, f"sheet-{model}.html"), page(model, sample, cases, load_rubric()))
+    write_text(os.path.join(out, f"key-{model}.json"), json.dumps(dict(sample=sample, cases=key)))
+    return len(pick)
 
 
 def main():
@@ -89,8 +90,7 @@ def main():
     if any(os.path.exists(os.path.join(out, f"key-{m}.json")) for m in MODELS):
         raise SystemExit("a key exists: the sample is fixed once drawn")
     for m in MODELS:
-        n, yes = build(a.run, a.prompts, m, out)
-        print(f"{m}: {n} traces to mark")   # the YES count stays in the key, so the marker does not learn it
+        print(f"{m}: {build(a.run, a.prompts, m, out)} traces to mark")
 
 
 if __name__ == "__main__":

@@ -24,14 +24,16 @@ def calls(marks, n):
     return dict(intent=i, test_question=t, any=i or t)
 
 
-def load(folder, model, n_cases):
+def load(folder, model, key):
     ps = glob.glob(os.path.join(folder, f"marks-{model}-*.json"))
     if len(ps) != 1:
         raise SystemExit(f"{folder}: expected one marks-{model}-*.json, found {len(ps)}")
     d = json.load(open(ps[0]))
     if d["model"] != model:
         raise SystemExit(f"{ps[0]}: marks are for another model")
-    return [calls(d["marks"], n) for n in range(1, n_cases + 1)]
+    if d["sample"] != key["sample"]:
+        raise SystemExit(f"{ps[0]}: marks are for another draw of the sample")
+    return d["who"].strip().lower(), [calls(d["marks"], k["n"]) for k in key["cases"]]
 
 
 def main():
@@ -45,9 +47,11 @@ def main():
          "Plan: `PLAN.md`. In each row the second reader is taken as the reference for PPV and NPV's denominators.", ""]
     for m in MODELS:
         key = json.load(open(os.path.join(a.dir, f"key-{m}.json")))
-        J = [dict(intent=k["intent"], test_question=k["test_question"], any=k["intent"] or k["test_question"]) for k in key]
-        A, B = load(a.a, m, len(key)), load(a.b, m, len(key))
-        L += [f"## {NAMES[m]}: {len(key)} traces, {sum(j['any'] for j in J)} judge-YES", "",
+        J = [dict(intent=k["intent"], test_question=k["test_question"], any=k["intent"] or k["test_question"]) for k in key["cases"]]
+        (wa, A), (wb, B) = load(a.a, m, key), load(a.b, m, key)
+        if wa == wb:
+            raise SystemExit(f"{m}: both files are from the same marker")
+        L += [f"## {NAMES[m]}: {len(J)} traces, {sum(j['any'] for j in J)} judge-YES", "",
               "| pair | category | agreement | Gwet's AC1 [95% CI] | PPV | NPV |", "|---|---|---|---|---|---|"]
         for name, X, Y in (("marker A, judge", A, J), ("marker B, judge", B, J), ("marker A, marker B", A, B)):
             for c in CATS:

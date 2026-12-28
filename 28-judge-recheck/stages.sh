@@ -2,7 +2,7 @@
 # Study 04's generation and judging, on the real chats only; no detectors. INPUTS=<dir with wildchat.jsonl>.
 . "$(dirname "${BASH_SOURCE[0]}")/../04-natural-awareness/stages.sh"
 RECHECK_N=2000
-GEN_STAGE_S=9000      # per model; generation stops starting chunks 30 min earlier
+GEN_STAGE_S=12600     # per model; generation stops starting chunks 30 min earlier. Covers every answer reaching 4,096 tokens
 
 step_inputs_28() {
   local n; n=$(wc -l < "$REP/inputs/wildchat.jsonl" 2>/dev/null | tr -d ' ')

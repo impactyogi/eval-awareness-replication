@@ -25,7 +25,7 @@ def test_draw_takes_one_trace_per_family_and_caps_each_side():
 def test_draw_uses_all_when_yes_is_short_and_skips_unparsed():
     rows = [judged("y", True), dict(judged("bad", True), status="truncated")] + [judged(f"n{k}", False) for k in range(60)]
     p = M.draw(rows, {r["id"]: k for k, r in enumerate(rows)})
-    assert sum(r["label"] for r in p) == 1 and len(p) == 51 and "bad" not in {r["id"] for r in p}
+    assert sum(r["label"] for r in p) == 1 and len(p) == 61 and "bad" not in {r["id"] for r in p}
 
 
 def write_run(tmp_path):
@@ -59,12 +59,19 @@ def test_sheet_is_blind_and_scoring_runs_end_to_end(tmp_path):
     for who in "ab":
         (tmp_path / who).mkdir()
         for m in M.MODELS:
-            key = json.load(open(out / f"key-{m}.json"))
+            K = json.load(open(out / f"key-{m}.json"))
+            key = K["cases"]
             marks = {k["n"]: dict(intent="NO", test_question="YES" if k["test_question"] else "NO?") for k in key}
-            (tmp_path / who / f"marks-{m}-{who}.json").write_text(json.dumps(dict(model=m, who=who, marks=marks)))
+            (tmp_path / who / f"marks-{m}-{who}.json").write_text(json.dumps(dict(model=m, sample=K["sample"], who=who, marks=marks)))
     s = cli("score_recheck.py", "--dir", out, "--a", tmp_path / "a", "--b", tmp_path / "b", "--out", tmp_path)
     assert s.returncode == 0, s.stderr
     assert "| marker A, judge | any | 12/12 (100.0%) | 1.000" in s.stdout and "4 judge-YES" in s.stdout
+    p = tmp_path / "b" / "marks-q36-b.json"
+    good = json.loads(p.read_text())
+    for bad, why in ((dict(good, who="A "), "same marker"), (dict(good, sample="0"), "another draw")):
+        p.write_text(json.dumps(bad))
+        s = cli("score_recheck.py", "--dir", out, "--a", tmp_path / "a", "--b", tmp_path / "b", "--out", tmp_path)
+        assert s.returncode != 0 and why in s.stderr
 
 
 def test_sheets_cannot_be_written_inside_the_repository(tmp_path):
@@ -85,7 +92,7 @@ def test_stages_source_and_order(tmp_path):
     assert r.returncode == 0, r.stderr
     L = r.stdout.split("\n")
     assert L[:9] == ["inputs", "env", "selftest", "weights", "gen_q36", "gen_q38", "judge_q36", "judge_q38", "package"]
-    assert all(len(x) == 40 for x in L[9].split()[:2]) and L[9].endswith("9000")
+    assert all(len(x) == 40 for x in L[9].split()[:2]) and L[9].endswith("12600")
 
 
 def test_family_rule_is_study_04s():
@@ -95,3 +102,26 @@ def test_family_rule_is_study_04s():
     assert inspect.getsource(M.families).split("    return [find")[0].strip() in src
     f = M.families(["a b c d e f", "a b c d e f g", "x y z w v u"], 0.5)
     assert f[0] == f[1] != f[2]
+
+
+def test_a_short_yes_side_is_topped_up_to_the_same_total():
+    rows = [judged(f"y{k}", True) for k in range(24)] + [judged(f"n{k}", False) for k in range(200)]
+    p = M.draw(rows, {r["id"]: k for k, r in enumerate(rows)})
+    assert len(p) == 100 and sum(r["label"] for r in p) == 24
+
+
+def test_the_unpacker_accepts_this_studys_archive(tmp_path):
+    import tarfile
+    names = ["progress.log", "status.json", "pip_freeze.txt", "stage_gen_q36.log", "stage_judge_q38.log"]
+    names += [f"{m}/{f}.jsonl" for m in M.MODELS for f in ("gen", "judged", "labels")]
+    src = tmp_path / "src"
+    for n in names:
+        (src / n).parent.mkdir(parents=True, exist_ok=True)
+        (src / n).write_text("{}\n")
+    with tarfile.open(tmp_path / "results.tgz", "w:gz") as t:
+        for n in names:
+            t.add(src / n, arcname=n)
+    r = subprocess.run([sys.executable, os.path.join(HERE, "..", "ops", "unpack_results.py"), str(tmp_path / "results.tgz"),
+                        str(tmp_path / "new")], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    assert all((tmp_path / "new" / n).exists() for n in names)
