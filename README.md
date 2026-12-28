@@ -85,6 +85,8 @@ The studies were run one after another, each chosen after seeing the last. This 
 - A trained probe reads more than the prompt and more than simple readers of the reasoning, on both models. These results survive correction for the number of comparisons.
 - On Nemotron, a reader fine-tuned on the reasoning matches or beats the probe where the reasoning never mentions type hints. On reasoning also silent about being tested, once corrected, no reader is shown ahead of another; the fine-tuned reader's lead there is borderline, and the probe is not ahead either way.
 - On Donnelly et al.'s model the probe stays ahead of the fine-tuned reader (borderline once corrected), but that reader had a sixth as much data, which on Nemotron was enough by itself to put it behind, and at matched sizes it gained more from extra data there than on Nemotron (Study 27), so the smaller training set is the likelier reason; that model is not settled without more answers.
+- **For audits without the weights.** On Nemotron, a reader that saw only the visible reasoning beat the probe on the model's activations (0.797 against 0.750, Studies 17 and 22). So where a model's reasoning is visible, an evaluator without access to the weights can do as well as a white-box probe at this task. On Donnelly et al.'s model it did not, trained on a sixth of the data, and on silent reasoning neither is shown ahead (Study 25).
+- **For anyone building a detector.** [`baseline-check/`](baseline-check/README.md) runs this comparison on your own data: give it the reasoning, labels, prompts and your detector's scores, and it reports your detector beside readers of the text, within prompts, with intervals.
 
 ## Scorecard and limitations
 
@@ -137,6 +139,7 @@ One folder per study phase, in the order they ran. Each has a README, its pre-re
 | `SCORECARD.md`, `CORRECTIONS.md` | Every prediction's verdict; a methods note on a fitting bug found and fixed during the project | Part 6 "Limitations" |
 | `shared/` | Modules used by several phases: prompts, lens loading, metrics, safe output | |
 | `corrections/` | The refit after the solver correction: every analysis whose data still exist, with the old and the exact fit side by side | |
+| `baseline-check/` | A check anyone can run on their own detector: within prompts, the detector beside a bag of words and a frozen language-model reader of the text, with paired intervals. Reproduces Study 10's numbers exactly | |
 | `ops/` | Running unattended on a rented GPU: launcher, in-pod watchdog, spend cap, monitor, locks, CPU rehearsals | |
 | `STUDY.md` | Hypotheses and pre-registered predictions for the pilot and the full run | |
 
