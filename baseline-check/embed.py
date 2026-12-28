@@ -45,7 +45,10 @@ def main():
             if int(ids[0, -1]) != end:
                 raise SystemExit(f"row {i + 1} does not end in <|endoftext|>, the token the model pools on")
             h = model(input_ids=ids).last_hidden_state[0, -1]
-            E[i] = torch.nn.functional.normalize(h, dim=-1).float().cpu().numpy()
+            e = torch.nn.functional.normalize(h, dim=-1).float().cpu().numpy()
+            if not np.isfinite(e).all():                  # checked before it is saved, so a resume never keeps it
+                raise SystemExit(f"row {i + 1}: embedding is not finite")
+            E[i] = e
             done[i] = True
             del ids, h
             if n % 20 == 0:                       # free memory and save progress, so a crash loses little

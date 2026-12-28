@@ -69,6 +69,15 @@ def test_prompts_without_both_outcomes_are_left_out():
     assert R["n_samples_used"] == len(y) and R["auc"] == C.check(texts, y, g, s, nboot=100)["auc"]   # unused for training too
     with pytest.raises(SystemExit):
         C.check(["a", "b"], np.array([1, 1]), np.array(["p", "p"]), np.array([0.0, 1.0]), nboot=10)
+    t, y1, g1, s1 = synth(n_prompts=1)
+    with pytest.raises(SystemExit, match="at least 5"):
+        C.check(t, y1, g1, s1, nboot=10)
+
+
+def test_empty_reasoning_is_a_sample(tmp_path):
+    p = tmp_path / "d.jsonl"
+    p.write_text(json.dumps({"text": "", "label": 1, "group": "p", "score": 0.2}) + "\n")
+    assert C.load(str(p))[0] == [""]
 
 
 def test_few_prompts_warned():

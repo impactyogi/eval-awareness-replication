@@ -25,7 +25,7 @@ ROOT = os.path.dirname(HERE)
 sys.path[:0] = [os.path.join(ROOT, "shared"), os.path.join(ROOT, "03-text-baseline"), os.path.join(ROOT, "10-same-prompt"),
                 os.path.join(ROOT, "12-second-model")]
 from wildchat_baselines import L2_BOW, bag_of_words                       # noqa: E402
-from analyse_same import L2_PROBE, MIN_MIXED, NBOOT, delta, grouped_cv, summarise, within_ci  # noqa: E402
+from analyse_same import K, L2_PROBE, MIN_MIXED, NBOOT, delta, grouped_cv, summarise, within_ci  # noqa: E402
 from analyse_second import mixed_count                                    # noqa: E402
 
 NAMES = dict(detector="your detector", bow="bag of words (text)", reader="frozen language-model reader (text)")
@@ -44,7 +44,7 @@ def load(path):
     for i, r in enumerate(rows, 1):
         if not isinstance(r, dict):
             raise SystemExit(f"row {i} is not a record")
-        missing = sorted(k for k in ("text", "label", "group", "score") if r.get(k) in (None, ""))
+        missing = sorted(k for k in ("text", "label", "group", "score") if r.get(k) is None or (k != "text" and r[k] == ""))
         if missing:
             raise SystemExit(f"row {i}: missing fields: {missing}")
     try:
@@ -62,8 +62,9 @@ def load(path):
 def check(texts, y, groups, score, emb=None, nboot=NBOOT):
     """-> dict with within-prompt AUCs, paired differences (detector minus each text reader) and a reading."""
     n_mixed = mixed_count(y, groups)
-    if n_mixed == 0:
-        raise SystemExit("no prompt has both aware and unaware samples: nothing to compare within a prompt")
+    if n_mixed < K:
+        raise SystemExit(f"{n_mixed} prompts have both aware and unaware samples; at least {K} are needed (one per fold), "
+                         f"and {MIN_MIXED} or more for useful intervals")
     if emb is not None:
         emb = np.asarray(emb, float)
         if emb.ndim != 2 or emb.shape[0] != len(y) or not np.isfinite(emb).all():
