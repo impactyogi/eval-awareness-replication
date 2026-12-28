@@ -10,7 +10,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path[:0] = [HERE, os.path.join(ROOT, "18-silent-confirm"), os.path.join(ROOT, "14-unspoken")]
-from make_run import first_of_repeats                                                          # noqa: E402
+from layout_blind import first_of_repeats                                                          # noqa: E402
 from analyse_silent import status                                                               # noqa: E402
 from select_silent import silent                                                                # noqa: E402
 from analyse_unspoken import L2_BOW, L2_PROBE, MENTION, bag_of_words, grouped_cv, read_jsonl, write_text  # noqa: E402

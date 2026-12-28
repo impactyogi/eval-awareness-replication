@@ -8,7 +8,7 @@ ROOT = os.path.dirname(HERE)
 sys.path[:0] = [HERE, os.path.join(ROOT, "18-silent-confirm", "tests"), os.path.join(ROOT, "18-silent-confirm")]
 import generate_blind as GB   # noqa: E402
 import generate_silent as G   # noqa: E402
-import make_run as MR         # noqa: E402
+import layout_blind as LB     # noqa: E402
 import analyse_blind as A     # noqa: E402
 from test_silent import make_run as make18   # noqa: E402  Study 18's synthetic run
 
@@ -25,7 +25,7 @@ def test_samples_are_new_and_set_only_when_run(monkeypatch):
 
 def fake_tuned(run, out_dir, signal=1.0, seed=1):
     """A fine-tuned reader's out-of-fold scores in the kept order, as tune_reader.py writes them."""
-    subprocess.run([sys.executable, os.path.join(HERE, "make_run.py"), "--run", run, "--out", out_dir], check=True,
+    subprocess.run([sys.executable, os.path.join(HERE, "layout_blind.py"), "--run", run, "--out", out_dir], check=True,
                    capture_output=True)
     meta = json.load(open(os.path.join(out_dir, "unspoken", "meta.json")))
     y = np.array(meta["labels"], float)
@@ -44,7 +44,7 @@ def test_layout_drops_repeats_like_the_analysis(tmp_path):
 
 def test_layout_refuses_the_repository(tmp_path):
     run = make18(str(tmp_path / "run"), n_q=10)
-    r = subprocess.run([sys.executable, os.path.join(HERE, "make_run.py"), "--run", run, "--out", os.path.join(HERE, "x")],
+    r = subprocess.run([sys.executable, os.path.join(HERE, "layout_blind.py"), "--run", run, "--out", os.path.join(HERE, "x")],
                        capture_output=True, text=True)
     assert r.returncode != 0 and "inside the repository" in r.stderr + r.stdout
 

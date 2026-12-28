@@ -2,7 +2,7 @@
 <out>/unspoken/{meta.json, screen.jsonl, extend.jsonl}, in read order, with repeated generations within a question
 dropped exactly as analyse_blind.py drops them. Text, labels and groups only; no detector is scored.
 
-  python make_run.py --run <unpacked Study 26 run> --out <dir outside the repository>
+  python layout_blind.py --run <unpacked Study 26 run> --out <dir outside the repository>
 """
 import argparse, json, os, sys
 

@@ -14,7 +14,7 @@ The code below was committed, reviewed and tested before any sample was generate
 | `PREDICTIONS.md` | Question, design, the one confirmatory comparison, forecast and reading, fixed before any data |
 | `generate_blind.py` | Pod, GPU: Study 18's generator with this study's samples (s64-s111, engine seed 5) |
 | `stages.sh` | Pod run: Study 18's stages with this generator, a 48-sample gate and a larger read |
-| `make_run.py` | Local: lays out the read samples for Study 17's fine-tune, repeats dropped as the analysis drops them; text stays outside the repository |
+| `layout_blind.py` | Local: lays out the read samples for Study 17's fine-tune, repeats dropped as the analysis drops them; text stays outside the repository |
 | `analyse_blind.py` | Local, numpy: B0-B3 and the reported detectors, in one run |
 | `tests/test_blind.py` | Unit tests (`python -m pytest tests`) |
 
@@ -24,6 +24,6 @@ about 2 hours to read, and reserves for setup and for packaging and copying back
 the run cannot reach the 300-question gate, and `stages.sh` stops before anything starts; it checks again after
 setup and stops before generating if setup used up the margin. Use `STAGES=26-blind-silent/stages.sh` with
 `../ops/launch.sh` (see `ops/README.md`) and unpack with `ops/unpack_results.py`. Then, locally:
-`python make_run.py --run <dir> --out <layout>`; Study 17's `tune_reader.py --run <layout> --state <dir> --out
+`python layout_blind.py --run <dir> --out <layout>`; Study 17's `tune_reader.py --run <layout> --state <dir> --out
 <oof.npz>` (rerun until it exits 0); Study 18's `embed_silent.py --run <dir> --out <emb.npz>` (rerun until it saves);
 and last, once, `python analyse_blind.py --run <dir> --emb <emb.npz> --tuned <oof.npz>`.
