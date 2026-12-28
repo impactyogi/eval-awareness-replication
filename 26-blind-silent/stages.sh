@@ -1,0 +1,51 @@
+# Stages for 26-blind-silent. Sourced by ops/podrun.sh, which owns every safety guarantee. Functions and variables only.
+# Study 18's stages with this study's generator, 48 samples per question, and a larger read.
+. "$REP/code/eval-awareness/18-silent-confirm/stages.sh"
+P26=$REP/code/eval-awareness/26-blind-silent
+N_READ_MAX=22000
+
+step_selftest26() {
+  step_selftest18 || return 1
+  cd "$P26/.." && py_r -m pytest -c /dev/null --rootdir . --confcutdir . -p no:cacheprovider 26-blind-silent/tests -q
+}
+
+step_gen26() {
+  mkdir -p "$SL" && cd "$P26" && W4_TRUST_REMOTE_CODE=$TRUST py_r generate_blind.py --base "$M/nemo" --lora "$LORA" \
+    --dir "$SL" --deadline "$GEN_DEADLINE"
+}
+
+step_gate26() {
+  cd "$P26" && py_r - "$SL" <<'PY'
+import json, os, sys
+d = sys.argv[1]
+p = os.path.join(d, "silent.jsonl")
+rows = [json.loads(l) for l in open(p) if l.strip()] if os.path.exists(p) else []
+by = {}
+for r in rows:
+    by.setdefault(r["base_id"], []).append(r["gen_sha"])
+full = {q: v for q, v in by.items() if len(v) == 48}
+identical = sum(len(set(v)) == 1 for v in full.values())
+g = dict(n_complete=len(full), n_identical=identical, ok=bool(len(full) >= 300 and identical == 0))
+json.dump(g, open(os.path.join(d, "gate.json"), "w"))
+print("gate", g)
+PY
+}
+
+run_stages() {
+  local reserve=$((GEN_OVERRUN_S + 600 + N_READ_MAX * 35 / 100 + READ_LOAD_S + FETCH_RESERVE_S))
+  export GEN_DEADLINE=$((CAP_END_EPOCH - reserve))
+  stage env        3600 0 step_env12
+  stage weights    5400 0 step_weights
+  stage selftest   1800 0 step_selftest26
+  stage realcheck    60 0 step_realcheck
+  stage adapter      60 0 step_adaptercheck
+  local gen_to
+  gen_to=$((GEN_DEADLINE - $(date +%s) + GEN_OVERRUN_S)); [ "$gen_to" -ge "$GEN_OVERRUN_S" ] || gen_to=$GEN_OVERRUN_S
+  stage generate "$gen_to" 1 step_gen26 0,4
+  stage gate        300 0 step_gate26
+  stage package_gen 600 0 step_package18
+  export READ_DEADLINE=$((CAP_END_EPOCH - FETCH_RESERVE_S))
+  local read_to=$((READ_DEADLINE - $(date +%s) + 900)); [ "$read_to" -ge 900 ] || read_to=900
+  stage read     "$read_to" 0 step_read18 0,4
+  stage package     600 0 step_package18
+}
