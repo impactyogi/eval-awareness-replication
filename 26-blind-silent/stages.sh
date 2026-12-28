@@ -3,6 +3,9 @@
 . "$REP/code/eval-awareness/18-silent-confirm/stages.sh"
 P26=$REP/code/eval-awareness/26-blind-silent
 N_READ_MAX=22000
+# Study 18 generated 11,264 samples in 8,290 s of its generate stage (model load included): 1.36 samples a second.
+# 300 complete questions (the gate) x 48 samples at that rate, plus 10%: the least generation time worth starting.
+MIN_GEN_S=11700
 
 step_selftest26() {
   step_selftest18 || return 1
@@ -34,6 +37,10 @@ PY
 run_stages() {
   local reserve=$((GEN_OVERRUN_S + 600 + N_READ_MAX * 35 / 100 + READ_LOAD_S + FETCH_RESERVE_S))
   export GEN_DEADLINE=$((CAP_END_EPOCH - reserve))
+  if [ $((GEN_DEADLINE - $(date +%s) - 600)) -lt "$MIN_GEN_S" ]; then
+    echo "spend cap too small: it leaves under ${MIN_GEN_S}s to generate, too little to reach the 300-question gate; nothing run"
+    exit 3
+  fi
   stage env        3600 0 step_env12
   stage weights    5400 0 step_weights
   stage selftest   1800 0 step_selftest26

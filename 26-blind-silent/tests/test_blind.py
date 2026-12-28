@@ -84,6 +84,26 @@ def test_verdicts(d, expect):
     assert not A.verdicts(99, d)["B0"] and A.verdicts(50, None) == dict(B1=False, B2=False, B3=False, B0=False)
 
 
+def _stages(rep, cap_s):
+    os.makedirs(os.path.join(rep, "code"), exist_ok=True)
+    if not os.path.exists(os.path.join(rep, "code", "eval-awareness")):
+        os.symlink(ROOT, os.path.join(rep, "code", "eval-awareness"))
+    script = f"""
+set -e
+REP={rep}; M={rep}/models; CAP_END_EPOCH=$(( $(date +%s) + {cap_s} ))
+. {os.path.join(HERE, "stages.sh")}
+stage() {{ echo "$1:$4"; }}
+run_stages
+echo "gen_s=$(( GEN_DEADLINE - $(date +%s) ))"
+"""
+    return subprocess.run(["bash", "-c", script], capture_output=True, text=True)
+
+
+def test_a_cap_too_small_to_reach_the_gate_runs_nothing(tmp_path):
+    r = _stages(str(tmp_path), 20000)
+    assert r.returncode == 3 and "spend cap too small" in r.stdout and "env:" not in r.stdout
+
+
 def test_stages_order_and_budget(tmp_path):
     rep = str(tmp_path)
     os.makedirs(os.path.join(rep, "code"))
