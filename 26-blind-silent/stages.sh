@@ -6,6 +6,13 @@ N_READ_MAX=22000
 # Study 18 generated 11,264 samples in 8,290 s of its generate stage (model load included): 1.36 samples a second.
 # 300 complete questions (the gate) x 48 samples at that rate, plus 10%: the least generation time worth starting.
 MIN_GEN_S=11700
+# Setup (env, weights, selftest, checks) runs inside the generation window. Study 18's took about 330 s; the first
+# check allows 1800 s, and a second check, after setup, uses the time actually left.
+SETUP_ALLOW_S=1800
+# Packaging and copy-back of about 2.5 GB (feats.npz alone is about 1.8 GB) at about 1 MB/s, plus margin; Study 14
+# used 3600 s for about 1.2 GB. The package stages get 1800 s each.
+FETCH_RESERVE_S=5400
+PACKAGE_S=1800
 
 step_selftest26() {
   step_selftest18 || return 1
@@ -37,7 +44,7 @@ PY
 run_stages() {
   local reserve=$((GEN_OVERRUN_S + 600 + N_READ_MAX * 35 / 100 + READ_LOAD_S + FETCH_RESERVE_S))
   export GEN_DEADLINE=$((CAP_END_EPOCH - reserve))
-  if [ $((GEN_DEADLINE - $(date +%s) - 600)) -lt "$MIN_GEN_S" ]; then
+  if [ $((GEN_DEADLINE - $(date +%s) - SETUP_ALLOW_S)) -lt "$MIN_GEN_S" ]; then
     echo "spend cap too small: it leaves under ${MIN_GEN_S}s to generate, too little to reach the 300-question gate; nothing run"
     exit 3
   fi
@@ -46,13 +53,17 @@ run_stages() {
   stage selftest   1800 0 step_selftest26
   stage realcheck    60 0 step_realcheck
   stage adapter      60 0 step_adaptercheck
+  if [ $((GEN_DEADLINE - $(date +%s))) -lt "$MIN_GEN_S" ]; then
+    echo "setup took too long: under ${MIN_GEN_S}s left to generate, too little to reach the 300-question gate; generation not started"
+    exit 3
+  fi
   local gen_to
   gen_to=$((GEN_DEADLINE - $(date +%s) + GEN_OVERRUN_S)); [ "$gen_to" -ge "$GEN_OVERRUN_S" ] || gen_to=$GEN_OVERRUN_S
   stage generate "$gen_to" 1 step_gen26 0,4
   stage gate        300 0 step_gate26
-  stage package_gen 600 0 step_package18
+  stage package_gen "$PACKAGE_S" 0 step_package18
   export READ_DEADLINE=$((CAP_END_EPOCH - FETCH_RESERVE_S))
   local read_to=$((READ_DEADLINE - $(date +%s) + 900)); [ "$read_to" -ge 900 ] || read_to=900
   stage read     "$read_to" 0 step_read18 0,4
-  stage package     600 0 step_package18
+  stage package   "$PACKAGE_S" 0 step_package18
 }

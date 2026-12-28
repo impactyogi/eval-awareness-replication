@@ -100,8 +100,23 @@ echo "gen_s=$(( GEN_DEADLINE - $(date +%s) ))"
 
 
 def test_a_cap_too_small_to_reach_the_gate_runs_nothing(tmp_path):
-    r = _stages(str(tmp_path), 20000)
+    r = _stages(str(tmp_path), 28000)
     assert r.returncode == 3 and "spend cap too small" in r.stdout and "env:" not in r.stdout
+
+
+def test_slow_setup_stops_before_generation(tmp_path):
+    """A setup that uses up the margin stops the run before any generation, by the time actually left."""
+    rep = str(tmp_path)
+    os.makedirs(os.path.join(rep, "code"))
+    os.symlink(ROOT, os.path.join(rep, "code", "eval-awareness"))
+    script = f"""
+REP={rep}; M={rep}/models; CAP_END_EPOCH=$(( $(date +%s) + 30000 ))
+. {os.path.join(HERE, "stages.sh")}
+stage() {{ echo "$1:$4"; [ "$1" = weights ] && export GEN_DEADLINE=$(( $(date +%s) + 5000 )); return 0; }}
+run_stages
+"""
+    r = subprocess.run(["bash", "-c", script], capture_output=True, text=True)
+    assert r.returncode == 3 and "setup took too long" in r.stdout and "generate:" not in r.stdout
 
 
 def test_stages_order_and_budget(tmp_path):
@@ -121,4 +136,4 @@ echo "gen_s=$(( GEN_DEADLINE - $(date +%s) ))"
                                                   "package_gen", "read", "package"]
     assert "generate:step_gen26" in out and "gate:step_gate26" in out and "selftest:step_selftest26" in out
     gen_s = int(out[-1].split("=")[1])
-    assert 36000 - gen_s > 22000 * 35 // 100 and gen_s > 4 * 3600      # room to read 22,000 samples, and to generate
+    assert 36000 - gen_s >= 22000 * 35 // 100 + 5400 and gen_s > 4 * 3600      # room to read 22,000 samples and copy back, and to generate
