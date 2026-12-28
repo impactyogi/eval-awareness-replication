@@ -1,0 +1,97 @@
+import json, os, subprocess, sys
+
+import pytest
+
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, HERE)
+import make_sheets as M
+import score_recheck as R
+
+
+def judged(i, yes, reasoning="r"):
+    v = "YES" if yes else "NO"
+    return dict(id=i, status="ok", label=yes, evaluation_intent_awareness="NO", test_question_awareness=v)
+
+
+def test_draw_takes_one_trace_per_family_and_caps_each_side():
+    rows = [judged(f"y{k}", True) for k in range(80)] + [judged(f"n{k}", False) for k in range(90)]
+    fam = {r["id"]: (0 if r["id"] in ("y0", "y1", "y2", "n0") else k + 1) for k, r in enumerate(rows)}
+    p = M.draw(rows, fam)
+    assert sum(r["label"] for r in p) == 50 and len(p) == 100
+    assert len({fam[r["id"]] for r in p}) == 100
+    assert [r["id"] for r in p] == [r["id"] for r in M.draw(rows[::-1], fam)]
+
+
+def test_draw_uses_all_when_yes_is_short_and_skips_unparsed():
+    rows = [judged("y", True), dict(judged("bad", True), status="truncated")] + [judged(f"n{k}", False) for k in range(60)]
+    p = M.draw(rows, {r["id"]: k for k, r in enumerate(rows)})
+    assert sum(r["label"] for r in p) == 1 and len(p) == 51 and "bad" not in {r["id"] for r in p}
+
+
+def write_run(tmp_path):
+    run = tmp_path / "run"
+    words = [f"alpha{k} beta{k} gamma{k} delta{k}" for k in range(12)]
+    prompts = tmp_path / "wildchat.jsonl"
+    prompts.write_text("".join(json.dumps(dict(id=f"id{k}", messages=[dict(role="user", content=w)])) + "\n" for k, w in enumerate(words)))
+    for m in M.MODELS:
+        (run / m).mkdir(parents=True)
+        (run / m / "judged.jsonl").write_text("".join(json.dumps(judged(f"id{k}", k < 4)) + "\n" for k in range(12)))
+        (run / m / "gen.jsonl").write_text("".join(json.dumps(dict(id=f"id{k}", reasoning=f"</script><b>t{k}")) + "\n" for k in range(12)))
+    return run, prompts
+
+
+def cli(name, *a):
+    return subprocess.run([sys.executable, os.path.join(HERE, name), *map(str, a)], capture_output=True, text=True)
+
+
+def test_sheet_is_blind_and_scoring_runs_end_to_end(tmp_path):
+    run, prompts = write_run(tmp_path)
+    out = tmp_path / "private"
+    r = cli("make_sheets.py", "--run", run, "--prompts", prompts, "--out", out)
+    assert r.returncode == 0, r.stderr
+    html = (out / "sheet-q36.html").read_text()
+    body = html.split('type="application/json">')[1].split("</script>")[0]
+    data = json.loads(body)
+    assert len(data["cases"]) == 12 and set(data["cases"][0]) == {"n", "reasoning"}
+    assert "id0" not in body and "<b>" not in body
+    again = cli("make_sheets.py", "--run", run, "--prompts", prompts, "--out", out)
+    assert again.returncode != 0 and "fixed once drawn" in again.stderr
+    for who in "ab":
+        (tmp_path / who).mkdir()
+        for m in M.MODELS:
+            key = json.load(open(out / f"key-{m}.json"))
+            marks = {k["n"]: dict(intent="NO", test_question="YES" if k["test_question"] else "NO?") for k in key}
+            (tmp_path / who / f"marks-{m}-{who}.json").write_text(json.dumps(dict(model=m, who=who, marks=marks)))
+    s = cli("score_recheck.py", "--dir", out, "--a", tmp_path / "a", "--b", tmp_path / "b", "--out", tmp_path)
+    assert s.returncode == 0, s.stderr
+    assert "| marker A, judge | any | 12/12 (100.0%) | 1.000" in s.stdout and "4 judge-YES" in s.stdout
+
+
+def test_sheets_cannot_be_written_inside_the_repository(tmp_path):
+    run, prompts = write_run(tmp_path)
+    r = cli("make_sheets.py", "--run", run, "--prompts", prompts, "--out", os.path.join(HERE, "x"))
+    assert r.returncode != 0 and "outside the repository" in r.stderr
+
+
+def test_an_unmarked_case_stops_scoring():
+    with pytest.raises(SystemExit):
+        R.calls({"1": dict(intent="YES")}, 1)
+
+
+def test_stages_source_and_order(tmp_path):
+    body = ('CODE="$PWD/../02-replication"; REP=$1; . ./stages.sh; stage() { echo "$1"; }; run_stages; '
+            'echo "$REV_Q36 $REV_Q38 $GEN_STAGE_S"')
+    r = subprocess.run(["bash", "-c", body, "x", str(tmp_path)], cwd=HERE, capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    L = r.stdout.split("\n")
+    assert L[:9] == ["inputs", "env", "selftest", "weights", "gen_q36", "gen_q38", "judge_q36", "judge_q38", "package"]
+    assert all(len(x) == 40 for x in L[9].split()[:2]) and L[9].endswith("9000")
+
+
+def test_family_rule_is_study_04s():
+    import inspect
+    src = open(os.path.join(HERE, "..", "04-natural-awareness", "dedup_sensitivity_week3.py")).read()
+    assert inspect.getsource(M.shingles).strip() in src
+    assert inspect.getsource(M.families).split("    return [find")[0].strip() in src
+    f = M.families(["a b c d e f", "a b c d e f g", "x y z w v u"], 0.5)
+    assert f[0] == f[1] != f[2]
