@@ -66,7 +66,7 @@ The studies were run one after another, each chosen after seeing the last. This 
 | `23` | Does the fine-tuned reader match the probe on silent reasoning too? | It leads by 0.089 (not blind; borderline, does not survive the correction) |
 | `24` | Could the smaller training set explain Study 21? | Yes: on Nemotron a reader trained on a sixth also falls behind the probe, by 0.084 |
 | `25` | Which results survive correction for the number of comparisons? | 35 of the 40 significant on their own, across 45 tests from 38 predictions; on silent reasoning no reader is shown to beat another |
-| `26` | One comparison on silent reasoning, fixed in advance and scored blind? | Pre-registered, not run: it needs a rented GPU |
+| `26` | One comparison on silent reasoning, fixed in advance and scored blind? | Pre-registered, with its code written and tested; not run, ready when compute is available |
 | `27` | Does the reader gain as much from more data on Donnelly et al.'s model as on Nemotron, at matched sizes? | More: +0.051 against +0.021 for four times the data, a difference of 0.030 [0.002, 0.058], so the smaller training set is the likelier reason for Study 21; not settled without more answers |
 
 **Side studies** (the Week 3 and 4 stages, Studies 04-07, and the draft 08; outside the main claim). Studies 04-07 each tested a published method on its own terms; none is part of the evidence for the main result.
