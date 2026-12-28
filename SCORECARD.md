@@ -1,6 +1,6 @@
 # Scorecard: every pre-registered prediction and its verdict
 
-Tallied 19 Dec 2026; Studies 10-13 added and Studies 9-10 re-scored after the solver correction (`CORRECTIONS.md`) 20 Dec; Study 14 added 21 Dec; Studies 15-16 added 22 Dec; Studies 17-21 added 23 Dec; Studies 22 and 24 added 25 Dec; Study 23 added 26 Dec; from each study's results file, as recorded there. Nothing here re-scores a
+Tallied 19 Dec 2026; Studies 10-13 added and Studies 9-10 re-scored after the solver correction (`CORRECTIONS.md`) 20 Dec; Study 14 added 21 Dec; Studies 15-16 added 22 Dec; Studies 17-21 added 23 Dec; Studies 22 and 24 added 25 Dec; Study 23 added 26 Dec; Study 27 added 27 Dec; from each study's results file, as recorded there. Nothing here re-scores a
 prediction. The intervals are as pre-registered, not corrected for the number of comparisons; the studies were run one after
 another, each chosen after seeing the last, which is why every prediction, held or failed, is listed. A Holm
 correction (`25-multiple-comparisons`, added 27 Dec 2026, after the data) across 45 tests from the 38 scored
@@ -13,7 +13,7 @@ near the line are marked borderline there, and each claim they support has a cle
 (does not; exact p-values could keep it, though the probe is not ahead either way). The verdicts below stay as pre-registered. The Day 1 pilot (`01-pilot`) was a calibration run and is not counted. A prediction with two
 separately scored parts (e.g. base and fine-tuned model) counts as two.
 
-**139 predictions: 132 scored (96 held, 36 failed), 7 untestable or not run.**
+**142 predictions: 135 scored (98 held, 37 failed), 7 untestable or not run.** Study 26 is pre-registered but not run, so its predictions are not counted.
 
 | Study | Scored | Held | Failed | Untestable / not run |
 |---|---|---|---|---|
@@ -39,7 +39,8 @@ separately scored parts (e.g. base and fine-tuned model) counts as two.
 | `22-reader-seed` | 2 | 2 | 0 | 0 |
 | `23-tuned-silent` (pre-registered, not blind) | 3 | 2 | 1 | 0 |
 | `24-reader-data-size` | 2 | 1 | 1 | 0 |
-| **Total** | **132** | **96** | **36** | **7** |
+| `27-reader-curves` | 3 | 2 | 1 | 0 |
+| **Total** | **135** | **98** | **37** | **7** |
 
 ## By study
 **02-replication** (`results-run-20261203/SUMMARY.md`)
@@ -162,8 +163,13 @@ separately scored parts (e.g. base and fine-tuned model) counts as two.
 - Held: D2 (the full-data reader beats the reader trained on a sixth of the data by 0.131 [0.104, 0.159]).
 - Failed: D1 (forecast to fail; the sixth-data reader trails the probe, 0.666 against 0.750, -0.084 [-0.117, -0.051]).
 
+**27-reader-curves** (`RESULTS.md`)
+- Held: L1 (on Nemotron, four times the data raises the reader by 0.021 [0.005, 0.037]) and L2 (on Donnelly et al.'s
+  model, by 0.051 [0.028, 0.075]).
+- Failed: L3 (forecast to fail; the gain is not smaller on Donnelly et al.'s model, but larger, by 0.030 [0.002, 0.058]).
+
 ## What the misses show
-The 36 misses were not scattered. Sorted by the direction each forecast was wrong:
+The 37 misses were not scattered. Sorted by the direction each forecast was wrong:
 
 | Direction of the miss | Count | Predictions |
 |---|---|---|
@@ -181,8 +187,9 @@ The 36 misses were not scattered. Sorted by the direction each forecast was wron
 | Expected a frozen language-model reader to beat a bag of words | 1 | 21 Q1 |
 | Predicted the fine-tuned reader's win would carry to a second model | 1 | 21 Q4 (itself forecast to fail) |
 | Expected a reader with a sixth of the data to beat the probe | 1 | 24 D1 (itself forecast to fail) |
+| Expected the reader to gain less from more data on Donnelly et al.'s model | 1 | 27 L3 (itself forecast to fail) |
 
-14 of the 36 misses were in one direction: I expected the zero-shot detectors and steering to do more than
+14 of the 37 misses were in one direction: I expected the zero-shot detectors and steering to do more than
 they did. Two were near misses (03 P3, +0.019 against a 0.02 bar; 03 P4, 0.733 against 0.75). The
 predictions about a trained probe (09 P3-P6, 10 A4-A6) first looked like misses of the same kind, but that
 came from a fit that had not converged; refitted, all of them hold. Study 14's two
