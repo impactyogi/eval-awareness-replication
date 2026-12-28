@@ -41,19 +41,22 @@ def load(path):
             rows = [json.loads(l) for l in f if l.strip()]
     if not rows:
         raise SystemExit("no rows")
-    missing = {"text", "label", "group", "score"} - set(rows[0])
-    if missing:
-        raise SystemExit(f"missing fields: {sorted(missing)}")
+    for i, r in enumerate(rows, 1):
+        if not isinstance(r, dict):
+            raise SystemExit(f"row {i} is not a record")
+        missing = sorted(k for k in ("text", "label", "group", "score") if r.get(k) in (None, ""))
+        if missing:
+            raise SystemExit(f"row {i}: missing fields: {missing}")
     try:
-        y = np.array([int(float(r["label"])) for r in rows])
+        yf = np.array([float(r["label"]) for r in rows])
         s = np.array([float(r["score"]) for r in rows])
     except (TypeError, ValueError) as e:
         raise SystemExit(f"label and score must be numbers: {e}")
-    if not set(np.unique(y)) <= {0, 1}:
-        raise SystemExit("labels must be 0 or 1")
+    if not np.isin(yf, (0.0, 1.0)).all():
+        raise SystemExit(f"labels must be 0 or 1 (row {int(np.argmax(~np.isin(yf, (0.0, 1.0)))) + 1} is not)")
     if not np.isfinite(s).all():
         raise SystemExit("scores must be finite")
-    return [str(r["text"]) for r in rows], y, np.array([str(r["group"]) for r in rows]), s
+    return [str(r["text"]) for r in rows], yf.astype(int), np.array([str(r["group"]) for r in rows]), s
 
 
 def check(texts, y, groups, score, emb=None, nboot=NBOOT):
@@ -69,6 +72,9 @@ def check(texts, y, groups, score, emb=None, nboot=NBOOT):
         if emb.shape[0] != len(y) or not np.isfinite(emb).all():
             raise SystemExit("embeddings must have one finite row per sample, in the same order")
         S["reader"] = grouped_cv(emb, y, groups, L2_PROBE)
+    bad = [k for k, v in S.items() if not np.isfinite(v).all()]
+    if bad:
+        raise SystemExit(f"non-finite scores from: {bad}")
     names = list(S)
     point, reps = within_ci([S[k][keep] for k in names], y[keep], groups[keep], n=nboot)
     R = dict(n_samples=len(y), n_prompts=len(np.unique(groups)), n_mixed_prompts=n_mixed,
@@ -110,7 +116,9 @@ def main():
     ap.add_argument("--json", help="optional path to write the results as JSON")
     a = ap.parse_args()
     texts, y, groups, s = load(a.data)
-    R = check(texts, y, groups, s, np.load(a.embeddings) if a.embeddings else None)
+    # Apple's BLAS warns spuriously on some matrix products; every score is checked finite instead.
+    with np.errstate(divide="ignore", over="ignore", invalid="ignore"):
+        R = check(texts, y, groups, s, np.load(a.embeddings) if a.embeddings else None)
     if a.json:
         with open(a.json, "w", encoding="utf-8") as f:
             json.dump(R, f, indent=1)

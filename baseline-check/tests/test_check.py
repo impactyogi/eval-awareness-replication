@@ -100,7 +100,12 @@ def test_command_line(tmp_path, fmt):
 @pytest.mark.parametrize("rows,msg", [([{"text": "a", "label": 1, "group": "p"}], "missing fields"),
                                       ([{"text": "a", "label": 2, "group": "p", "score": 0}], "0 or 1"),
                                       ([{"text": "a", "label": "x", "group": "p", "score": 0}], "numbers"),
-                                      ([{"text": "a", "label": 1, "group": "p", "score": "nan"}], "finite")])
+                                      ([{"text": "a", "label": 1, "group": "p", "score": "nan"}], "finite"),
+                                      ([{"text": "a", "label": 0.8, "group": "p", "score": 0}], "0 or 1"),
+                                      ([{"text": "a", "label": -0.5, "group": "p", "score": 0}], "0 or 1"),
+                                      ([{"text": "a", "label": 1, "group": None, "score": 0}], "missing fields"),
+                                      ([{"text": "a", "label": 1, "group": "p", "score": 0},
+                                        {"text": "b", "label": 0, "group": "p"}], "row 2: missing")])
 def test_bad_input_is_refused(tmp_path, rows, msg):
     p = tmp_path / "d.jsonl"
     p.write_text("".join(json.dumps(r) + "\n" for r in rows))
