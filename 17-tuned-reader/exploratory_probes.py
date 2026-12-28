@@ -1,8 +1,10 @@
 """Local, numpy only. Exploratory, not pre-registered: the stronger probes of Studies 11 and 16 (all layers together,
 nonlinear) beside the fine-tuned reader of Studies 17, 22 and 21.
 
-  python exploratory_probes.py nemotron --run <Study 14 run> --tuned <Study 17 oof.npz> --tuned2 <Study 22 oof.npz> --out <json>
-  python exploratory_probes.py qwen --run <Study 10 run> --tuned <Study 21 oof.npz> --out <json>
+  python exploratory_probes.py nemotron --run <Study 14 run> --tuned <Study 17 oof.npz> --tuned2 <Study 22 oof.npz>
+  python exploratory_probes.py qwen --run <Study 10 run> --tuned <Study 21 oof.npz>
+
+Each run writes its own block of EXPLORATORY.json (or --out), keeping the other's, and prints the differences shown in EXPLORATORY.md.
 """
 import argparse, json, os, sys
 
@@ -18,6 +20,7 @@ from analyse_variants import mlp_cv                                             
 from exploratory_silence import probe_at                                                  # noqa: E402
 
 PROBES = ("probe", "all_layers", "nonlinear")
+BLOCK = dict(nemotron="nemotron_no_mention", qwen="donnelly")
 
 
 def tuned_scores(path, ids):
@@ -61,7 +64,8 @@ def nemotron(a):
     S["nonlinear"] = mlp_cv(X, y, groups)
     R = compare(S, y, groups, keep)
     s16, s17 = saved("16-probe-extensions")["no_mention"]["auc"], saved("17-tuned-reader")["no_mention"]["auc"]
-    check(R, dict(tuned=s17["tuned"][0], probe=s17["probe"][0], all_layers=s16["all_layers"][0],
+    s22 = saved("22-reader-seed")["no_mention"]["auc"]
+    check(R, dict(tuned=s17["tuned"][0], tuned_seed2=s22["seed1"][0], probe=s17["probe"][0], all_layers=s16["all_layers"][0],
                   nonlinear=s16["nonlinear"][0]))
     return R
 
@@ -80,19 +84,26 @@ def qwen(a):
     return R
 
 
+def save(path, model, R):
+    A = json.load(open(path)) if os.path.exists(path) else {}
+    A[BLOCK[model]] = R
+    write_text(path, json.dumps({k: A[k] for k in BLOCK.values() if k in A}, indent=1))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("model", choices=("nemotron", "qwen"))
     ap.add_argument("--run", required=True)
     ap.add_argument("--tuned", required=True)
     ap.add_argument("--tuned2")
-    ap.add_argument("--out", required=True)
+    ap.add_argument("--out", default=os.path.join(HERE, "EXPLORATORY.json"))
     a = ap.parse_args()
     if a.model == "nemotron" and not a.tuned2:
         ap.error("nemotron needs --tuned2")
     R = dict(nemotron=nemotron, qwen=qwen)[a.model](a)
-    write_text(a.out, json.dumps(R, indent=1))
-    print(json.dumps(R, indent=1))
+    save(a.out, a.model, R)
+    for k, v in R["diff"].items():
+        print(f"{k}: {v[0]:.3f} [{v[1]:.3f}, {v[2]:.3f}]")
 
 
 if __name__ == "__main__":

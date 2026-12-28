@@ -1,4 +1,4 @@
-import os, sys
+import json, os, sys
 
 import numpy as np
 import pytest
@@ -26,3 +26,10 @@ def test_scores_must_be_in_read_order(tmp_path):
     np.savez(p, ids=["b", "a"], oof=np.zeros(2))
     with pytest.raises(SystemExit):
         X.tuned_scores(str(p), ["a", "b"])
+
+
+def test_each_model_keeps_the_other_block(tmp_path):
+    p = str(tmp_path / "E.json")
+    X.save(p, "qwen", dict(a=1))
+    X.save(p, "nemotron", dict(b=2))
+    assert json.load(open(p)) == dict(nemotron_no_mention=dict(b=2), donnelly=dict(a=1))
