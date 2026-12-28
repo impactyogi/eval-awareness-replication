@@ -66,6 +66,7 @@ def test_prompts_without_both_outcomes_are_left_out():
     texts2, y2, g2, s2 = texts + ["x y z"] * 4, np.r_[y, [1, 1, 1, 1]], np.r_[g, ["solo"] * 4], np.r_[s, [9.0] * 4]
     R = C.check(texts2, y2, g2, s2, nboot=100)
     assert R["n_mixed_prompts"] == 40 and R["n_prompts"] == 41 and R["few_prompts"] is False
+    assert R["n_samples_used"] == len(y) and R["auc"] == C.check(texts, y, g, s, nboot=100)["auc"]   # unused for training too
     with pytest.raises(SystemExit):
         C.check(["a", "b"], np.array([1, 1]), np.array(["p", "p"]), np.array([0.0, 1.0]), nboot=10)
 

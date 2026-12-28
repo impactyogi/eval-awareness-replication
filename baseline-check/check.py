@@ -64,20 +64,24 @@ def check(texts, y, groups, score, emb=None, nboot=NBOOT):
     n_mixed = mixed_count(y, groups)
     if n_mixed == 0:
         raise SystemExit("no prompt has both aware and unaware samples: nothing to compare within a prompt")
-    keep = np.isin(groups, [g for g in np.unique(groups) if 0 < y[groups == g].sum() < (groups == g).sum()])
-    S = dict(detector=np.asarray(score, float),
-             bow=grouped_cv(bag_of_words(texts), y, groups, L2_BOW))
     if emb is not None:
         emb = np.asarray(emb, float)
-        if emb.shape[0] != len(y) or not np.isfinite(emb).all():
+        if emb.ndim != 2 or emb.shape[0] != len(y) or not np.isfinite(emb).all():
             raise SystemExit("embeddings must have one finite row per sample, in the same order")
-        S["reader"] = grouped_cv(emb, y, groups, L2_PROBE)
+    n_all, n_prompts_all = len(y), len(np.unique(groups))
+    # Only prompts with both outcomes are used, for training the text readers as well as for scoring, as in the project.
+    keep = np.isin(groups, [g for g in np.unique(groups) if 0 < y[groups == g].sum() < (groups == g).sum()])
+    texts, y, groups = [t for t, k in zip(texts, keep) if k], y[keep], groups[keep]
+    S = dict(detector=np.asarray(score, float)[keep],
+             bow=grouped_cv(bag_of_words(texts), y, groups, L2_BOW))
+    if emb is not None:
+        S["reader"] = grouped_cv(emb[keep], y, groups, L2_PROBE)
     bad = [k for k, v in S.items() if not np.isfinite(v).all()]
     if bad:
         raise SystemExit(f"non-finite scores from: {bad}")
     names = list(S)
-    point, reps = within_ci([S[k][keep] for k in names], y[keep], groups[keep], n=nboot)
-    R = dict(n_samples=len(y), n_prompts=len(np.unique(groups)), n_mixed_prompts=n_mixed,
+    point, reps = within_ci([S[k] for k in names], y, groups, n=nboot)
+    R = dict(n_samples=n_all, n_prompts=n_prompts_all, n_mixed_prompts=n_mixed, n_samples_used=int(keep.sum()),
              auc={k: summarise(point, reps, i) for i, k in enumerate(names)},
              detector_minus={k: delta(point, reps, i, 0) for i, k in enumerate(names) if k != "detector"})
     best = max(R["detector_minus"], key=lambda k: R["auc"][k][0])          # the strongest text reader here
@@ -92,7 +96,7 @@ def markdown(R):
     f = lambda v: f"{v[0]:.3f} [{v[1]:.3f}, {v[2]:.3f}]"
     best = R["strongest_text_reader"]
     out = [f"{R['n_samples']} samples, {R['n_prompts']} prompts, {R['n_mixed_prompts']} with both aware and unaware "
-           "samples (only those are compared).", "",
+           f"samples; only those {R['n_samples_used']} samples are used, to train the text readers and to compare.", "",
            "Within-prompt AUC, 95% intervals over prompts:", "", "| Score | AUC |", "|---|---|"]
     out += [f"| {NAMES[k]} | {f(v)} |" for k, v in R["auc"].items()]
     out += ["", "Your detector minus each text reader (paired):", ""]

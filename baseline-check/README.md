@@ -25,8 +25,8 @@ python embed.py --data samples.jsonl --out emb.npy           # optional: needs t
 python check.py --data samples.jsonl --embeddings emb.npy --json results.json
 ```
 
-**Where it comes from.** The method and code are the ones behind Studies 10-27: five folds over prompts, features
-centred within each prompt, 2,000 bootstrap resamples of prompts, the same resamples for every score. Run on Study 10's
+**Where it comes from.** The method and code are the ones behind Studies 10-27: only prompts with both outcomes are
+used, five folds over prompts, features centred within each prompt, 2,000 bootstrap resamples of prompts, the same resamples for every score. Run on Study 10's
 data with its trained probe as the detector, it gives the published numbers exactly: the probe 0.688 [0.659, 0.717],
 the bag of words 0.563 [0.529, 0.597], a difference of 0.125 [0.084, 0.167].
 
@@ -38,5 +38,5 @@ intervals are wide.
 | File | What it does |
 |---|---|
 | `check.py` | The check, numpy only |
-| `embed.py` | Optional embeddings for the frozen reader, from the model and revision Study 15 used |
+| `embed.py` | Optional embeddings for the frozen reader, from the model and revision Study 15 used; texts over 4,096 tokens keep their start; rerun to resume |
 | `tests/test_check.py` | Unit tests on synthetic data (`python -m pytest tests`) |
