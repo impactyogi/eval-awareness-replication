@@ -110,7 +110,7 @@ def test_slow_setup_stops_before_generation(tmp_path):
     os.makedirs(os.path.join(rep, "code"))
     os.symlink(ROOT, os.path.join(rep, "code", "eval-awareness"))
     script = f"""
-REP={rep}; M={rep}/models; CAP_END_EPOCH=$(( $(date +%s) + 30000 ))
+REP={rep}; M={rep}/models; CAP_END_EPOCH=$(( $(date +%s) + 32000 ))
 . {os.path.join(HERE, "stages.sh")}
 stage() {{ echo "$1:$4"; [ "$1" = weights ] && export GEN_DEADLINE=$(( $(date +%s) + 5000 )); return 0; }}
 run_stages
@@ -136,4 +136,5 @@ echo "gen_s=$(( GEN_DEADLINE - $(date +%s) ))"
                                                   "package_gen", "read", "package"]
     assert "generate:step_gen26" in out and "gate:step_gate26" in out and "selftest:step_selftest26" in out
     gen_s = int(out[-1].split("=")[1])
-    assert 36000 - gen_s >= 22000 * 35 // 100 + 5400 and gen_s > 4 * 3600      # room to read 22,000 samples and copy back, and to generate
+    # room after generation for its overrun, the gate, the first packaging, the read of 22,000 samples and copy-back
+    assert 36000 - gen_s >= 900 + 300 + 1800 + 22000 * 35 // 100 + 1200 + 5400 and gen_s > 4 * 3600

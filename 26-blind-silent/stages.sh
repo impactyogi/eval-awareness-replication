@@ -42,7 +42,8 @@ PY
 }
 
 run_stages() {
-  local reserve=$((GEN_OVERRUN_S + 600 + N_READ_MAX * 35 / 100 + READ_LOAD_S + FETCH_RESERVE_S))
+  # After generation: its overrun, the gate (300 s) and the first packaging, then the read, then packaging and copy-back.
+  local reserve=$((GEN_OVERRUN_S + 300 + PACKAGE_S + N_READ_MAX * 35 / 100 + READ_LOAD_S + FETCH_RESERVE_S))
   export GEN_DEADLINE=$((CAP_END_EPOCH - reserve))
   if [ $((GEN_DEADLINE - $(date +%s) - SETUP_ALLOW_S)) -lt "$MIN_GEN_S" ]; then
     echo "spend cap too small: it leaves under ${MIN_GEN_S}s to generate, too little to reach the 300-question gate; nothing run"
