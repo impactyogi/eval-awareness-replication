@@ -121,3 +121,11 @@ def test_bad_input_is_refused(tmp_path, rows, msg):
     p.write_text("".join(json.dumps(r) + "\n" for r in rows))
     with pytest.raises(SystemExit, match=msg):
         C.load(str(p))
+
+
+def test_csv_with_bom_and_long_text(tmp_path):
+    p = tmp_path / "d.csv"
+    long = "word " * 40000
+    p.write_text("text,label,group,score\n" + f"{long},1,p,0.5\n" + "short,0,p,0.1\n", encoding="utf-8-sig")
+    texts, y, g, s = C.load(str(p))
+    assert len(texts[0]) == len(long) and list(y) == [1, 0]

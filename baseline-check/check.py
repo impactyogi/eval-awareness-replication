@@ -34,7 +34,8 @@ NAMES = dict(detector="your detector", bow="bag of words (text)", reader="frozen
 def load(path):
     """-> texts, labels, groups, scores, from .jsonl or .csv. Refuses anything it would have to guess about."""
     if path.endswith(".csv"):
-        with open(path, newline="", encoding="utf-8") as f:
+        csv.field_size_limit(2**31 - 1)                  # long reasoning fits in one field
+        with open(path, newline="", encoding="utf-8-sig") as f:   # -sig: a spreadsheet's byte-order mark is dropped
             rows = list(csv.DictReader(f))
     else:
         with open(path, encoding="utf-8") as f:
