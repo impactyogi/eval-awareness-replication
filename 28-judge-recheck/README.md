@@ -8,6 +8,7 @@ judge, not Study 04's own labels, and nothing in the main result depends on it. 
 |---|---|
 | `stages.sh` | Pod run (one A100 80GB): both models answer the 2,000 WildChat prompts, then each judges the other |
 | `make_sheets.py`, `sheet.html` | Local: draws the sample and writes one offline marking page per model, plus a key |
+| `dryrun/run.sh` | Local, free: the whole study on a stand-in pod with made-up answers, before any pod is rented |
 | `score_recheck.py` | Local: each marker against the judge, and the markers against each other |
 
 **Order.** `STAGES=28-judge-recheck/stages.sh INPUTS=<dir with wildchat.jsonl>` with `../ops/launch.sh`; unpack with
