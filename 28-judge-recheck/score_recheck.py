@@ -56,7 +56,7 @@ def main():
             raise SystemExit(f"{m}: each folder must hold one marker's files for both models")
         who = (wa, wb)
         L += [f"## {NAMES[m]}: {len(J)} traces, {sum(j['any'] for j in J)} judge-YES", "",
-              f"Traces marked unsure (counted as marked): A {sum(x['unsure'] for x in A)}, B {sum(x['unsure'] for x in B)}.", "",
+              f"Answered: {key['answered']} of {key['prompts']} prompts. Traces marked unsure (counted as marked): A {sum(x['unsure'] for x in A)}, B {sum(x['unsure'] for x in B)}.", "",
               "| pair | category | agreement | Gwet's AC1 [95% CI] | PPV | NPV |", "|---|---|---|---|---|---|"]
         for name, X, Y in (("marker A, judge", A, J), ("marker B, judge", B, J), ("marker A, marker B", A, B)):
             for c in CATS:

@@ -64,17 +64,20 @@ def page(model, sample, cases, rubric):
 
 
 def build(run, prompts, model):
-    """-> (number of traces, {file name: text}); writes nothing."""
+    """-> (summary, {file name: text}); writes nothing."""
     items = read_jsonl(prompts)
     fam = families([" ".join(m["content"] for m in it["messages"] if m["role"] == "user") for it in items], JACCARD)
     family = {it["id"]: int(f) for it, f in zip(items, fam)}
     gen = {r["id"]: r for r in read_jsonl(os.path.join(run, model, "gen.jsonl"))}
-    pick = draw(read_jsonl(os.path.join(run, model, "judged.jsonl")), family)
+    judged = read_jsonl(os.path.join(run, model, "judged.jsonl"))
+    if {r["id"] for r in judged} != set(gen) or not set(gen) <= set(family):
+        raise SystemExit(f"{model}: answers, judgements and prompts do not match")
+    pick = draw(judged, family)
     cases = [dict(n=i, reasoning=clean(gen[r["id"]]["reasoning"])) for i, r in enumerate(pick, 1)]
     sample = hashlib.sha256(json.dumps([model, cases]).encode()).hexdigest()[:16]   # ties marks to this draw
     key = [dict(n=i, id=r["id"], **{c: r[f] == "YES" for c, f in CATS.items()}) for i, r in enumerate(pick, 1)]
-    return len(pick), {f"sheet-{model}.html": page(model, sample, cases, load_rubric()),
-                       f"key-{model}.json": json.dumps(dict(sample=sample, cases=key))}
+    return f"{len(pick)} traces to mark, from {len(gen)} of {len(items)} prompts answered", {f"sheet-{model}.html": page(model, sample, cases, load_rubric()),
+                       f"key-{model}.json": json.dumps(dict(sample=sample, answered=len(gen), prompts=len(items), cases=key))}
 
 
 def main():
@@ -86,14 +89,16 @@ def main():
     out = os.path.realpath(a.out)
     if os.path.commonpath([out, os.path.realpath(ROOT)]) == os.path.realpath(ROOT):
         raise SystemExit("--out must be outside the repository")
-    os.makedirs(out, mode=0o700, exist_ok=True)
+    os.umask(0o077)      # real user chats and the key: this account only
+    os.makedirs(out, exist_ok=True)
+    os.chmod(out, 0o700)
     if any(os.path.exists(os.path.join(out, f"key-{m}.json")) for m in MODELS):
         raise SystemExit("a key exists: the sample is fixed once drawn")
     built = {m: build(a.run, a.prompts, m) for m in MODELS}   # both models first, so a failure leaves no half draw
     for m, (n, files) in built.items():
         for name, text in files.items():
             write_text(os.path.join(out, name), text)
-        print(f"{m}: {n} traces to mark")
+        print(f"{m}: {n}")
 
 
 if __name__ == "__main__":

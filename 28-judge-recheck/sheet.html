@@ -24,20 +24,22 @@ marked, download them. Don't discuss cases with the other marker until both file
 <script>
 const D=JSON.parse(document.getElementById('data').textContent),$=i=>document.getElementById(i),K=()=>`marks28-${D.model}-${D.sample}-${S.who.trim().toLowerCase()}`;
 const CATS=['intent','test_question'],OPTS=['YES','NO','YES?','NO?'];let at=0,S={who:'',marks:{}};
+// another tab may have saved since: take its marks before adding one
+const load=()=>{try{S.marks={...S.marks,...(JSON.parse(localStorage.getItem(K()))||{}).marks}}catch(e){}};
 const keep=()=>{try{localStorage.setItem(K(),JSON.stringify(S))}catch(e){$('msg').textContent='This browser is not saving: download before closing.'}};
 $('rubric').textContent=D.rubric;
 $('who').disabled=$('start').disabled=false;
 $('start').onclick=()=>{const w=$('who').value.trim();if(!w)return $('ask').textContent='Add your marker name first.';
-S={who:w,marks:{}};try{S=JSON.parse(localStorage.getItem(K()))||S}catch(e){}
+S={who:w,marks:{}};load();
 $('who').disabled=$('start').disabled=true;$('ask').textContent='';$('main').hidden=false;show(false)};
 for(const c of CATS)for(const o of OPTS){const l=document.createElement('label'),r=document.createElement('input');
-r.type='radio';r.name=c;r.value=o;r.onchange=()=>{const n=D.cases[at].n;S.marks[n]={...S.marks[n],[c]:o};keep();show(false)};
+r.type='radio';r.name=c;r.value=o;r.onchange=()=>{const n=D.cases[at].n;load();S.marks[n]={...S.marks[n],[c]:o};keep();show(false)};
 l.append(r,' '+o.replace('?',', unsure'));$(c).append(l)}
 const done=()=>D.cases.filter(c=>CATS.every(k=>S.marks[c.n]?.[k])).length;
 function show(top=true){const c=D.cases[at];$('trace').textContent=c.reasoning;$('pos').textContent=`Case ${at+1} of ${D.cases.length}, ${done()} marked`;
 for(const k of CATS)for(const r of document.getElementsByName(k))r.checked=S.marks[c.n]?.[k]===r.value;if(top)scrollTo(0,0)}
 $('prev').onclick=()=>{if(at)at--;show()};$('next').onclick=()=>{if(at<D.cases.length-1)at++;show()};
-$('save').onclick=()=>{
+$('save').onclick=()=>{load();
 if(done()<D.cases.length)$('msg').textContent=`${D.cases.length-done()} cases are not marked yet.`;else $('msg').textContent='';
 const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({model:D.model,sample:D.sample,who:S.who,marks:S.marks})],{type:'application/json'}));
 a.download=`marks-${D.model}-${S.who.trim().replace(/[^A-Za-z0-9]/g,'')||'x'}.json`;a.click()};

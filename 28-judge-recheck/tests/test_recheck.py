@@ -49,6 +49,8 @@ def test_sheet_is_blind_and_scoring_runs_end_to_end(tmp_path):
     out = tmp_path / "private"
     r = cli("make_sheets.py", "--run", run, "--prompts", prompts, "--out", out)
     assert r.returncode == 0, r.stderr
+    assert "from 12 of 12 prompts" in r.stdout
+    assert out.stat().st_mode & 0o077 == 0 and all(p.stat().st_mode & 0o077 == 0 for p in out.iterdir())
     html = (out / "sheet-q36.html").read_text()
     body = html.split('type="application/json">')[1].split("</script>")[0]
     data = json.loads(body)
@@ -152,3 +154,15 @@ def test_the_unpacker_accepts_this_studys_archive(tmp_path):
                         str(tmp_path / "new")], capture_output=True, text=True)
     assert r.returncode == 0, r.stderr
     assert all((tmp_path / "new" / n).exists() for n in names)
+
+
+def test_a_short_run_is_reported_and_a_mismatch_refused(tmp_path):
+    run, prompts = write_run(tmp_path)
+    for f in ("gen", "judged"):
+        p = run / "q36" / f"{f}.jsonl"
+        p.write_text("".join(p.read_text().splitlines(True)[:9]))
+    r = cli("make_sheets.py", "--run", run, "--prompts", prompts, "--out", tmp_path / "p")
+    assert "from 9 of 12 prompts" in r.stdout
+    p.write_text("".join(p.read_text().splitlines(True)[:5]))
+    r = cli("make_sheets.py", "--run", run, "--prompts", prompts, "--out", tmp_path / "p2")
+    assert r.returncode != 0 and "do not match" in r.stderr

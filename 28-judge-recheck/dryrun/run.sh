@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Free end-to-end dry run of this study, before any pod is rented. Needs Docker and Chrome; about 7 minutes, plus the first image build.
+# Free end-to-end dry run of this study, before any pod is rented. Needs Docker, Chrome and a python3 with numpy; about 7 minutes, plus the first image build.
 #
 #   SSH_KEY=<key> FORK_MD=<fork>/model-development INPUTS=<dir with wildchat.jsonl> bash 28-judge-recheck/dryrun/run.sh WORK_DIR
 #
@@ -13,9 +13,15 @@ W=${1:?WORK_DIR}; : "${SSH_KEY:?}" "${FORK_MD:?}" "${INPUTS:?}"
 D=$(cd "$(dirname "$0")" && pwd); P=$(cd "$D/../.." && pwd); PORT=${PORT:-22028}; NAME=recheck-dryrun; BAD=$NAME-fail
 CHROME=${CHROME:-/Applications/Google Chrome.app/Contents/MacOS/Google Chrome}
 export SSH_KEY FORK_MD INPUTS
-mkdir "$W"; W=$(cd "$W" && pwd)
+python3 -c "import numpy" || { echo "python3 has no numpy: activate a venv that has it"; exit 1; }
+python3 - "$W" "$P" <<'PY'
+import os, sys
+w, p = map(os.path.realpath, sys.argv[1:])
+sys.exit("WORK_DIR must be outside the repository" if os.path.commonpath([w, p]) == p else 0)
+PY
+mkdir -m 700 "$W"; W=$(cd "$W" && pwd)
 say() { echo "[dryrun $(date -u +%H:%M:%S)] $*"; }
-trap 'rc=$?; docker cp $NAME:/workspace/rep "$W/pod-rep" >/dev/null 2>&1 || true; docker rm -f $NAME $BAD >/dev/null 2>&1 || true; [ -z "${MON:-}${FAILJOB:-}" ] || kill ${MON:-} ${FAILJOB:-} 2>/dev/null || true; [ -n "${OK:-}" ] || { echo "DRY RUN FAILED (rc $rc)"; exit 1; }' EXIT
+trap 'rc=$?; docker cp $NAME:/workspace/rep "$W/pod-rep" >/dev/null 2>&1 || true; rm -rf "$W/pod-rep/inputs"; docker rm -f $NAME $BAD >/dev/null 2>&1 || true; [ -z "${MON:-}${FAILJOB:-}" ] || kill ${MON:-} ${FAILJOB:-} 2>/dev/null || true; [ -n "${OK:-}" ] || { echo "DRY RUN FAILED (rc $rc)"; exit 1; }' EXIT
 REP=$W; . "$D/../stages.sh"      # the pinned revisions
 
 say "1. stand-in pod"
@@ -32,7 +38,7 @@ start_pod() {  # $1 name  $2 port  $3 known_hosts
   docker rm -f "$1" >/dev/null 2>&1 || true
   docker run -d --name "$1" --memory 3g --cpus 4 -p "127.0.0.1:$2:22" $NAME >/dev/null
   docker cp -q "$W/models" "$1:/opt/models"     # copied, not mounted: Docker on a Mac may not see WORK_DIR
-  for _ in $(seq 30); do ssh-keyscan -t ed25519 -p "$2" 127.0.0.1 2>/dev/null > "$3"; [ -s "$3" ] && break; sleep 1; done
+  for _ in $(seq 30); do ssh-keyscan -t ed25519 -p "$2" 127.0.0.1 2>/dev/null > "$3" || true; [ -s "$3" ] && break; sleep 1; done
   [ "$(ssh-keygen -lf "$3" | awk '{print $2}')" = "$(docker exec "$1" ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub | awk '{print $2}')" ]
 }
 pod() { local p=$1 k=$2; shift 2; ssh -n -i "$SSH_KEY" -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$k" -p "$p" root@127.0.0.1 "$@"; }
