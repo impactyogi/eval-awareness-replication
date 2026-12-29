@@ -1,0 +1,6 @@
+#!/bin/bash
+# hf download REPO --revision REV --local-dir DIR: the real tokenizer files of that exact revision, no weights.
+[ "$1" = download ] && [ "$3" = --revision ] && [ "$5" = --local-dir ] || { echo "unexpected hf call: $*" >&2; exit 2; }
+[ -n "${DRY_FAIL_DOWNLOAD:-}" ] || [ -e /workspace/DRY_FAIL_DOWNLOAD ] && { echo "dry run: download failed on purpose" >&2; exit 1; }
+src=/opt/models/$(basename "$2")@$4; [ -d "$src" ] || { echo "not a pinned revision: $2 $4" >&2; exit 3; }
+mkdir -p "$6" && cp "$src"/* "$6"/

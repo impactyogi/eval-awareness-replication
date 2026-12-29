@@ -1,0 +1,7 @@
+#!/bin/bash
+# Stands in for the pod's venv python. Skips only what needs x86 packages or a GPU; everything else runs for real.
+case "$*" in
+  "-m pip install"*"--require-hashes -r "*requirements-pod.lock) echo "dry run: package install skipped"; exit 0;;
+  "-c import vllm, transformers"*"cuda.is_available()"*) echo "dry run: GPU check skipped"; exit 0;;
+esac
+exec env PYTHONPATH=/opt/fake /opt/venv/bin/python "$@"

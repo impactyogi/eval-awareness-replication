@@ -192,6 +192,8 @@ run_stages() { stage quick 7 0 step_quick; }
 """
     pod = make_pod(stages, STOP_GRACE_S=3600)
     assert pod.wait(lambda: (pod.rep / "DONE").exists() and pod.status().get("done") == 1)
+    first = pod.status()["ts"]     # a heartbeat written while the stage ends can mix old and new; read a later one
+    assert pod.wait(lambda: pod.status()["ts"] > first)
     st = pod.status()
     assert st["stage_started"] == 0 and st["stage_timeout"] == 7
     late = st["ts"] + 1000

@@ -1,0 +1,2 @@
+export RUNPOD_POD_ID=dryrunpod00000
+export PY=/usr/local/bin/dry-python HFD=/usr/local/bin/dry-hf HEARTBEAT_S=3

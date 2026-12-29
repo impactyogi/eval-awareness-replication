@@ -26,6 +26,7 @@
 # Per phase (every file below is shipped as one sha256-checked tarball; private files never enter the repo):
 #   04-natural-awareness, 06-logit-monitor: INPUTS=<dir with wildchat, bbh, bbh_style .jsonl> (the week 2 prompts).
 #   07-fortress: INPUTS=<dir with wildchat, fortress_adv, fortress_benign, fortress_step2 .jsonl>.
+#   28-judge-recheck: INPUTS=<dir with wildchat.jsonl> (the same prompts).
 #   04-natural-awareness: RESUME=<dir with q36/ q38/ gen|judged|labels.jsonl> skips finished stages.
 #   05-steering: PART=R|T, REHEARSAL=0|1, W4_MODE=main|pilot|confirm, T_BATCH (default 48),
 #      W4SRC=<the Microsoft test-awareness task files>, AHSRC=<AgentHarm benchmark files> (PART=T pilot and
@@ -135,9 +136,10 @@ case "$REHEARSAL" in 0|1) ;; *) alarm "REHEARSAL must be 0 or 1";; esac
 case "$W4_MODE" in main|pilot|confirm) ;; *) alarm "W4_MODE must be main, pilot or confirm";; esac
 case "$PART" in ''|R|T) ;; *) alarm "PART must be R or T";; esac
 case "$PHASE" in
-  04-natural-awareness|06-logit-monitor|07-fortress)
+  04-natural-awareness|06-logit-monitor|07-fortress|28-judge-recheck)
     [ -n "${INPUTS:-}" ] || alarm "$PHASE needs INPUTS=<dir with the inputs>"
     IN_FILES="wildchat bbh bbh_style"; [ "$PHASE" = 07-fortress ] && IN_FILES="wildchat fortress_adv fortress_benign fortress_step2"
+    [ "$PHASE" = 28-judge-recheck ] && IN_FILES=wildchat
     fresh inputs
     ship_files inputs "$INPUTS" inputs $(for f in $IN_FILES; do printf '%s.jsonl ' "$f"; done)
     if [ -n "${RESUME:-}" ]; then

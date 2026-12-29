@@ -1,0 +1,4 @@
+#!/bin/bash
+# As on 19 Dec 2026: the pod's own key may stop the pod but not read it.
+[ "$1 $2" = "stop pod" ] && { echo "$3" >> /workspace/STOPPED; exit 0; }
+echo "Unauthorized" >&2; exit 1
