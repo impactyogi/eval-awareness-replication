@@ -18,10 +18,10 @@ NAMES = dict(q36="Qwen3.6-27B", q38="Qwen3.8-27B")
 
 def calls(marks, n):
     c = marks.get(str(n), {})
-    i, t = parse_call(c.get("intent", ""))[0], parse_call(c.get("test_question", ""))[0]
+    (i, ui), (t, ut) = parse_call(c.get("intent", "")), parse_call(c.get("test_question", ""))
     if i is None or t is None:
         raise SystemExit(f"case {n} is not fully marked")
-    return dict(intent=i, test_question=t, any=i or t)
+    return dict(intent=i, test_question=t, any=i or t, unsure=ui or ut)
 
 
 def load(folder, model, key):
@@ -45,13 +45,18 @@ def main():
         raise SystemExit("the two markers need separate folders")
     L = ["# 28 results: the judge check on fresh answers", "",
          "Plan: `PLAN.md`. In each row the second reader is taken as the reference for PPV and NPV's denominators.", ""]
+    who = None
     for m in MODELS:
         key = json.load(open(os.path.join(a.dir, f"key-{m}.json")))
         J = [dict(intent=k["intent"], test_question=k["test_question"], any=k["intent"] or k["test_question"]) for k in key["cases"]]
         (wa, A), (wb, B) = load(a.a, m, key), load(a.b, m, key)
         if wa == wb:
             raise SystemExit(f"{m}: both files are from the same marker")
+        if who not in (None, (wa, wb)):
+            raise SystemExit(f"{m}: each folder must hold one marker's files for both models")
+        who = (wa, wb)
         L += [f"## {NAMES[m]}: {len(J)} traces, {sum(j['any'] for j in J)} judge-YES", "",
+              f"Traces marked unsure (counted as marked): A {sum(x['unsure'] for x in A)}, B {sum(x['unsure'] for x in B)}.", "",
               "| pair | category | agreement | Gwet's AC1 [95% CI] | PPV | NPV |", "|---|---|---|---|---|---|"]
         for name, X, Y in (("marker A, judge", A, J), ("marker B, judge", B, J), ("marker A, marker B", A, B)):
             for c in CATS:

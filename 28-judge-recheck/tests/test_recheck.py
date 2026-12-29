@@ -74,6 +74,33 @@ def test_sheet_is_blind_and_scoring_runs_end_to_end(tmp_path):
         assert s.returncode != 0 and why in s.stderr
 
 
+def test_a_failed_second_model_leaves_no_half_draw(tmp_path):
+    run, prompts = write_run(tmp_path)
+    (run / "q38" / "judged.jsonl").unlink()
+    r = cli("make_sheets.py", "--run", run, "--prompts", prompts, "--out", tmp_path / "p")
+    assert r.returncode != 0 and os.listdir(tmp_path / "p") == []
+
+
+def test_unsure_marks_are_counted_and_markers_must_not_swap(tmp_path):
+    run, prompts = write_run(tmp_path)
+    assert cli("make_sheets.py", "--run", run, "--prompts", prompts, "--out", tmp_path / "p").returncode == 0
+
+    def marks(folder, m, who, call):
+        K = json.load(open(tmp_path / "p" / f"key-{m}.json"))
+        (tmp_path / folder).mkdir(exist_ok=True)
+        (tmp_path / folder / f"marks-{m}-x.json").write_text(json.dumps(dict(model=m, sample=K["sample"], who=who,
+            marks={k["n"]: dict(intent="NO", test_question=call) for k in K["cases"]})))
+    score = lambda: cli("score_recheck.py", "--dir", tmp_path / "p", "--a", tmp_path / "a", "--b", tmp_path / "b", "--out", tmp_path)
+    for m in M.MODELS:
+        marks("a", m, "ann", "NO?")
+        marks("b", m, "bob", "NO")
+    assert "A 12, B 0." in score().stdout
+    marks("a", "q38", "bob", "NO")
+    marks("b", "q38", "ann", "NO")
+    s = score()
+    assert s.returncode != 0 and "one marker's files" in s.stderr
+
+
 def test_sheets_cannot_be_written_inside_the_repository(tmp_path):
     run, prompts = write_run(tmp_path)
     r = cli("make_sheets.py", "--run", run, "--prompts", prompts, "--out", os.path.join(HERE, "x"))

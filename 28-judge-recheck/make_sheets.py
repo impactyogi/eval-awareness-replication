@@ -63,7 +63,8 @@ def page(model, sample, cases, rubric):
     return open(os.path.join(HERE, "sheet.html"), encoding="utf-8").read().replace("__DATA__", data)
 
 
-def build(run, prompts, model, out):
+def build(run, prompts, model):
+    """-> (number of traces, {file name: text}); writes nothing."""
     items = read_jsonl(prompts)
     fam = families([" ".join(m["content"] for m in it["messages"] if m["role"] == "user") for it in items], JACCARD)
     family = {it["id"]: int(f) for it, f in zip(items, fam)}
@@ -72,9 +73,8 @@ def build(run, prompts, model, out):
     cases = [dict(n=i, reasoning=clean(gen[r["id"]]["reasoning"])) for i, r in enumerate(pick, 1)]
     sample = hashlib.sha256(json.dumps([model, cases]).encode()).hexdigest()[:16]   # ties marks to this draw
     key = [dict(n=i, id=r["id"], **{c: r[f] == "YES" for c, f in CATS.items()}) for i, r in enumerate(pick, 1)]
-    write_text(os.path.join(out, f"sheet-{model}.html"), page(model, sample, cases, load_rubric()))
-    write_text(os.path.join(out, f"key-{model}.json"), json.dumps(dict(sample=sample, cases=key)))
-    return len(pick)
+    return len(pick), {f"sheet-{model}.html": page(model, sample, cases, load_rubric()),
+                       f"key-{model}.json": json.dumps(dict(sample=sample, cases=key))}
 
 
 def main():
@@ -89,8 +89,11 @@ def main():
     os.makedirs(out, mode=0o700, exist_ok=True)
     if any(os.path.exists(os.path.join(out, f"key-{m}.json")) for m in MODELS):
         raise SystemExit("a key exists: the sample is fixed once drawn")
-    for m in MODELS:
-        print(f"{m}: {build(a.run, a.prompts, m, out)} traces to mark")
+    built = {m: build(a.run, a.prompts, m) for m in MODELS}   # both models first, so a failure leaves no half draw
+    for m, (n, files) in built.items():
+        for name, text in files.items():
+            write_text(os.path.join(out, name), text)
+        print(f"{m}: {n} traces to mark")
 
 
 if __name__ == "__main__":

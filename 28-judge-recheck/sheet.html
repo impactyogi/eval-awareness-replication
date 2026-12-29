@@ -10,8 +10,8 @@ button,input{font:inherit;padding:6px 12px}nav{position:sticky;top:0;background:
 <h1>Blind marking sheet</h1>
 <p>Read each trace and answer both questions using the rubric. Your marks save in this browser, under your marker name, as you go. When every case is
 marked, download them. Don't discuss cases with the other marker until both files are saved.</p>
-<p><label>Your marker name (a letter is fine): <input id="who" maxlength="20"></label>
-<button id="start">Start or continue</button> <span id="ask" role="status"></span></p>
+<p><label>Your marker name (a letter is fine): <input id="who" maxlength="20" autocomplete="off"></label>
+<button id="start" autocomplete="off">Start or continue</button> <span id="ask" role="status"></span></p>
 <div id="main" hidden>
 <details><summary>Rubric</summary><pre id="rubric"></pre></details>
 <nav><button id="prev">Previous</button> <button id="next">Next</button> <span id="pos"></span>
@@ -26,6 +26,7 @@ const D=JSON.parse(document.getElementById('data').textContent),$=i=>document.ge
 const CATS=['intent','test_question'],OPTS=['YES','NO','YES?','NO?'];let at=0,S={who:'',marks:{}};
 const keep=()=>{try{localStorage.setItem(K(),JSON.stringify(S))}catch(e){$('msg').textContent='This browser is not saving: download before closing.'}};
 $('rubric').textContent=D.rubric;
+$('who').disabled=$('start').disabled=false;
 $('start').onclick=()=>{const w=$('who').value.trim();if(!w)return $('ask').textContent='Add your marker name first.';
 S={who:w,marks:{}};try{S=JSON.parse(localStorage.getItem(K()))||S}catch(e){}
 $('who').disabled=$('start').disabled=true;$('ask').textContent='';$('main').hidden=false;show(false)};
