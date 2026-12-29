@@ -32,3 +32,15 @@ how common awareness is, and NPV from 50 to 100 traces cannot rule out missed ca
 ## Not redone
 Study 05's hand check (J2). Its judge marked 0 of 298 unsteered answers as aware, so there are no unsteered YES cases to check;
 the YES cases came from steered runs. Its two AI judges agreed (AC1 0.937), which is not a human check. It stays a stated limit.
+
+## Amendment, 29 Dec 2026: 50 traces per model are marked, not 100
+Made after the answers were generated and judged and the sheets were drawn, and before any trace was marked. The reasoning is
+longer than I had allowed for: the two sheets of 100 hold about 188,000 words, about 13 hours of reading for each marker.
+
+- **Change.** Each marker marks the first 50 traces of each sheet, in the order already drawn. The draw, its seed and its
+  one-trace-per-family rule are unchanged. The order was shuffled after the draw, so the first 50 are a random half of it.
+  The later 50 are not marked and not scored.
+- **Basis.** The number was chosen from the length of the reasoning only, not from the judge's answers or any mark.
+- **What it costs.** Intervals will be wider, and PPV and NPV rest on fewer traces, most of all for Qwen3.8, which was expected to
+  have few judge-YES traces. How many of the 50 are judge-YES is now left to chance, and is reported with the results.
+- **Unchanged.** Two markers, blind and separate; the rubric; the statistics; no pass mark; scored once, after both have marked.
