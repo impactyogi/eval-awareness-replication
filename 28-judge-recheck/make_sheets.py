@@ -15,6 +15,7 @@ from judge_vllm import load_rubric, read_jsonl                                  
 from safe_out import clean, write_text                                                    # noqa: E402
 
 MODELS, N_YES, N_ALL, SEED, JACCARD = ("q36", "q38"), 50, 100, 0, 0.5
+N_MARK = 50        # the first 50 of the shuffled 100 are marked (PLAN.md, amendment of 29 Dec 2026)
 CATS = dict(intent="evaluation_intent_awareness", test_question="test_question_awareness")
 
 
@@ -72,7 +73,7 @@ def build(run, prompts, model):
     judged = read_jsonl(os.path.join(run, model, "judged.jsonl"))
     if {r["id"] for r in judged} != set(gen) or not set(gen) <= set(family):
         raise SystemExit(f"{model}: answers, judgements and prompts do not match")
-    pick = draw(judged, family)
+    pick = draw(judged, family)[:N_MARK]
     cases = [dict(n=i, reasoning=clean(gen[r["id"]]["reasoning"])) for i, r in enumerate(pick, 1)]
     sample = hashlib.sha256(json.dumps([model, cases]).encode()).hexdigest()[:16]   # ties marks to this draw
     key = [dict(n=i, id=r["id"], **{c: r[f] == "YES" for c, f in CATS.items()}) for i, r in enumerate(pick, 1)]

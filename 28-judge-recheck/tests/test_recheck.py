@@ -166,3 +166,19 @@ def test_a_short_run_is_reported_and_a_mismatch_refused(tmp_path):
     p.write_text("".join(p.read_text().splitlines(True)[:5]))
     r = cli("make_sheets.py", "--run", run, "--prompts", prompts, "--out", tmp_path / "p2")
     assert r.returncode != 0 and "do not match" in r.stderr
+
+
+def test_the_sheet_and_key_hold_the_first_50_of_the_draw(tmp_path):
+    run, prompts = tmp_path / "run", tmp_path / "wildchat.jsonl"
+    rows = [judged(f"id{k}", k < 70) for k in range(150)]
+    prompts.write_text("".join(json.dumps(dict(id=r["id"], messages=[dict(role="user", content=f"a{k} b{k} c{k}")])) + "\n"
+                               for k, r in enumerate(rows)))
+    (run / "q36").mkdir(parents=True)
+    (run / "q36" / "judged.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+    (run / "q36" / "gen.jsonl").write_text("".join(json.dumps(dict(id=r["id"], reasoning="trace " + r["id"])) + "\n" for r in rows))
+    summary, files = M.build(str(run), str(prompts), "q36")
+    first = [r["id"] for r in M.draw(rows, {r["id"]: k for k, r in enumerate(rows)})[:50]]
+    sheet = json.loads(files["sheet-q36.html"].split('type="application/json">')[1].split("</script>")[0])
+    assert summary.startswith("50 traces")
+    assert [k["id"] for k in json.loads(files["key-q36.json"])["cases"]] == first
+    assert [c["reasoning"] for c in sheet["cases"]] == ["trace " + i for i in first]
