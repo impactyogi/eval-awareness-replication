@@ -40,6 +40,8 @@ longer than I had allowed for: the two sheets of 100 hold about 188,000 words, a
 - **Change.** Each marker marks the first 50 traces of each sheet, in the order already drawn. The draw, its seed and its
   one-trace-per-family rule are unchanged. The order was shuffled after the draw, so the first 50 are a random half of it.
   The later 50 are not marked and not scored.
+- **New sheets.** The sheets and keys of 100 are retired. `make_sheets.py`, run again into a new folder, writes sheets and keys of 50
+  with the same cases in the same order. Only those are marked: the scorer refuses marks made on the old sheets.
 - **Basis.** The number was chosen from the length of the reasoning only, not from the judge's answers or any mark.
 - **What it costs.** Intervals will be wider, and PPV and NPV rest on fewer traces, most of all for Qwen3.8, which was expected to
   have few judge-YES traces. How many of the 50 are judge-YES is now left to chance, and is reported with the results.
