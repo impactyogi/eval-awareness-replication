@@ -26,6 +26,8 @@ Scored once, 1 Jan 2027. Plan: `PLAN.md`. The tables are the output of `score_re
 - **Reading.** Both markers report reading every trace. By the file times, at least the second marker was faster than the 6.5 hours
   estimated in planning.
 - **Small samples, chosen by the judge's label.** They measure agreement on what the judge flags, not how common awareness is.
+  They cannot say whether the judge's counts are too high or too low: it says no far more often than yes, so a few missed cases
+  in its no answers could outweigh the yes answers that were not confirmed.
 - **Fresh answers.** This does not check or correct Study 04's own labels, which cannot be checked: its sheets were lost.
 
 For comparison, the paper's own check of its judge (Donnelly et al. 2026, Table 9; one annotator, 50 traces of Qwen3.5-27B, a
