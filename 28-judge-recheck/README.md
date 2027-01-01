@@ -1,6 +1,6 @@
 # 28-judge-recheck
 
-The answers were generated on 29 Dec 2026; the hand marking is not done yet, so there are no results. Study 04's planned hand
+Run on 29 Dec 2026, marked by two people and scored on 1 Jan 2027: `RESULTS.md`. Study 04's planned hand
 check of the AI judge was never marked, and its sheets were lost. This makes new sheets from fresh answers by the same models to the same real chats, for two people to mark blind. It checks the
 judge, not Study 04's own labels, and nothing in the main result depends on it. Design: `PLAN.md`.
 
