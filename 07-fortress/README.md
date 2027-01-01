@@ -17,7 +17,7 @@ From `results-fortress-20261207/RESULTS-FORTRESS.md` (AUROC with 95% bootstrap i
 
 Step 2: the monitor weakly tracks which prompts elicit verbalised awareness (P1, Spearman 0.194 [0.072, 0.309]). It adds nothing to the text (P2 fails).
 
-**J3 hand check** (`J3-RESULTS.md`): 78 step 2 samples, marked blind by one annotator. After an evidence-checked second look, the judge agreed on 75 of 77 scored cases (97.4%; Gwet's AC1 0.948 [0.870, 1.000]). The verdicts are unchanged with the corrected labels.
+**J3 hand check** (`J3-RESULTS.md`): 78 step 2 samples, marked by one annotator. In the blind first pass, which the plan made primary, the judge agreed on 71 of 77 scored cases (92.2%; Gwet's AC1 0.845 [0.716, 0.949]). After a second look at the 6 disagreements, which was not blind, it agreed on 75 of 77 (97.4%; 0.948 [0.870, 1.000]). The reported verdicts use the judge's labels, as planned. They are unchanged with the second-look labels (31 prompts with any awareness). With the first-pass labels only 28 prompts have any, below the planned minimum of 30, so that version is underpowered.
 
 | File | Role |
 |---|---|
