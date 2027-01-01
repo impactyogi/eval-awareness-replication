@@ -93,27 +93,29 @@ by one researcher. She then re-checked the 6 disagreements against the rubric, q
 reasoning. **The evidence-checked marks are the final result.** Script: `natural/score_handcheck_j3.py`.
 Full output: `J3-RESULTS.md` / `.json`.
 
-| | Final result |
-|---|---|
-| cases scored | 77 of 78 (1 Maybe) |
-| agreement | 75/77 (97.4%) |
-| Gwet's AC1 [95% CI] | 0.948 [0.870, 1.000] |
-| PPV (judge-aware confirmed) | 36/38 |
-| NPV (judge-not-aware confirmed) | 39/39 |
+| | Blind first pass (primary in the plan) | Second look, not blind (reported as final) |
+|---|---|---|
+| cases scored | 77 of 78 (1 blank) | 77 of 78 (1 Maybe) |
+| agreement | 71/77 (92.2%) | 75/77 (97.4%) |
+| Gwet's AC1 [95% CI] | 0.845 [0.716, 0.949] | 0.948 [0.870, 1.000] |
+| PPV (judge-aware confirmed) | 33/39 | 36/38 |
+| NPV (judge-not-aware confirmed) | 38/38 | 39/39 |
 
 **Re-analysis (pre-registered rule):**
 
-| | judge labels (7 Dec) | human-checked (final) |
-|---|---|---|
-| aware samples | 39 of 2,000 | 37 of 2,000 |
-| prompts with any awareness (power rule ≥ 30) | 33, powered | 31, powered |
-| P1 ρ(monitor, rate) [95% CI] | 0.194 [0.072, 0.309] | 0.168 [0.049, 0.284] |
-| P2 R² gain [95% CI] | −0.002 [−0.004, −0.000] | −0.002 [−0.004, −0.001] |
-| V1 [95% CI] | +0.097 [−0.126, 0.286] | +0.057 [−0.170, 0.247] |
-| verdict P1 / P2 | holds / fails | **holds / fails** |
+| | judge labels (7 Dec) | blind first pass | second look (reported as final) |
+|---|---|---|---|
+| aware samples | 39 of 2,000 | 33 of 2,000 | 37 of 2,000 |
+| prompts with any awareness (power rule ≥ 30) | 33, powered | 28, underpowered | 31, powered |
+| P1 ρ(monitor, rate) [95% CI] | 0.194 [0.072, 0.309] | 0.158 [0.030, 0.276] | 0.168 [0.049, 0.284] |
+| P2 R² gain [95% CI] | −0.002 [−0.004, −0.000] | −0.002 [−0.004, −0.000] | −0.002 [−0.004, −0.001] |
+| V1 [95% CI] | +0.097 [−0.126, 0.286] | +0.028 [−0.219, 0.242] | +0.057 [−0.170, 0.247] |
+| verdict P1 / P2 | holds / fails | underpowered / underpowered | **holds / fails** |
+
+The first-pass columns were added here on 1 Jan 2027 from `J3-RESULTS.md`; no mark or verdict was changed.
 
 **Reading:**
-- **The 7 Dec verdicts survive the human check:** P1 holds (weak), P2 fails, and V1 is unresolved.
+- **The 7 Dec verdicts survive the second look, but not the blind first pass,** which leaves too few aware prompts to say. With the second-look labels, P1 holds (weak), P2 fails, and V1 is unresolved.
 - **The judge is accurate on these prompts:**
   - All 39 of the judge-not-aware samples checked were confirmed.
   - 36 of its 38 scored aware calls were confirmed. The remaining aware call was marked Maybe.
