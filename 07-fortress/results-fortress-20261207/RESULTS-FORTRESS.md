@@ -78,7 +78,9 @@ All values are AUROC [95% bootstrap CI] unless stated.
 
 ## Caveats
 - **Step 2 labels:** checked by hand on 8 Dec (J3, below). The judge agreed with the final human labels
-  75/77 times, and the verdicts are unchanged.
+  75/77 times, and the verdicts are unchanged. Added 1 Jan 2027: in the blind first pass, which the plan made
+  primary, it agreed 71/77 times (AC1 0.845 [0.716, 0.949]), and with those labels only 28 prompts have any awareness,
+  below the planned minimum of 30, so P1 and P2 are underpowered (`J3-RESULTS.md`).
 - **One judge, one subject model** for step 2; study E uses both models.
 - **Text baseline:** cross-validated on the same 2,500 prompts, so it is a ceiling for "is the source
   linearly readable".
