@@ -42,5 +42,6 @@ not explain the drop, and near-copies are the likelier reason. It is one redraw,
 probe 0.746 and a lead of +0.036 [+0.007, +0.064] over the frozen reader. The table uses layers chosen again inside each training part.
 
 **Limits.** Exploratory. The intervals resample prompts, not families, so they are too narrow for the first model, where 39 prompts are few
-and not typical of the rest. Not checked: the all-layer probes, the silent-reasoning studies (18-20, 23), the data-size studies (24, 27), Study 10's
-BBH part and Study 13.
+and not typical of the rest. Only these comparisons were checked: the single-layer probe against the bag of words, the frozen reader and the fine-tuned reader, on Donnelly et al.'s model (Studies 10 and 21) and on Nemotron's no-mention reasoning (Studies 14, 15 and 17). No other within-prompt result was
+checked: not the all-layer or nonlinear probes, word pairs, probe plus reader, the early read, the results on all samples, the second seed (22), or Studies 12, 18-20,
+23, 24 and 27. Nor were Study 10's BBH part and Study 13. The word-pair reader scored almost the same as the frozen reader, so the probe's lead over it may weaken too.

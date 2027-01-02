@@ -11,6 +11,7 @@ are in `PREDICTIONS.md`, committed before any data.
 | `stages.sh` | Pod run: WildChat labels on the fine-tuned model, then activations at the probe layers |
 | `slim_resid.py` | Pod, CPU: keeps the pre-registered layers of the saved activations |
 | `analyse_probe.py` | Local: bag of words, J-lens and nested-CV probe on the same labels and folds |
-| `tests/test_probe.py` | Unit tests |
+| `template_check.py`, `TEMPLATE-CHECK.md` | Exploratory (2 Jan 2027): the same comparison with repeated requests controlled; the words fall to near chance |
+| `tests/` | Unit tests |
 
 Run: `STAGES=09-trained-probe/stages.sh ops/launch.sh …` (the stages read the fine-tuned model). CPU rehearsal: `ops/rehearsal/linux_rehearsal_probe.sh`.

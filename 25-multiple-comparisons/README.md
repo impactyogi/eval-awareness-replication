@@ -32,6 +32,11 @@ claim across the family at 5% under any dependence between the tests. Bonferroni
 
 40 of the 45 were significant on their own and 35 survive (`RESULTS.md`). What that means for each claim:
 
+**Note (2 Jan 2027).** This corrects for the number of comparisons, not for near-copies of a question. With near-copies kept apart, the probe's lead over
+the frozen reader in Study 15 is no longer clear (+0.018 [−0.012, +0.049], `../10-same-prompt/FAMILY-CHECK.md`). Its repeat on fresh samples (18 S7) and the
+all-layer probe (16 B3) were not checked, so "survives" below does not mean they passed that check. The prompt's words (09 P5) were also inflated by repeats; the
+probe's lead over them is larger without.
+
 - **The probe reads more than the words.** Survives on both models: the prompt's words (09 P5), the reasoning's
   words within a prompt (10 A4, every Study 11 layer, 12 N2), and where the reasoning never mentions type hints
   (14, +0.085, and 18 S6 on fresh samples).

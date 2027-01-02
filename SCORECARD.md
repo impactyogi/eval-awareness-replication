@@ -112,7 +112,7 @@ separately scored parts (e.g. base and fine-tuned model) counts as two.
 
 **15-text-readers** (`RESULTS.md`)
 - Held: T0-T4. Where the reasoning never mentions type hints, a frozen language-model reader (0.705) beats the
-  bag of words (0.665); the probe (0.750) beats it by 0.045 [0.016, 0.071] (not clear with near-copies kept apart, `10-same-prompt/FAMILY-CHECK.md`) and word pairs by 0.046. On all
+  bag of words (0.665); the probe (0.750) beats it by 0.045 [0.016, 0.071] (not clear with near-copies kept apart, `10-same-prompt/FAMILY-CHECK.md`) and word pairs by 0.046 (not checked for near-copies). On all
   samples the probe beats the language-model reader by 0.016 [0.011, 0.021].
 - Limit (check, not scored): without annotated code or talk of being tested (69 questions) the probe and the
   language-model reader cannot be told apart (-0.032 [-0.108, 0.052]).
@@ -197,7 +197,8 @@ they did. Two were near misses (03 P3, +0.019 against a 0.02 bar; 03 P4, 0.733 a
 predictions about a trained probe (09 P3-P6, 10 A4-A6) first looked like misses of the same kind, but that
 came from a fit that had not converged; refitted, all of them hold. Study 14's two
 misses went the other way: the probe did better than I forecast. So the optimism was misplaced for the
-published zero-shot readouts, not for what the activations contain. Study 16's two misses are about something
+published zero-shot readouts, not for what the activations contain. (Note, 2 Jan 2027: 03 P3 and 06 S2 were scored against a text baseline
+inflated by repeated requests, so they are weaker evidence of that than they look; see `CORRECTIONS.md`.) Study 16's two misses are about something
 narrower: a direction trained on what the model says about being tested added nothing measurable to what it says.
 My Study 16 forecast was right for 7 of the 9 predictions; it was wrong for A3, and for C2, which held although
 I forecast it to fail. Study 17's two misses run against Study 14's: once a reader of the reasoning was trained on

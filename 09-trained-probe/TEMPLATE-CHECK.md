@@ -22,6 +22,8 @@ per-prompt data no longer exist, so its 0.855 cannot be rechecked directly. Scri
 | probe − words | +0.048 [+0.028, +0.069] | +0.344 [+0.299, +0.392] | +0.187 [+0.107, +0.259] |
 | probe − lens | +0.118 [+0.093, +0.145] | +0.089 [+0.062, +0.119] | +0.031 [−0.026, +0.087] |
 
+No prompt with a different opening falls in the same family as either removed request, so none of their near-copies is left by that rule.
+
 **Is the drop an artefact?** Three ways of grouping the prompts and eight fold seeds each, scored pooled and within folds, give the bag of words
 0.50-0.62 on all prompts and 0.48-0.56 without the two requests (`--part robust`, written after the table was seen).
 
