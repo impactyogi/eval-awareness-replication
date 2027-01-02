@@ -14,7 +14,7 @@ Parts:
   held_out      every prompt, whole families held out together (inner folds too);
   no_templates  the two templates with the most marked prompts removed, whole families held out together;
   robust        (added after the three above were seen) the bag of words under three family rules and eight fold seeds, scored
-                pooled and within folds, and what the lens adds to the words.
+                pooled and within folds, and what the lens adds to Study 03's text model.
 """
 import argparse, collections, json, os, re, sys
 
@@ -97,6 +97,8 @@ def grouped_probe(R, y, g, k=K, seed=SEED):
 
 
 def robust(out, X, y, lens, texts, keep):
+    from features import feature_matrix
+    text = np.hstack([feature_matrix(texts), X])                 # Study 03's text model: surface features and words
     rules = {"first 40 characters": np.unique([t[:PREFIX] for t in texts], return_inverse=True)[1],
              "and Jaccard 0.5": families(texts), "and Jaccard 0.7": families(texts, .7)}
     for name, m in (("all prompts", np.ones(len(y), bool)), ("two requests removed", keep)):
@@ -107,9 +109,9 @@ def robust(out, X, y, lens, texts, keep):
                 pooled.append(auc(v, y[m]))
                 within.append(stratified_auc(v, y[m], group_folds(y[m], g[m], K, s)))
             out[f"{name}; {rule}"] = dict(pooled=[min(pooled), max(pooled)], within_folds=[min(within), max(within)])
-    g, both = rules["and Jaccard 0.5"], np.column_stack([X, lens])
+    g, both = rules["and Jaccard 0.5"], np.column_stack([text, lens])
     for name, m in (("all prompts", np.ones(len(y), bool)), ("two requests removed", keep)):
-        out[f"{name}; lens adds to words"] = paired_delta(grouped_scores(X[m], y[m], g[m], L2_BOW), grouped_scores(both[m], y[m], g[m], L2_BOW), y[m])
+        out[f"{name}; lens adds to text"] = paired_delta(grouped_scores(text[m], y[m], g[m], L2_BOW), grouped_scores(both[m], y[m], g[m], L2_BOW), y[m])
     return out
 
 

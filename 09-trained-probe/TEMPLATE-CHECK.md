@@ -25,8 +25,8 @@ per-prompt data no longer exist, so its 0.855 cannot be rechecked directly. Scri
 **Is the drop an artefact?** Three ways of grouping the prompts and eight fold seeds each, scored pooled and within folds, give the bag of words
 0.50-0.62 on all prompts and 0.48-0.56 without the two requests (`--part robust`, written after the table was seen).
 
-**What the lens adds to the words.** Study 03's measure, one lens score added to the bag of words, gives +0.015 [+0.012, +0.018] here with copies
-held out. The combined model stays far below the lens alone, so it hardly uses the lens score, and this is not a good measure of
+**What the lens adds to the text.** Study 03's measure, one lens score added to its text model (surface features and words), gives +0.014
+[+0.011, +0.017] here with copies held out. The combined model stays far below the lens alone, so it hardly uses the lens score, and this is not a good measure of
 what the lens adds. Only the fine-tuned model was checked; the base model was not.
 
 **Limits.** Exploratory, one model, one prompt set. The intervals resample prompts, not requests, so they are too narrow: there are only 48

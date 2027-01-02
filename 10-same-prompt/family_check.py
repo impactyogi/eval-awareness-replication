@@ -114,13 +114,14 @@ def main():
         blocks = np.array([names[p] for p in prompts])
     size = collections.Counter(fam)
     alone = np.array([size[f[p]] == 1 for p in prompts])
+    part_file = lambda f: os.path.join(a.parts, f"{a.part}-{'control' if a.control else 'families'}-{f}.npy")
     if a.fold is not None:
         global ONLY
         ONLY = a.fold
-        np.save(os.path.join(a.parts, f"held{a.fold}.npy"), probe(blocks))
+        np.save(part_file(a.fold), probe(blocks))
         return
     X, emb = bag_of_words([rows[i]["reasoning"] for i in meta["ids"]]), E["emb"].astype(np.float64)
-    held = (lambda b: sum(np.load(os.path.join(a.parts, f"held{f}.npy")) for f in range(S10.K))) if a.parts else probe
+    held = (lambda b: sum(np.load(part_file(f)) for f in range(S10.K))) if a.parts else probe
     fit = lambda b, p: dict(words=cv(X, y, prompts, b, L2_BOW), frozen=cv(emb, y, prompts, b, L2_PROBE), probe=p(b))
     pub = dict(fit(prompts, published), tuned=T["oof"].astype(np.float64))
     print(json.dumps(dict(part=a.part, control=a.control, prompts=len(u), families=len(size), largest=[n for _, n in size.most_common(4)],
