@@ -1,6 +1,8 @@
 # 06 · Logit monitor, study M′ (6 Dec 2026)
 
-**Post:** Part 5, "A cheaper detector, the logit monitor: better than the lens, no better than the text".
+**Post:** Part 5, "A cheaper detector, the logit monitor: better than the lens".
+
+**Note (2 Jan 2027):** on Qwen3.8 the text score (0.966) is inflated by repeated prompts (0.70-0.82 with whole families held out, `../04-natural-awareness/results-run-20261203/DEDUP-SENSITIVITY.md`), so whether the monitor reads more than the text is not settled. Without the repeated family the monitor adds +0.157 [0.065, 0.252] on Qwen3.6, which is not robust either way, and +0.011 [−0.002, 0.022] on Qwen3.8 (`results-monitor-20261206/RESULTS-MONITOR.md`).
 
 Aranguri's logit monitor ([LessWrong](https://www.lesswrong.com/posts/PK7ZvFZxrgpYtrpF4/logits-as-a-new-monitor-for-evaluation-awareness-1)) scores how likely the model is to start its reasoning with "The user might be testing". Here it runs on the Week 3 prompts and labels from `04`. Pre-registered in `CONTENT-MATCHED.md`, which also holds amendment 1 (`07`).
 

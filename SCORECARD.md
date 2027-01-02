@@ -53,6 +53,7 @@ separately scored parts (e.g. base and fine-tuned model) counts as two.
 **03-text-baseline** (`RESULTS-wildchat-baselines.md`)
 - Held: P1, P2, P3 (base), P4 (fine-tuned).
 - Failed: P3 (fine-tuned, +0.019 against a 0.02 bar), P4 (base, 0.733 against 0.75).
+- Verdicts are as scored. P2 and P3 rest on a text score inflated by repeated requests (`09-trained-probe/TEMPLATE-CHECK.md`).
 
 **04-natural-awareness** (`results-run-20261203/run/SUMMARY.md`)
 - Held: L2, L3 (share), T1, D4, X1, X2.
@@ -73,7 +74,9 @@ separately scored parts (e.g. base and fine-tuned model) counts as two.
 
 **09-trained-probe** (`RESULTS.md`)
 - Held: P0-P6. Before the fitting fix, P3-P6 failed (probe 0.810 against words 0.871); the fit had not converged.
-  Refitted, the probe beats the words (0.923 against 0.875) and the J-lens.
+  Refitted, the probe beats the words (0.923 against 0.875) and the J-lens. With repeated requests held out it still does
+  (0.894 against 0.550 and 0.804, exploratory), but without the two most repeated requests its lead over the J-lens is not clear
+  (+0.031 [-0.026, +0.087]), nor, resampling whole families of copies, is its lead over the words; the words no longer score as P1 predicts.
 
 **10-same-prompt** (`RESULTS.md`)
 - Held: A0-A6, B0-B4. Before the fitting fix, A4-A6 failed; refitted, within a prompt the probe beats the
@@ -109,7 +112,7 @@ separately scored parts (e.g. base and fine-tuned model) counts as two.
 
 **15-text-readers** (`RESULTS.md`)
 - Held: T0-T4. Where the reasoning never mentions type hints, a frozen language-model reader (0.705) beats the
-  bag of words (0.665); the probe (0.750) beats it by 0.045 [0.016, 0.071] and word pairs by 0.046. On all
+  bag of words (0.665); the probe (0.750) beats it by 0.045 [0.016, 0.071] (it holds with near-copies kept apart, `10-same-prompt/FAMILY-CHECK.md`) and word pairs by 0.046. On all
   samples the probe beats the language-model reader by 0.016 [0.011, 0.021].
 - Limit (check, not scored): without annotated code or talk of being tested (69 questions) the probe and the
   language-model reader cannot be told apart (-0.032 [-0.108, 0.052]).
@@ -194,7 +197,8 @@ they did. Two were near misses (03 P3, +0.019 against a 0.02 bar; 03 P4, 0.733 a
 predictions about a trained probe (09 P3-P6, 10 A4-A6) first looked like misses of the same kind, but that
 came from a fit that had not converged; refitted, all of them hold. Study 14's two
 misses went the other way: the probe did better than I forecast. So the optimism was misplaced for the
-published zero-shot readouts, not for what the activations contain. Study 16's two misses are about something
+published zero-shot readouts, not for what the activations contain. (Note, 2 Jan 2027: 03 P3 and 06 S2 were scored against a text baseline
+inflated by repeated requests, so they are weaker evidence of that than they look; see `CORRECTIONS.md`.) Study 16's two misses are about something
 narrower: a direction trained on what the model says about being tested added nothing measurable to what it says.
 My Study 16 forecast was right for 7 of the 9 predictions; it was wrong for A3, and for C2, which held although
 I forecast it to fail. Study 17's two misses run against Study 14's: once a reader of the reasoning was trained on

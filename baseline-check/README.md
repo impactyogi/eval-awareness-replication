@@ -16,8 +16,9 @@ folder turns that into a check you can run on your own data, on a laptop, in min
 **What it reports.** Within each prompt, how well your detector separates aware from unaware samples (AUC), beside a
 bag of words over the text and, optionally, a frozen language-model reader. It gives 95% intervals and the paired
 difference, your detector minus each text reader, and says whether your detector is ahead of the strongest of them,
-behind it, or not shown either way. Comparing within a prompt removes everything the prompt alone gives away, which
-was enough to match the published detectors in this project (Part 6).
+behind it, or not shown either way. Comparing within a prompt removes everything the prompt alone gives away. The tool
+keeps each prompt in one fold, but it does not look for near-copies of a prompt. Keep only one of each before running it: copies split
+between training and test inflated a text baseline in this project ([`CORRECTIONS.md`](../CORRECTIONS.md)).
 
 ```
 python check.py --data samples.jsonl                         # bag of words only, numpy only

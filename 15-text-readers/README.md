@@ -12,6 +12,9 @@ stronger reader closes about half of the probe's Study 14 lead (0.085). On all s
 [0.011, 0.021]. In the stricter check (no annotated code, no talk of being tested; 69 questions) the readers and
 the probe cannot be told apart (probe minus language-model reader -0.032 [-0.108, 0.052]).
 
+**Near-copies (exploratory, 2 Jan 2027).** With near-copies of a question kept apart, the probe's lead over the language-model reader
+holds: +0.044 on average over five splits, +0.034 to +0.057, each clear of zero (`../10-same-prompt/FAMILY-CHECK.md`). Its lead over word pairs was not checked.
+
 **Changes after the pre-registration commit** (method unchanged). The embedding script first ran in batches and
 ran out of memory on this laptop; it now embeds one reasoning at a time, saves its progress and resumes. The
 first batches padded each input on the left, which left 347 of the 400 shortest reasonings with NaN embeddings.

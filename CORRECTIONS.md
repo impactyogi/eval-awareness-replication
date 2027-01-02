@@ -42,7 +42,8 @@ Study 9, mean 0.504 (range 0.461-0.538) against 0.926. So the change is not a le
 **Predictions scored with the fixed fit.** Study 9: P3, P4, P5 and P6 now hold (7 of 7). Study 10: A4, A5 and A6 now hold
 (12 of 12). `SCORECARD.md` is updated.
 
-**What changes in the conclusion.** The finding about the published, zero-shot detectors stands: the
+**What changes in the conclusion.** (Written 20 Dec 2026. Both sentences on zero-shot detectors, the first and the last, are
+superseded by the next section.) The finding about the published, zero-shot detectors stands: the
 J-lens and the logit monitor did no better than the prompt's words. With the fixed fit, the finding about a
 trained probe is: trained on the same labels, a probe beats the words on real chats, and within a single prompt it
 beats a bag of words over the model's own reasoning (0.688 against 0.563). The activations carry
@@ -55,3 +56,36 @@ detectors they compared were zero-shot, so their conclusions are not expected to
 left as first computed, with this note. The pilot's cross-validated probe on activations (`01-pilot`, a calibration run, not
 scored) used the legacy fit and may be understated. The paper's probe in `02-replication` is a fixed
 direction from the authors' recipe, not fitted, so it is unaffected.
+
+## Repeated requests inflated the bag of words on WildChat
+
+Found on 2 Jan 2027, before the project was submitted for assessment, after reading Appendix G.1 of Donnelly et al.'s updated paper.
+
+**What was wrong.** WildChat contains many near-copies of the same request, and two of them hold 147 of Study 09's 280 marked
+prompts. Studies 03 and 09 used random folds, so copies sat in both training and test, and the bag of words was mostly recognising them.
+
+**Check.** `09-trained-probe/template_check.py` repeats Study 09 with whole families of copies held out together
+(`09-trained-probe/TEMPLATE-CHECK.md`). It was run after the results were known, so it is exploratory.
+
+| WildChat, Study 09's data | Random folds | Copies held out together |
+|---|---|---|
+| Bag of words | 0.875 | **0.550** [0.507, 0.591] |
+| J-lens (not trained on the labels) | 0.804 | 0.804 [0.776, 0.832] |
+| Trained probe | 0.923 | 0.894 [0.873, 0.914] |
+
+Removing the two requests altogether lowers all three: words 0.531, J-lens 0.686, probe 0.717. The J-lens still scores higher than the words; the probe's
+lead over the J-lens is then not clear (+0.031 [−0.026, +0.087]). The intervals above resample prompts, as if copies were independent. Resampling whole
+families, the J-lens's lead over the words just includes zero (+0.255 [−0.015, +0.430]), the probe's leads over both hold, and without the two
+requests no lead is clear.
+
+**What changes in the conclusion.** The claim that the prompt's words did as well as the published detectors is not supported for the
+J-lens on Donnelly et al.'s model on WildChat; the J-lens scored higher, though not for certain. It still does on BBH puzzles, where the format gives the marker away (words 0.992, J-lens 0.770,
+Study 10). On two newer models, on WildChat, the J-lens was near chance and the words stayed ahead of it with repeats controlled
+(Week 3's own check). The logit monitor against the words is not settled. The trained probe's lead over the words is larger than reported on all
+the prompts (+0.344 [+0.101, +0.518] over families), but without the two most repeated requests it is not clear, +0.187 [−0.016, +0.364] over families.
+
+**What does not change.** The probe's within-prompt leads were refitted with near-copies of a prompt kept apart (`10-same-prompt/FAMILY-CHECK.md`). Its lead
+over the bag of words holds on both models (Studies 10 and 14), and its lead over the frozen reader holds on both too (Study 21, and Study 15:
++0.044 on average over five splits, +0.034 to +0.057, published as +0.045). The fine-tuned reader (Studies 17 and 21) was not refitted; it was scored only on
+prompts with no near-copy, 178 of 194 questions on Nemotron and 39 of 268 prompts on Donnelly et al.'s model, where the results also hold. No other within-prompt result was checked, nor Study 10's BBH part or Study 13; the full list is in that file.
+Pre-registered verdicts stay as scored. Study 03's own per-prompt data no longer exist, and Study 07's text score has not been checked for repeats.

@@ -43,6 +43,7 @@ check is still unmarked.** AUROC [95% bootstrap CI].
   +0.007) is statistically clear but practically negligible.
 - **Limit on Aranguri (2026):** on Qwen3.8, text alone (0.966) beats the logit monitor (0.897).
   Monitor AUROCs reported without a text baseline can include prompt-style effects.
+  (Note, 2 Jan 2027: the 0.966 is inflated by repeated prompts; with whole families held out the text scores 0.70-0.82, so this comparison is not settled.)
 - **S3:** the logit monitor clearly beats the J-lens on natural WildChat awareness, where the lens was at
   chance. On BBH the order reverses.
 - **Caveats:** one sample per prompt (noisy labels); the Qwen judge is not yet human-checked; few
