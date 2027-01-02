@@ -32,8 +32,8 @@ PREFIX, MIN_TEMPLATE, JACCARD = 40, 10, 0.5
 
 
 def shingles(text):
-    w = re.findall(r"[a-z0-9']+", text.lower())
-    return {" ".join(w[i:i + 3]) for i in range(max(1, len(w) - 2))} if w else set()      # no Latin words or digits: never joined on words
+    w = re.findall(r"[\w']+", text.lower())
+    return {" ".join(w[i:i + 3]) for i in range(max(1, len(w) - 2))} if w else set()      # no words at all: never joined on words
 
 
 def families(texts, thr=JACCARD, prefix=PREFIX):

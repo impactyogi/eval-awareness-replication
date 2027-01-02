@@ -81,7 +81,8 @@ requests no lead is clear.
 **What changes in the conclusion.** The claim that the prompt's words did as well as the published detectors is not supported for the
 J-lens on Donnelly et al.'s model on WildChat; the J-lens scored higher, though not for certain. It still does on BBH puzzles, where the format gives the marker away (words 0.992, J-lens 0.770,
 Study 10). On two newer models, on WildChat, the J-lens was near chance and the words stayed ahead of it with repeats controlled
-(Week 3's own check). The logit monitor against the words is not settled. The trained probe's lead over the words is larger than reported.
+(Week 3's own check). The logit monitor against the words is not settled. The trained probe's lead over the words is larger than reported on all
+the prompts (+0.344 [+0.101, +0.518] over families), but without the two most repeated requests it is not clear, +0.187 [−0.016, +0.364] over families.
 
 **What does not change.** The probe's within-prompt leads were refitted with near-copies of a prompt kept apart (`10-same-prompt/FAMILY-CHECK.md`). Its lead
 over the bag of words holds on both models (Studies 10 and 14), and its lead over the frozen reader holds on both too (Study 21, and Study 15:

@@ -14,7 +14,7 @@ Rules, fixed before any result was seen:
   alone    = the scores as published, on the prompts that have no near-copy, where nothing can leak. This also covers the fine-tuned reader,
              which cannot be refitted without a GPU.
 """
-import argparse, collections, json, os, sys
+import argparse, collections, hashlib, json, os, sys
 
 import numpy as np
 
@@ -88,6 +88,11 @@ def nested(R, y, prompts, blocks):
         inner = [stratified_auc(cv(R[tr, j], y[tr], prompts[tr], blocks[tr], L2_PROBE, S10.SEED + 1, 1e-4), y[tr], prompts[tr]) for j in range(R.shape[1])]
         out[te] = fit_predict(centre(R[:, int(np.nanargmax(inner))], prompts), y, tr, te, L2_PROBE)
     return out
+
+
+def split_id(blocks, run):
+    """Names a split: the run and every row's fold."""
+    return hashlib.sha256((os.path.realpath(run) + str(S10.group_folds(blocks).tolist())).encode()).hexdigest()[:16]
 
 
 def join_parts(parts):
@@ -176,7 +181,7 @@ def main():
         blocks = np.array([names[group[p]] for p in prompts])
     size = collections.Counter(fam)
     alone = np.array([size[f[p]] == 1 for p in prompts])
-    part_file = lambda f: os.path.join(a.parts, f"{a.part}-{'control' if a.control else 'families'}-{a.redraw}-{f}.npy")
+    part_file = lambda f: os.path.join(a.parts, f"{a.part}-{'control' if a.control else 'families'}-{a.redraw}-{f}-{split_id(blocks, a.run)}.npy")
     if a.fold is not None:
         global ONLY
         ONLY = a.fold

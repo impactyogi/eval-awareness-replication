@@ -44,7 +44,7 @@ near-copies do not explain these leads.
 
 **An earlier version of this check was wrong.** It gave +0.018 [−0.012, +0.049] over the frozen reader, and Part 6 of the posts reported that figure on
 2 January 2027. Its five folds were computed in separate runs, and the families were named differently in each run, so the folds did not fit together.
-Families now have the same names in every run, and the script stops if saved folds do not cover every answer exactly once. The same version also missed
+Families now have the same names in every run, saved folds carry the name of their split, and the script stops if they do not cover every answer exactly once. The same version also missed
 pairs just above the similarity threshold (607 families instead of 605). The first model's table and `../09-trained-probe/TEMPLATE-CHECK.md` were each
 computed in one run; rerun with the fix, they give the same figures.
 

@@ -65,3 +65,9 @@ def test_saved_folds_must_fit_together():
     for bad in ([[1, n, n], [n, 2, n]], [[1, 2, n], [n, 2, 3]]):
         with pytest.raises(SystemExit):
             fc.join_parts(bad)
+
+
+def test_split_id_changes_with_the_folds_and_the_run():
+    a = np.repeat(np.arange(20), 3)
+    assert fc.split_id(a, "x") == fc.split_id(a.copy(), "x")
+    assert len({fc.split_id(a, "x"), fc.split_id(a, "y"), fc.split_id(a[::-1], "x")}) == 3
