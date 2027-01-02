@@ -9,6 +9,7 @@ Rules, fixed before any result was seen:
            Jaccard >= 0.5, joined into connected components. Nemotron's prompts are stored as token ids, so there the shingles are
            of token ids, after the shared start and end of all prompts are cut, and the 40-character rule is not used.
   held out = every reader that can be refitted here (bag of words, frozen reader, probe) is refitted with whole families in one fold;
+  control  = (added after the two others were seen) as held out, but the folds are redrawn over prompts, so copies can still be split;
   alone    = the scores as published, on the prompts that have no near-copy, where nothing can leak. This also covers the fine-tuned reader,
              which cannot be refitted without a GPU.
 """
@@ -23,6 +24,9 @@ import analyse_same as S10                                                      
 from analyse_same import L2_BOW, L2_PROBE, bag_of_words, centre, delta, read_jsonl, stratified_auc, summarise, within_ci  # noqa: E402
 from metrics import logistic_fit, standardise                                                                      # noqa: E402
 from template_check import JACCARD, families                                                                       # noqa: E402
+
+
+ONLY = None
 
 
 def fit_predict(Xc, y, tr, te, l2):
@@ -40,18 +44,12 @@ def cv(X, y, prompts, blocks, l2, seed=S10.SEED):
 
 
 def nested(R, y, prompts, blocks):
+    """Layer chosen inside each outer training part, with the inner folds over blocks too. ONLY limits it to one outer fold."""
     out, fold = np.zeros(len(y)), S10.group_folds(blocks)
-    for f in range(S10.K):
+    for f in range(S10.K) if ONLY is None else [ONLY]:
         tr, te = fold != f, fold == f
         inner = [stratified_auc(cv(R[tr, j], y[tr], prompts[tr], blocks[tr], L2_PROBE, S10.SEED + 1), y[tr], prompts[tr]) for j in range(R.shape[1])]
         out[te] = fit_predict(centre(R[:, int(np.nanargmax(inner))], prompts), y, tr, te, L2_PROBE)
-    return out
-
-
-def at_layers(R, layers, y, prompts, blocks):
-    out, fold = np.zeros(len(y)), S10.group_folds(blocks)
-    for f in range(S10.K):
-        out[fold == f] = fit_predict(centre(R[:, layers[f]], prompts), y, fold != f, fold == f, L2_PROBE)
     return out
 
 
@@ -77,6 +75,9 @@ def main():
     ap = argparse.ArgumentParser()
     for a in ("part", "run", "emb", "tuned"):
         ap.add_argument("--" + a, required=True)
+    ap.add_argument("--fold", type=int, help="compute one outer fold of the family-held-out probe, save it to --parts, and stop")
+    ap.add_argument("--parts", help="folder of those saved folds, so they can run side by side")
+    ap.add_argument("--control", action="store_true", help="redraw the folds over prompts, not families: what reshuffling alone does")
     a = ap.parse_args()
     d = os.path.join(a.run, "same" if a.part == "qwen" else "unspoken")
     meta = json.load(open(os.path.join(d, "meta.json")))
@@ -93,6 +94,7 @@ def main():
         fam = families([text[p] for p in u])
         R = np.load(os.path.join(d, "feats.npz"))["resid"][:, meta["positions"].index("end")].astype(np.float32)
         probe = lambda blocks: nested(R, y, prompts, blocks)
+        published = probe
         main_rows = np.ones(len(y), bool)
     else:
         from analyse_unspoken import MENTION
@@ -100,18 +102,29 @@ def main():
         ids = {r["id"]: r["prompt_ids"] for r in read_jsonl(os.path.join(d, "prompts.jsonl"))}
         fam = token_families([ids[p] for p in u])
         R = np.load(os.path.join(d, "feats.npz"))["resid"]
+        probe = lambda blocks: nested(R, y, prompts, blocks)
+        from exploratory_silence import probe_at
         L = [meta["layers"].index(j) for j in json.load(open(os.path.join(ROOT, "14-unspoken", "RESULTS.json")))["layers_chosen"]]
-        probe = lambda blocks: at_layers(R, L, y, prompts, blocks)
+        published = lambda _: probe_at(R, L, y, prompts)      # Study 14's own folds and layers, so this is its published score
         main_rows = np.array([not MENTION.search(rows[i]["reasoning"]) for i in meta["ids"]])
     f = dict(zip(u, fam))
     blocks = np.array([f[p] for p in prompts])
+    if a.control:
+        names = dict(zip(u, np.random.default_rng(1).permutation(len(u))))
+        blocks = np.array([names[p] for p in prompts])
     size = collections.Counter(fam)
     alone = np.array([size[f[p]] == 1 for p in prompts])
+    if a.fold is not None:
+        global ONLY
+        ONLY = a.fold
+        np.save(os.path.join(a.parts, f"held{a.fold}.npy"), probe(blocks))
+        return
     X, emb = bag_of_words([rows[i]["reasoning"] for i in meta["ids"]]), E["emb"].astype(np.float64)
-    fit = lambda b: dict(words=cv(X, y, prompts, b, L2_BOW), frozen=cv(emb, y, prompts, b, L2_PROBE), probe=probe(b))
-    pub = dict(fit(prompts), tuned=T["oof"].astype(np.float64))
-    print(json.dumps(dict(part=a.part, prompts=len(u), families=len(size), largest=[n for _, n in size.most_common(4)],
-                          published=table(pub, y, prompts, main_rows), held_out=table(fit(blocks), y, prompts, main_rows),
+    held = (lambda b: sum(np.load(os.path.join(a.parts, f"held{f}.npy")) for f in range(S10.K))) if a.parts else probe
+    fit = lambda b, p: dict(words=cv(X, y, prompts, b, L2_BOW), frozen=cv(emb, y, prompts, b, L2_PROBE), probe=p(b))
+    pub = dict(fit(prompts, published), tuned=T["oof"].astype(np.float64))
+    print(json.dumps(dict(part=a.part, control=a.control, prompts=len(u), families=len(size), largest=[n for _, n in size.most_common(4)],
+                          published=table(pub, y, prompts, main_rows), held_out=table(fit(blocks, held), y, prompts, main_rows),
                           alone=table(pub, y, prompts, main_rows & alone))))
 
 

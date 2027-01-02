@@ -24,3 +24,6 @@ Check: labels shuffled within question, language-model reader, 10 draws, no-ment
 - T2, no-mention: the probe beats the language-model reader: holds.
 - T3, no-mention: the probe beats the word-pair reader: holds.
 - T4, all samples: the probe beats the language-model reader: holds.
+
+**Near-copies (exploratory, 2 Jan 2027).** With near-copies of a question kept apart, the probe's lead over the frozen reader where the reasoning never
+mentions type hints is no longer clear: +0.018 [−0.012, +0.049] (`../10-same-prompt/FAMILY-CHECK.md`). The verdicts above stay as scored.

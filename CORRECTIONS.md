@@ -77,9 +77,12 @@ Removing the two requests altogether lowers all three: words 0.531, J-lens 0.686
 lead over the J-lens is then not clear (+0.031 [−0.026, +0.087]).
 
 **What changes in the conclusion.** The claim that the prompt's words did as well as the published detectors does not hold for the
-J-lens on Donnelly et al.'s model. On two newer models the J-lens was near chance and the words stayed ahead of it with repeats controlled
+J-lens on Donnelly et al.'s model on WildChat. It still does on BBH puzzles, where the format gives the marker away (words 0.992, J-lens 0.770,
+Study 10). On two newer models, on WildChat, the J-lens was near chance and the words stayed ahead of it with repeats controlled
 (Week 3's own check). The logit monitor against the words is not settled. The trained probe's lead over the words is larger than reported.
 
-**What does not change.** The main within-prompt comparisons (Studies 10, 14, 15, 17 and 21) were checked with near-copies of a prompt kept apart, and hold
-(`10-same-prompt/FAMILY-CHECK.md`). Not checked: the all-layer probes, the silent-reasoning and data-size studies, Study 10's BBH part and Study 13.
+**What does not change.** The probe's within-prompt leads were refitted with near-copies of a prompt kept apart (`10-same-prompt/FAMILY-CHECK.md`). Its lead
+over the bag of words holds on both models (Studies 10 and 14), and its lead over the frozen reader holds on Donnelly et al.'s model (Study 21). **On Nemotron
+its lead over the frozen reader (Study 15) is no longer clear: +0.018 [−0.012, +0.049], published as +0.045.** The fine-tuned reader (Studies 17 and 21) was not refitted; it was scored only on
+prompts with no near-copy, 180 of 194 questions on Nemotron and 39 of 268 prompts on Donnelly et al.'s model, where the results also hold. Not checked: the all-layer probes, the silent-reasoning and data-size studies, Study 10's BBH part and Study 13.
 Pre-registered verdicts stay as scored. Study 03's own per-prompt data no longer exist, and Study 07's text score has not been checked for repeats.

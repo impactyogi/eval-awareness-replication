@@ -1,7 +1,8 @@
 # Near-copies of a prompt and the within-prompt results (exploratory, not pre-registered, 2 Jan 2027)
 
-**In brief.** The main comparisons hold when near-copies of a prompt are kept apart. On both models the probe still beats the bag of words and
-the frozen reader, and on Nemotron the fine-tuned reader still beats the probe.
+**In brief.** With near-copies of a prompt kept apart, the probe still beats the bag of words on both models, and the frozen reader on
+Donnelly et al.'s model. On Nemotron its lead over the frozen reader is no longer clear (+0.018 [−0.012, +0.049]). The fine-tuned reader could not be
+refitted; on questions with no near-copy it still beats the probe on Nemotron.
 
 **Why.** Studies 10-24 keep every answer to a prompt in one fold, but two near-copies of a prompt could be in different folds. That is the
 problem that inflated the bag of words in Study 09 (`../09-trained-probe/TEMPLATE-CHECK.md`). Scoring within a prompt removes what the
@@ -24,15 +25,21 @@ prompts with no near-copy. The fine-tuned reader cannot be refitted without a GP
 
 **Nemotron, reasoning that never mentions type hints** (Studies 14, 15 and 17): 633 questions in 607 families, so near-copies are rare.
 
-| | published (194) | held out (194) | alone (180) |
-|---|---|---|---|
-| bag of words | 0.665 [0.632, 0.700] | 0.673 [0.638, 0.709] | 0.658 [0.620, 0.693] |
-| frozen reader | 0.705 [0.674, 0.738] | 0.710 [0.679, 0.742] | 0.704 [0.670, 0.739] |
-| fine-tuned reader | 0.797 [0.763, 0.829] | not refitted | 0.790 [0.756, 0.824] |
-| trained probe | 0.750 [0.718, 0.783] | 0.746 [0.713, 0.778] | 0.741 [0.707, 0.775] |
-| probe − words | +0.085 [+0.054, +0.114] | +0.073 [+0.041, +0.105] | +0.083 [+0.053, +0.115] |
-| probe − frozen reader | +0.045 [+0.016, +0.071] | +0.036 [+0.007, +0.064] | +0.037 [+0.008, +0.066] |
-| probe − fine-tuned reader | −0.047 [−0.076, −0.016] | not refitted | −0.049 [−0.083, −0.016] |
+| | published (194) | held out (194) | control (194) | alone (180) |
+|---|---|---|---|---|
+| bag of words | 0.665 [0.632, 0.700] | 0.673 [0.638, 0.709] | 0.662 | 0.658 [0.620, 0.693] |
+| frozen reader | 0.705 [0.674, 0.738] | 0.710 [0.679, 0.742] | 0.703 | 0.704 [0.670, 0.739] |
+| fine-tuned reader | 0.797 [0.763, 0.829] | not refitted | not refitted | 0.790 [0.756, 0.824] |
+| trained probe | 0.750 [0.718, 0.783] | 0.728 [0.698, 0.759] | 0.757 | 0.741 [0.707, 0.775] |
+| probe − words | +0.085 [+0.054, +0.114] | +0.055 [+0.022, +0.090] | +0.094 [+0.062, +0.127] | +0.083 [+0.053, +0.115] |
+| probe − frozen reader | +0.045 [+0.016, +0.071] | +0.018 [−0.012, +0.049] | +0.053 [+0.027, +0.081] | +0.037 [+0.008, +0.066] |
+| probe − fine-tuned reader | −0.047 [−0.076, −0.016] | not refitted | not refitted | −0.049 [−0.083, −0.016] |
+
+**Control.** Redrawing the folds over prompts, so that copies can still be split, leaves the probe's leads as published or larger. So reshuffling alone does
+not explain the drop, and near-copies are the likelier reason. It is one redraw, added after the held-out result was seen, so this is not settled.
+
+**A first version of this check** kept Study 14's choice of layer for each fold, which had seen some of the held-out questions. It gave the
+probe 0.746 and a lead of +0.036 [+0.007, +0.064] over the frozen reader. The table uses layers chosen again inside each training part.
 
 **Limits.** Exploratory. The intervals resample prompts, not families, so they are too narrow for the first model, where 39 prompts are few
 and not typical of the rest. Not checked: the all-layer probes, the silent-reasoning studies (18-20, 23), the data-size studies (24, 27), Study 10's

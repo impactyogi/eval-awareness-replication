@@ -31,4 +31,4 @@ what the lens adds. Only the fine-tuned model was checked; the base model was no
 
 **Limits.** Exploratory, one model, one prompt set. The intervals resample prompts, not requests, so they are too narrow: there are only 48
 marked families. A bag of words is a weak reader; a stronger one might carry over better. The lens and the probe also lose much of
-their score without the two requests. The main comparisons within a prompt were checked separately and hold (`../10-same-prompt/FAMILY-CHECK.md`).
+their score without the two requests. The main comparisons within a prompt were checked separately; all but one hold (`../10-same-prompt/FAMILY-CHECK.md`).
