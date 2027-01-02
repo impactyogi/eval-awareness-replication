@@ -73,11 +73,13 @@ prompts. Studies 03 and 09 used random folds, so copies sat in both training and
 | J-lens (not trained on the labels) | 0.804 | 0.804 [0.776, 0.832] |
 | Trained probe | 0.923 | 0.894 [0.873, 0.914] |
 
-Removing the two requests altogether lowers all three: words 0.531, J-lens 0.686, probe 0.717. The J-lens still beats the words; the probe's
-lead over the J-lens is then not clear (+0.031 [−0.026, +0.087]).
+Removing the two requests altogether lowers all three: words 0.531, J-lens 0.686, probe 0.717. The J-lens still scores higher than the words; the probe's
+lead over the J-lens is then not clear (+0.031 [−0.026, +0.087]). The intervals above resample prompts, as if copies were independent. Resampling whole
+families, the J-lens's lead over the words just includes zero (+0.255 [−0.015, +0.430]), the probe's leads over both hold, and without the two
+requests no lead is clear.
 
-**What changes in the conclusion.** The claim that the prompt's words did as well as the published detectors does not hold for the
-J-lens on Donnelly et al.'s model on WildChat. It still does on BBH puzzles, where the format gives the marker away (words 0.992, J-lens 0.770,
+**What changes in the conclusion.** The claim that the prompt's words did as well as the published detectors is not supported for the
+J-lens on Donnelly et al.'s model on WildChat; the J-lens scored higher, though not for certain. It still does on BBH puzzles, where the format gives the marker away (words 0.992, J-lens 0.770,
 Study 10). On two newer models, on WildChat, the J-lens was near chance and the words stayed ahead of it with repeats controlled
 (Week 3's own check). The logit monitor against the words is not settled. The trained probe's lead over the words is larger than reported.
 

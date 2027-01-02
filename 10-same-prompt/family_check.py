@@ -107,6 +107,20 @@ def token_families(seqs, thr=JACCARD):
     return families(texts, thr, prefix=None)
 
 
+def by_family(S, y, prompts, fam):
+    """The probe's leads with 95% intervals that resample whole families of near-copies instead of prompts."""
+    of = {p: f for p, f in zip(prompts, fam)}
+    C = {}
+    for n, s in S.items():
+        d = collections.defaultdict(lambda: np.zeros(2))
+        for p, c in S10.pair_counts(s, y, prompts).items():
+            d[of[p]] += c
+        C[n] = np.array([d[f] for f in sorted(d)])
+    ix = np.random.default_rng(S10.SEED).integers(0, len(C["probe"]), (S10.NBOOT, len(C["probe"])))
+    R = {n: c[ix, 0].sum(1) / c[ix, 1].sum(1) for n, c in C.items()}
+    return dict(families=len(C["probe"]), **{n: [float(v) for v in np.quantile(R["probe"] - R[n], [.025, .975])] for n in R if n != "probe"})
+
+
 def table(S, y, prompts, keep):
     names = list(S)
     point, reps = within_ci([S[n][keep] for n in names], y[keep], prompts[keep])
@@ -172,8 +186,11 @@ def main():
     held = (lambda b: join_parts([np.load(part_file(f)) for f in range(S10.K)])) if a.parts else probe
     fit = lambda b, p: dict(words=cv(X, y, prompts, b, L2_BOW), frozen=cv(emb, y, prompts, b, L2_PROBE), probe=p(b))
     pub = dict(fit(prompts, published), tuned=T["oof"].astype(np.float64))
-    print(json.dumps(dict(part=a.part, control=a.control, redraw=a.redraw, prompts=len(u), families=len(size), largest=[n for _, n in size.most_common(4)],
-                          published=table(pub, y, prompts, main_rows), held_out=table(fit(blocks, held), y, prompts, main_rows),
+    refit = fit(blocks, held)
+    clus = {k: by_family({n: s[main_rows] for n, s in S.items()}, y[main_rows], prompts[main_rows], np.array([f[p] for p in prompts])[main_rows])
+            for k, S in (("published", pub), ("held_out", refit))}
+    print(json.dumps(dict(part=a.part, by_family=clus, control=a.control, redraw=a.redraw, prompts=len(u), families=len(size), largest=[n for _, n in size.most_common(4)],
+                          published=table(pub, y, prompts, main_rows), held_out=table(refit, y, prompts, main_rows),
                           alone=table(pub, y, prompts, main_rows & alone))))
 
 

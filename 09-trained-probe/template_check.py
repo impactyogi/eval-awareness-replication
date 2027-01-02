@@ -33,7 +33,7 @@ PREFIX, MIN_TEMPLATE, JACCARD = 40, 10, 0.5
 
 def shingles(text):
     w = re.findall(r"[a-z0-9']+", text.lower())
-    return {" ".join(w[i:i + 3]) for i in range(max(1, len(w) - 2))}
+    return {" ".join(w[i:i + 3]) for i in range(max(1, len(w) - 2))} if w else set()      # no Latin words or digits: never joined on words
 
 
 def families(texts, thr=JACCARD, prefix=PREFIX):
@@ -97,6 +97,27 @@ def grouped_probe(R, y, g, k=K, seed=SEED):
     return out
 
 
+def family_ci(scores, y, g, n=NBOOT, seed=SEED):
+    """95% intervals that resample whole families, for each score and each later-minus-earlier difference. AUC from weighted pair counts."""
+    fam = np.unique(g, return_inverse=True)[1].ravel()
+    wins = {}
+    for k, s in scores.items():
+        p, q = s[y == 1], s[y == 0]
+        W = (p[:, None] > q) + .5 * (p[:, None] == q)
+        A = np.zeros((fam.max() + 1,) * 2)
+        np.add.at(A, (fam[y == 1][:, None], fam[y == 0][None]), W)
+        wins[k] = A
+    a, b = np.bincount(fam[y == 1], minlength=fam.max() + 1), np.bincount(fam[y == 0], minlength=fam.max() + 1)
+    rng, reps = np.random.default_rng(seed), {k: [] for k in scores}
+    for _ in range(n):
+        c = np.bincount(rng.integers(0, len(a), len(a)), minlength=len(a))
+        for k in scores:
+            reps[k].append(c @ wins[k] @ c / ((c @ a) * (c @ b)) if (c @ a) * (c @ b) else np.nan)
+    q = lambda r: [float(v) for v in np.nanquantile(r, [.025, .975])]
+    names, R = list(scores), {k: np.array(v) for k, v in reps.items()}
+    return {**{k: q(R[k]) for k in names}, **{f"{m} - {k}": q(R[m] - R[k]) for i, k in enumerate(names) for m in names[i + 1:]}}
+
+
 def robust(out, X, y, lens, texts, keep):
     from features import feature_matrix
     text = np.hstack([feature_matrix(texts), X])                 # Study 03's text model: surface features and words
@@ -151,6 +172,8 @@ def score(run, part):
     out.update(n=len(y), pos=int(y.sum()), bag_of_words=ci(bow), lens=ci(lens), probe=ci(probe),
                words_minus_lens=paired_delta(lens, bow, y), probe_minus_words=paired_delta(bow, probe, y),
                probe_minus_lens=paired_delta(lens, probe, y))
+    if part != "all":
+        out["by_family"] = family_ci(dict(words=bow, lens=lens, probe=probe), y, g)
     return out
 
 

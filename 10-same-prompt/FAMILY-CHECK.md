@@ -22,6 +22,9 @@ prompts with no near-copy. The fine-tuned reader cannot be refitted without a GP
 | probe − frozen reader | +0.111 [+0.067, +0.154] | +0.118 [+0.074, +0.160] | +0.146 [+0.063, +0.231] |
 | probe − fine-tuned reader | +0.064 [+0.025, +0.102] | not refitted | +0.187 [+0.089, +0.285] |
 
+The intervals above resample prompts. Resampling the 57 families instead, every lead stays above zero: held out, +0.088 [+0.045, +0.134] over the
+words and +0.118 [+0.068, +0.167] over the frozen reader; as published, +0.064 [+0.024, +0.129] over the fine-tuned reader.
+
 **Nemotron, reasoning that never mentions type hints** (Studies 14, 15 and 17): 633 questions in 605 families, so near-copies are rare.
 *Held out* and *control* are each the mean of five random splits, with the lowest and highest in brackets. The control splits by question, so
 copies can still be separated.
@@ -45,7 +48,6 @@ Families now have the same names in every run, and the script stops if saved fol
 pairs just above the similarity threshold (607 families instead of 605). The first model's table and `../09-trained-probe/TEMPLATE-CHECK.md` were each
 computed in one run; rerun with the fix, they give the same figures.
 
-**Limits.** Exploratory. The intervals resample prompts, not families, so they are too narrow for the first model, where 39 prompts are few
-and not typical of the rest. That model was split once. Only these comparisons were checked: the single-layer probe against the bag of words, the frozen reader and the fine-tuned reader, on Donnelly et al.'s model (Studies 10 and 21) and on Nemotron's no-mention reasoning (Studies 14, 15 and 17). No other within-prompt result was
+**Limits.** Exploratory. The 39 prompts alone are few and not typical of the rest. That model was split once. Only these comparisons were checked: the single-layer probe against the bag of words, the frozen reader and the fine-tuned reader, on Donnelly et al.'s model (Studies 10 and 21) and on Nemotron's no-mention reasoning (Studies 14, 15 and 17). No other within-prompt result was
 checked: not the all-layer or nonlinear probes, word pairs, probe plus reader, the early read, the results on all samples, the second seed (22), or Studies 12, 18-20,
 23, 24 and 27. Nor were Study 10's BBH part and Study 13.

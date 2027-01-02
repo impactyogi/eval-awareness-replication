@@ -33,4 +33,5 @@ header), regenerated labels. Per-prompt labels and activations stay private.
 
 **Repeated requests (exploratory, 2 Jan 2027).** With copies of the same request held out together, the bag of words falls to 0.550, the
 J-lens stays at 0.804 and the probe scores 0.894 (`TEMPLATE-CHECK.md`). Without the two most repeated requests, the probe's lead over the
-J-lens is not clear (+0.031 [−0.026, +0.087]). So the sentence above on the lens's shortfall against the words does not hold.
+J-lens is not clear (+0.031 [−0.026, +0.087]). So the sentence above on the lens's shortfall against the words is not supported.
+Resampling whole families of copies, the lens's lead over the words is not certain either (+0.255 [−0.015, +0.430]).
