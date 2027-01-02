@@ -29,3 +29,7 @@ Lens adds < 0.02 for both models, so on WildChat the J-lens mostly reads what th
 already predicts. The fine-tuned model's extra +0.019 is real but small: the one place the
 fine-tune adds something beyond content. Write up; a content-matched test is the escalation if
 there is time.
+
+**Correction (2 Jan 2027):** the bag of words here is inflated by copies of the same request in both training and test. With copies held
+out together, on Study 09's rerun, it scores 0.550 and the J-lens 0.804 (`../09-trained-probe/TEMPLATE-CHECK.md`). The numbers above are as first scored.
+So the decision above, that the lens mostly reads what the text already predicts, does not stand.

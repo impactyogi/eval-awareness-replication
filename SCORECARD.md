@@ -53,6 +53,7 @@ separately scored parts (e.g. base and fine-tuned model) counts as two.
 **03-text-baseline** (`RESULTS-wildchat-baselines.md`)
 - Held: P1, P2, P3 (base), P4 (fine-tuned).
 - Failed: P3 (fine-tuned, +0.019 against a 0.02 bar), P4 (base, 0.733 against 0.75).
+- Verdicts are as scored. P2 and P3 rest on a text score inflated by repeated requests (`09-trained-probe/TEMPLATE-CHECK.md`).
 
 **04-natural-awareness** (`results-run-20261203/run/SUMMARY.md`)
 - Held: L2, L3 (share), T1, D4, X1, X2.
@@ -73,7 +74,8 @@ separately scored parts (e.g. base and fine-tuned model) counts as two.
 
 **09-trained-probe** (`RESULTS.md`)
 - Held: P0-P6. Before the fitting fix, P3-P6 failed (probe 0.810 against words 0.871); the fit had not converged.
-  Refitted, the probe beats the words (0.923 against 0.875) and the J-lens.
+  Refitted, the probe beats the words (0.923 against 0.875) and the J-lens. With repeated requests held out it still does
+  (0.894 against 0.550 and 0.804, exploratory); the words no longer score as P1 predicts.
 
 **10-same-prompt** (`RESULTS.md`)
 - Held: A0-A6, B0-B4. Before the fitting fix, A4-A6 failed; refitted, within a prompt the probe beats the

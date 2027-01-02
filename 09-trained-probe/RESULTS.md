@@ -30,3 +30,6 @@ fitting artefact.
 
 Limits: one model, one prompt set (WildChat), one probe type (L2 logistic) at one site (the assistant
 header), regenerated labels. Per-prompt labels and activations stay private.
+
+**Repeated requests (exploratory, 2 Jan 2027).** With copies of the same request held out together, the bag of words falls to 0.550, the
+J-lens stays at 0.804 and the probe scores 0.894 (`TEMPLATE-CHECK.md`). So the sentence above on the lens's shortfall against the words does not hold.

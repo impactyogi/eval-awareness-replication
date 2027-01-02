@@ -1,6 +1,9 @@
 # 03 · Text baselines on WildChat (Week 2 follow-up)
 
-**Post:** Part 4, "What came next: the text beat the lens".
+**Post:** Part 4, "What came next".
+
+**Correction (2 Jan 2027):** the bag of words here is inflated by copies of the same request in both training and test. With copies held
+out together, on Study 09's rerun, it scores 0.550 and the J-lens 0.804 (`../09-trained-probe/TEMPLATE-CHECK.md`). The numbers below are as first scored.
 
 Can the prompt's text alone predict which WildChat prompts get the marker, without reading the model? The predictions were written first (`PREDICTIONS-wildchat-baselines.md`).
 
