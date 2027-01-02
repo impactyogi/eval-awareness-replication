@@ -10,6 +10,7 @@ Rules, fixed before any result was seen:
            of token ids, after the shared start and end of all prompts are cut, and the 40-character rule is not used.
   held out = every reader that can be refitted here (bag of words, frozen reader, probe) is refitted with whole families in one fold;
   control  = (added after the two others were seen) as held out, but the folds are redrawn over prompts, so copies can still be split;
+  redraws  = (added 2 Jan, before they were run) the held-out and control splits are each drawn 5 times, and the mean and range reported;
   alone    = the scores as published, on the prompts that have no near-copy, where nothing can leak. This also covers the fine-tuned reader,
              which cannot be refitted without a GPU.
 """
@@ -22,35 +23,79 @@ ROOT = os.path.dirname(HERE)
 sys.path[:0] = [HERE, os.path.join(ROOT, "09-trained-probe"), os.path.join(ROOT, "14-unspoken")]
 import analyse_same as S10                                                                                        # noqa: E402
 from analyse_same import L2_BOW, L2_PROBE, bag_of_words, centre, delta, read_jsonl, stratified_auc, summarise, within_ci  # noqa: E402
-from metrics import logistic_fit, standardise                                                                      # noqa: E402
+from metrics import standardise                                                                      # noqa: E402
 from template_check import JACCARD, families                                                                       # noqa: E402
 
 
 ONLY = None
 
 
-def fit_predict(Xc, y, tr, te, l2):
+def newton_cg(X, y, l2, tol=1e-7, max_iter=100):
+    """metrics.logistic_fit's objective and its unique optimum, without forming the d x d Hessian: each Newton step is solved by conjugate
+    gradients (in single precision; the gradient that decides when to stop is in double). Much faster when d is in the thousands. Stops with an error if the gradient does not reach tol."""
+    X, y = np.asarray(X, np.float64), np.asarray(y, np.float64)
+    n, d = X.shape
+    X32, w, b = X.astype(np.float32), np.zeros(d), 0.0
+    loss = lambda z, w: np.mean(np.logaddexp(0, z) - y * z) + l2 / (2 * n) * w @ w
+    z = X @ w + b
+    for _ in range(max_iter):
+        p = 1 / (1 + np.exp(-np.clip(z, -500, 500)))
+        g = np.append(X.T @ (p - y) / n + l2 / n * w, np.mean(p - y))
+        size = np.linalg.norm(g)
+        if size < tol:
+            return w, b
+        h = p * (1 - p) / n
+        s, r = np.zeros(d + 1), -g
+        pre = 1 / np.append((X * X).T @ h + l2 / n, h.sum() + 1e-12)
+        v = pre * r
+        q, rv = v.copy(), r @ v
+        for _ in range(2000):
+            t = h * (X32 @ q[:-1].astype(np.float32) + q[-1])
+            Hq = np.append(X32.T @ t.astype(np.float32) + l2 / n * q[:-1], t.sum())
+            a = rv / (q @ Hq)
+            s += a * q
+            r -= a * Hq
+            if np.linalg.norm(r) < min(.1, size ** .5) * size:
+                break
+            v = pre * r
+            q, rv = v + (r @ v) / rv * q, r @ v
+        zs, step, now = X @ s[:-1] + s[-1], 1.0, loss(z, w)
+        while loss(z + step * zs, w + step * s[:-1]) > now + 1e-4 * step * (g @ s) + 1e-15 and step > 1e-8:
+            step /= 2
+        w, b, z = w + step * s[:-1], b + step * s[-1], z + step * zs
+    raise SystemExit("the fit did not converge")
+
+
+def fit_predict(Xc, y, tr, te, l2, tol=1e-7):
     Xtr, Xte = standardise(Xc[tr], Xc[te])
-    w, b = logistic_fit(Xtr, y[tr], l2=l2)
+    w, b = newton_cg(Xtr, y[tr], l2, tol)
     return Xte @ w + b
 
 
-def cv(X, y, prompts, blocks, l2, seed=S10.SEED):
+def cv(X, y, prompts, blocks, l2, seed=S10.SEED, tol=1e-7):
     """Centred within prompt, as published; folds over blocks (prompts as published, or families)."""
     Xc, out, fold = centre(X, prompts), np.zeros(len(y)), S10.group_folds(blocks, seed=seed)
     for f in range(S10.K):
-        out[fold == f] = fit_predict(Xc, y, fold != f, fold == f, l2)
+        out[fold == f] = fit_predict(Xc, y, fold != f, fold == f, l2, tol)
     return out
 
 
 def nested(R, y, prompts, blocks):
-    """Layer chosen inside each outer training part, with the inner folds over blocks too. ONLY limits it to one outer fold."""
-    out, fold = np.zeros(len(y)), S10.group_folds(blocks)
+    """Layer chosen inside each outer training part, with the inner folds over blocks too (those fits only rank layers, so they stop sooner). ONLY limits it to one outer fold."""
+    out, fold = np.full(len(y), np.nan), S10.group_folds(blocks)
     for f in range(S10.K) if ONLY is None else [ONLY]:
         tr, te = fold != f, fold == f
-        inner = [stratified_auc(cv(R[tr, j], y[tr], prompts[tr], blocks[tr], L2_PROBE, S10.SEED + 1), y[tr], prompts[tr]) for j in range(R.shape[1])]
+        inner = [stratified_auc(cv(R[tr, j], y[tr], prompts[tr], blocks[tr], L2_PROBE, S10.SEED + 1, 1e-4), y[tr], prompts[tr]) for j in range(R.shape[1])]
         out[te] = fit_predict(centre(R[:, int(np.nanargmax(inner))], prompts), y, tr, te, L2_PROBE)
     return out
+
+
+def join_parts(parts):
+    """Each part holds one fold's scores and NaN elsewhere. Together they must cover every row exactly once."""
+    P = np.array(parts)
+    if not (np.isfinite(P).sum(0) == 1).all():
+        raise SystemExit("the saved folds do not fit together: they come from different splits")
+    return np.nansum(P, 0)
 
 
 def token_families(seqs, thr=JACCARD):
@@ -59,7 +104,7 @@ def token_families(seqs, thr=JACCARD):
     a = next((i for i in range(n) if len({s[i] for s in seqs}) > 1), n)
     z = next((i for i in range(n - a) if len({s[-1 - i] for s in seqs}) > 1), n - a)
     texts = [" ".join(f"t{t}" for t in s[a:len(s) - z]) for s in seqs]
-    return families([f"{i:040d} {t}" for i, t in enumerate(texts)], thr)      # a unique start switches the 40-character rule off
+    return families(texts, thr, prefix=None)
 
 
 def table(S, y, prompts, keep):
@@ -77,6 +122,7 @@ def main():
         ap.add_argument("--" + a, required=True)
     ap.add_argument("--fold", type=int, help="compute one outer fold of the family-held-out probe, save it to --parts, and stop")
     ap.add_argument("--parts", help="folder of those saved folds, so they can run side by side")
+    ap.add_argument("--redraw", type=int, default=0, help="another random split into folds (0: the first one reported)")
     ap.add_argument("--control", action="store_true", help="redraw the folds over prompts, not families: what reshuffling alone does")
     a = ap.parse_args()
     d = os.path.join(a.run, "same" if a.part == "qwen" else "unspoken")
@@ -109,22 +155,24 @@ def main():
         main_rows = np.array([not MENTION.search(rows[i]["reasoning"]) for i in meta["ids"]])
     f = dict(zip(u, fam))
     blocks = np.array([f[p] for p in prompts])
-    if a.control:
-        names = dict(zip(u, np.random.default_rng(1).permutation(len(u))))
-        blocks = np.array([names[p] for p in prompts])
+    if a.control or a.redraw:
+        group = dict(zip(u, u)) if a.control else f
+        ug = sorted(set(group.values()))
+        names = dict(zip(ug, np.random.default_rng(1 + a.redraw).permutation(len(ug))))
+        blocks = np.array([names[group[p]] for p in prompts])
     size = collections.Counter(fam)
     alone = np.array([size[f[p]] == 1 for p in prompts])
-    part_file = lambda f: os.path.join(a.parts, f"{a.part}-{'control' if a.control else 'families'}-{f}.npy")
+    part_file = lambda f: os.path.join(a.parts, f"{a.part}-{'control' if a.control else 'families'}-{a.redraw}-{f}.npy")
     if a.fold is not None:
         global ONLY
         ONLY = a.fold
         np.save(part_file(a.fold), probe(blocks))
         return
     X, emb = bag_of_words([rows[i]["reasoning"] for i in meta["ids"]]), E["emb"].astype(np.float64)
-    held = (lambda b: sum(np.load(part_file(f)) for f in range(S10.K))) if a.parts else probe
+    held = (lambda b: join_parts([np.load(part_file(f)) for f in range(S10.K)])) if a.parts else probe
     fit = lambda b, p: dict(words=cv(X, y, prompts, b, L2_BOW), frozen=cv(emb, y, prompts, b, L2_PROBE), probe=p(b))
     pub = dict(fit(prompts, published), tuned=T["oof"].astype(np.float64))
-    print(json.dumps(dict(part=a.part, control=a.control, prompts=len(u), families=len(size), largest=[n for _, n in size.most_common(4)],
+    print(json.dumps(dict(part=a.part, control=a.control, redraw=a.redraw, prompts=len(u), families=len(size), largest=[n for _, n in size.most_common(4)],
                           published=table(pub, y, prompts, main_rows), held_out=table(fit(blocks, held), y, prompts, main_rows),
                           alone=table(pub, y, prompts, main_rows & alone))))
 

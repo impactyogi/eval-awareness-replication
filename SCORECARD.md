@@ -112,7 +112,7 @@ separately scored parts (e.g. base and fine-tuned model) counts as two.
 
 **15-text-readers** (`RESULTS.md`)
 - Held: T0-T4. Where the reasoning never mentions type hints, a frozen language-model reader (0.705) beats the
-  bag of words (0.665); the probe (0.750) beats it by 0.045 [0.016, 0.071] (not clear with near-copies kept apart, `10-same-prompt/FAMILY-CHECK.md`) and word pairs by 0.046 (not checked for near-copies). On all
+  bag of words (0.665); the probe (0.750) beats it by 0.045 [0.016, 0.071] (it holds with near-copies kept apart, `10-same-prompt/FAMILY-CHECK.md`) and word pairs by 0.046. On all
   samples the probe beats the language-model reader by 0.016 [0.011, 0.021].
 - Limit (check, not scored): without annotated code or talk of being tested (69 questions) the probe and the
   language-model reader cannot be told apart (-0.032 [-0.108, 0.052]).

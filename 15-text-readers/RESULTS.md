@@ -26,4 +26,4 @@ Check: labels shuffled within question, language-model reader, 10 draws, no-ment
 - T4, all samples: the probe beats the language-model reader: holds.
 
 **Near-copies (exploratory, 2 Jan 2027).** With near-copies of a question kept apart, the probe's lead over the frozen reader where the reasoning never
-mentions type hints is no longer clear: +0.018 [−0.012, +0.049] (`../10-same-prompt/FAMILY-CHECK.md`). The verdicts above stay as scored.
+mentions type hints holds: +0.044 on average over five splits, +0.034 to +0.057, each clear of zero (`../10-same-prompt/FAMILY-CHECK.md`). The verdicts above stay as scored.

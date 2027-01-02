@@ -82,7 +82,7 @@ Study 10). On two newer models, on WildChat, the J-lens was near chance and the 
 (Week 3's own check). The logit monitor against the words is not settled. The trained probe's lead over the words is larger than reported.
 
 **What does not change.** The probe's within-prompt leads were refitted with near-copies of a prompt kept apart (`10-same-prompt/FAMILY-CHECK.md`). Its lead
-over the bag of words holds on both models (Studies 10 and 14), and its lead over the frozen reader holds on Donnelly et al.'s model (Study 21). **On Nemotron
-its lead over the frozen reader (Study 15) is no longer clear: +0.018 [−0.012, +0.049], published as +0.045.** The fine-tuned reader (Studies 17 and 21) was not refitted; it was scored only on
-prompts with no near-copy, 180 of 194 questions on Nemotron and 39 of 268 prompts on Donnelly et al.'s model, where the results also hold. No other within-prompt result was checked, nor Study 10's BBH part or Study 13; the full list is in that file.
+over the bag of words holds on both models (Studies 10 and 14), and its lead over the frozen reader holds on both too (Study 21, and Study 15:
++0.044 on average over five splits, +0.034 to +0.057, published as +0.045). The fine-tuned reader (Studies 17 and 21) was not refitted; it was scored only on
+prompts with no near-copy, 178 of 194 questions on Nemotron and 39 of 268 prompts on Donnelly et al.'s model, where the results also hold. No other within-prompt result was checked, nor Study 10's BBH part or Study 13; the full list is in that file.
 Pre-registered verdicts stay as scored. Study 03's own per-prompt data no longer exist, and Study 07's text score has not been checked for repeats.

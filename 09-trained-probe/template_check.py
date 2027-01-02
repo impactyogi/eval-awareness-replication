@@ -36,7 +36,7 @@ def shingles(text):
     return {" ".join(w[i:i + 3]) for i in range(max(1, len(w) - 2))}
 
 
-def families(texts, thr=JACCARD):
+def families(texts, thr=JACCARD, prefix=PREFIX):
     parent = list(range(len(texts)))
 
     def find(a):
@@ -45,8 +45,8 @@ def families(texts, thr=JACCARD):
             a = parent[a]
         return a
     first = {}
-    for i, t in enumerate(texts):
-        parent[find(i)] = find(first.setdefault(t[:PREFIX], i))
+    for i, t in enumerate(texts) if prefix else ():
+        parent[find(i)] = find(first.setdefault(t[:prefix], i))
     S = [shingles(t) for t in texts]
     index = collections.defaultdict(list)
     for i, s in enumerate(S):
@@ -56,7 +56,8 @@ def families(texts, thr=JACCARD):
                 parent[find(i)] = find(j)
         for g in s:
             index[g].append(i)
-    return np.array([find(i) for i in range(len(texts))])
+    first = {}                                                   # name each family by its first member: the roots depend on set order, which
+    return np.array([first.setdefault(find(i), i) for i in range(len(texts))])      # changes from run to run, and folds are drawn from the names
 
 
 def group_folds(y, g, k, seed):
