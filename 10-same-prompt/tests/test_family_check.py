@@ -1,4 +1,4 @@
-import os, subprocess, sys
+import json, os, subprocess, sys
 
 import numpy as np
 import pytest
@@ -56,7 +56,7 @@ def test_families_get_the_same_names_in_every_run():
             "print(list(map(int, fc.token_families([b[:25] + [r.randrange(50, 9000) for _ in range(5)] for _ in range(4) for b in base]))))")
     out = {subprocess.run([sys.executable, "-c", code, fc.HERE], env=dict(os.environ, PYTHONHASHSEED=str(s)), capture_output=True, text=True, check=True).stdout
            for s in range(4)}
-    assert len(out) == 1 and len(set(eval(out.pop()))) == 20
+    assert len(out) == 1 and len(set(json.loads(out.pop()))) == 20
 
 
 def test_saved_folds_must_fit_together():
