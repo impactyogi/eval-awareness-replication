@@ -32,4 +32,5 @@ there is time.
 
 **Correction (2 Jan 2027):** the bag of words here is inflated by copies of the same request in both training and test. With copies held
 out together, on Study 09's rerun, it scores 0.550 and the J-lens 0.804 (`../09-trained-probe/TEMPLATE-CHECK.md`). The numbers above are as first scored.
-So the decision above, that the lens mostly reads what the text already predicts, does not stand.
+So the decision above, that the lens mostly reads what the text already predicts, is no longer supported for the fine-tuned model. The base model
+was not checked.

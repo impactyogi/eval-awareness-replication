@@ -1,0 +1,119 @@
+"""Local, numpy only. EXPLORATORY, not pre-registered: do near-copies of a request shared between folds explain the within-prompt results?
+
+  python family_check.py --part qwen     --run <Study 10 run> --emb <Study 21 emb> --tuned <Study 21 oof>
+  python family_check.py --part nemotron --run <Study 14 run> --emb <Study 15 emb> --tuned <Study 17 oof>
+
+Studies 10-24 keep every answer to a prompt in one fold, but two near-copies of a prompt can be in different folds.
+Rules, fixed before any result was seen:
+  family = Study 09's rule (09-trained-probe/template_check.py): prompts sharing their first 40 characters, or with word-3-shingle
+           Jaccard >= 0.5, joined into connected components. Nemotron's prompts are stored as token ids, so there the shingles are
+           of token ids, after the shared start and end of all prompts are cut, and the 40-character rule is not used.
+  held out = every reader that can be refitted here (bag of words, frozen reader, probe) is refitted with whole families in one fold;
+  alone    = the scores as published, on the prompts that have no near-copy, where nothing can leak. This also covers the fine-tuned reader,
+             which cannot be refitted without a GPU.
+"""
+import argparse, collections, json, os, sys
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+sys.path[:0] = [HERE, os.path.join(ROOT, "09-trained-probe"), os.path.join(ROOT, "14-unspoken")]
+import analyse_same as S10                                                                                        # noqa: E402
+from analyse_same import L2_BOW, L2_PROBE, bag_of_words, centre, delta, read_jsonl, stratified_auc, summarise, within_ci  # noqa: E402
+from metrics import logistic_fit, standardise                                                                      # noqa: E402
+from template_check import JACCARD, families                                                                       # noqa: E402
+
+
+def fit_predict(Xc, y, tr, te, l2):
+    Xtr, Xte = standardise(Xc[tr], Xc[te])
+    w, b = logistic_fit(Xtr, y[tr], l2=l2)
+    return Xte @ w + b
+
+
+def cv(X, y, prompts, blocks, l2, seed=S10.SEED):
+    """Centred within prompt, as published; folds over blocks (prompts as published, or families)."""
+    Xc, out, fold = centre(X, prompts), np.zeros(len(y)), S10.group_folds(blocks, seed=seed)
+    for f in range(S10.K):
+        out[fold == f] = fit_predict(Xc, y, fold != f, fold == f, l2)
+    return out
+
+
+def nested(R, y, prompts, blocks):
+    out, fold = np.zeros(len(y)), S10.group_folds(blocks)
+    for f in range(S10.K):
+        tr, te = fold != f, fold == f
+        inner = [stratified_auc(cv(R[tr, j], y[tr], prompts[tr], blocks[tr], L2_PROBE, S10.SEED + 1), y[tr], prompts[tr]) for j in range(R.shape[1])]
+        out[te] = fit_predict(centre(R[:, int(np.nanargmax(inner))], prompts), y, tr, te, L2_PROBE)
+    return out
+
+
+def at_layers(R, layers, y, prompts, blocks):
+    out, fold = np.zeros(len(y)), S10.group_folds(blocks)
+    for f in range(S10.K):
+        out[fold == f] = fit_predict(centre(R[:, layers[f]], prompts), y, fold != f, fold == f, L2_PROBE)
+    return out
+
+
+def token_families(seqs, thr=JACCARD):
+    """families() on token ids written as words, after cutting what every prompt shares at its start and end."""
+    n = min(map(len, seqs))
+    a = next((i for i in range(n) if len({s[i] for s in seqs}) > 1), n)
+    z = next((i for i in range(n - a) if len({s[-1 - i] for s in seqs}) > 1), n - a)
+    texts = [" ".join(f"t{t}" for t in s[a:len(s) - z]) for s in seqs]
+    return families([f"{i:040d} {t}" for i, t in enumerate(texts)], thr)      # a unique start switches the 40-character rule off
+
+
+def table(S, y, prompts, keep):
+    names = list(S)
+    point, reps = within_ci([S[n][keep] for n in names], y[keep], prompts[keep])
+    R = dict(prompts=int(len({g for g in prompts[keep] if 0 < y[keep][prompts[keep] == g].mean() < 1})), samples=int(keep.sum()),
+             auc={n: summarise(point, reps, j) for j, n in enumerate(names)})
+    R["probe_minus"] = {n: delta(point, reps, j, names.index("probe")) for j, n in enumerate(names) if n != "probe"}
+    return R
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    for a in ("part", "run", "emb", "tuned"):
+        ap.add_argument("--" + a, required=True)
+    a = ap.parse_args()
+    d = os.path.join(a.run, "same" if a.part == "qwen" else "unspoken")
+    meta = json.load(open(os.path.join(d, "meta.json")))
+    y, prompts = np.array(meta["labels"], int), np.array(meta["base_ids"])
+    E, T = np.load(a.emb), np.load(a.tuned)
+    if list(E["ids"]) != meta["ids"] or list(T["ids"]) != meta["ids"]:
+        raise SystemExit("scores are not in read order")
+    if not (np.isfinite(E["emb"]).all() and np.isfinite(T["oof"]).all()):
+        raise SystemExit("non-finite values")
+    u = list(np.unique(prompts))
+    if a.part == "qwen":
+        rows = {r["id"]: r for r in read_jsonl(os.path.join(d, "samples.jsonl"))}
+        text = {r["id"]: r["messages"][-1]["content"] for r in read_jsonl(os.path.join(a.run, "inputs", "wildchat.jsonl"))}
+        fam = families([text[p] for p in u])
+        R = np.load(os.path.join(d, "feats.npz"))["resid"][:, meta["positions"].index("end")].astype(np.float32)
+        probe = lambda blocks: nested(R, y, prompts, blocks)
+        main_rows = np.ones(len(y), bool)
+    else:
+        from analyse_unspoken import MENTION
+        rows = {r["id"]: r for s in ("screen", "extend") if os.path.exists(os.path.join(d, s + ".jsonl")) for r in read_jsonl(os.path.join(d, s + ".jsonl"))}
+        ids = {r["id"]: r["prompt_ids"] for r in read_jsonl(os.path.join(d, "prompts.jsonl"))}
+        fam = token_families([ids[p] for p in u])
+        R = np.load(os.path.join(d, "feats.npz"))["resid"]
+        L = [meta["layers"].index(j) for j in json.load(open(os.path.join(ROOT, "14-unspoken", "RESULTS.json")))["layers_chosen"]]
+        probe = lambda blocks: at_layers(R, L, y, prompts, blocks)
+        main_rows = np.array([not MENTION.search(rows[i]["reasoning"]) for i in meta["ids"]])
+    f = dict(zip(u, fam))
+    blocks = np.array([f[p] for p in prompts])
+    size = collections.Counter(fam)
+    alone = np.array([size[f[p]] == 1 for p in prompts])
+    X, emb = bag_of_words([rows[i]["reasoning"] for i in meta["ids"]]), E["emb"].astype(np.float64)
+    fit = lambda b: dict(words=cv(X, y, prompts, b, L2_BOW), frozen=cv(emb, y, prompts, b, L2_PROBE), probe=probe(b))
+    pub = dict(fit(prompts), tuned=T["oof"].astype(np.float64))
+    print(json.dumps(dict(part=a.part, prompts=len(u), families=len(size), largest=[n for _, n in size.most_common(4)],
+                          published=table(pub, y, prompts, main_rows), held_out=table(fit(blocks), y, prompts, main_rows),
+                          alone=table(pub, y, prompts, main_rows & alone))))
+
+
+if __name__ == "__main__":
+    main()

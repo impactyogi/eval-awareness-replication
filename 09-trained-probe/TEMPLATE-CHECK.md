@@ -2,7 +2,8 @@
 
 **In brief.** With copies of the same request kept out of both training and test, the bag of words falls from 0.875 to 0.550, near
 chance, and the J-lens (0.804, no training) is ahead of it. So the finding of Study 03 and Study 09 that the prompt's words beat the lens
-on WildChat does not carry over to new kinds of request. The trained probe still beats the words, by more than before.
+on WildChat does not carry over to new kinds of request. The trained probe still beats the words, by more than before. Without the two
+most repeated requests the lens drops as well (0.686), but stays ahead of the words (0.531).
 
 **Why.** Donnelly et al. (arXiv 2611.09945 v2, 19 Dec 2026, Appendix G.1) report that two repeated requests hold half of the marked
 WildChat prompts. Studies 03 and 09 used random folds, so copies of one request could sit in both training and test. Week 3 had this
@@ -22,9 +23,12 @@ per-prompt data no longer exist, so its 0.855 cannot be rechecked directly. Scri
 | probe − lens | +0.118 [+0.093, +0.145] | +0.089 [+0.062, +0.119] | +0.031 [−0.026, +0.087] |
 
 **Is the drop an artefact?** Three ways of grouping the prompts and eight fold seeds each, scored pooled and within folds, give the bag of words
-0.50-0.62 on all prompts and 0.48-0.56 without the two requests.
+0.50-0.62 on all prompts and 0.48-0.56 without the two requests (`--part robust`, written after the table was seen).
+
+**What the lens adds to the words.** Study 03's measure, one lens score added to the bag of words, gives +0.015 [+0.012, +0.018] here with copies
+held out. The combined model stays far below the lens alone, so it hardly uses the lens score, and this is not a good measure of
+what the lens adds. Only the fine-tuned model was checked; the base model was not.
 
 **Limits.** Exploratory, one model, one prompt set. The intervals resample prompts, not requests, so they are too narrow: there are only 48
 marked families. A bag of words is a weak reader; a stronger one might carry over better. The lens and the probe also lose much of
-their score without the two requests. The comparisons within a prompt (Studies 10-24 and 27) are not affected, because repeated requests
-cannot help to tell apart several answers to the same prompt.
+their score without the two requests. The main comparisons within a prompt were checked separately and hold (`../10-same-prompt/FAMILY-CHECK.md`).

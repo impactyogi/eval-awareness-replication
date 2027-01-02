@@ -42,8 +42,8 @@ Study 9, mean 0.504 (range 0.461-0.538) against 0.926. So the change is not a le
 **Predictions scored with the fixed fit.** Study 9: P3, P4, P5 and P6 now hold (7 of 7). Study 10: A4, A5 and A6 now hold
 (12 of 12). `SCORECARD.md` is updated.
 
-**What changes in the conclusion.** (Written 20 Dec 2026; the sentence on zero-shot detectors is corrected by the next
-section.) The finding about the published, zero-shot detectors stands: the
+**What changes in the conclusion.** (Written 20 Dec 2026. Both sentences on zero-shot detectors, the first and the last, are
+superseded by the next section.) The finding about the published, zero-shot detectors stands: the
 J-lens and the logit monitor did no better than the prompt's words. With the fixed fit, the finding about a
 trained probe is: trained on the same labels, a probe beats the words on real chats, and within a single prompt it
 beats a bag of words over the model's own reasoning (0.688 against 0.563). The activations carry
@@ -73,9 +73,13 @@ prompts. Studies 03 and 09 used random folds, so copies sat in both training and
 | J-lens (not trained on the labels) | 0.804 | 0.804 [0.776, 0.832] |
 | Trained probe | 0.923 | 0.894 [0.873, 0.914] |
 
+Removing the two requests altogether lowers all three: words 0.531, J-lens 0.686, probe 0.717. The J-lens still beats the words; the probe's
+lead over the J-lens is then not clear (+0.031 [−0.026, +0.087]).
+
 **What changes in the conclusion.** The claim that the prompt's words did as well as the published detectors does not hold for the
 J-lens on Donnelly et al.'s model. On two newer models the J-lens was near chance and the words stayed ahead of it with repeats controlled
 (Week 3's own check). The logit monitor against the words is not settled. The trained probe's lead over the words is larger than reported.
 
-**What does not change.** Studies 10-24 and 27 compare answers to the same prompt, where a repeated request cannot help.
+**What does not change.** The main within-prompt comparisons (Studies 10, 14, 15, 17 and 21) were checked with near-copies of a prompt kept apart, and hold
+(`10-same-prompt/FAMILY-CHECK.md`). Not checked: the all-layer probes, the silent-reasoning and data-size studies, Study 10's BBH part and Study 13.
 Pre-registered verdicts stay as scored. Study 03's own per-prompt data no longer exist, and Study 07's text score has not been checked for repeats.

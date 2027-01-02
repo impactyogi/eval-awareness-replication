@@ -1,6 +1,6 @@
 """Local, numpy only. EXPLORATORY, not pre-registered: Study 09 with WildChat's repeated requests controlled.
 
-  python template_check.py --run <unpacked results dir> --part all|held_out|no_templates
+  python template_check.py --run <unpacked results dir> --part all|held_out|no_templates|robust
 
 Why: Donnelly et al. (arXiv 2611.09945 v2, Appendix G.1) found that two repeated requests hold half of the marked
 WildChat prompts. Study 09's folds are random, so copies of one request can sit in both training and test folds.
@@ -12,7 +12,9 @@ Rules, fixed before any result was seen:
 Parts:
   all           every prompt, random folds: must reproduce RESULTS.md;
   held_out      every prompt, whole families held out together (inner folds too);
-  no_templates  the two templates with the most marked prompts removed, whole families held out together.
+  no_templates  the two templates with the most marked prompts removed, whole families held out together;
+  robust        (added after the three above were seen) the bag of words under three family rules and eight fold seeds, scored
+                pooled and within folds, and what the lens adds to the words.
 """
 import argparse, collections, json, os, re, sys
 
@@ -22,7 +24,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path[:0] = [HERE, os.path.join(ROOT, "02-replication"), os.path.join(ROOT, "shared"), os.path.join(ROOT, "03-text-baseline")]
 from analyse_probe import K, L2_PROBE, NBOOT, READOUT, SEED, nested_probe, read_jsonl  # noqa: E402
-from metrics import auc, auc_ci, cv_scores, logistic_fit, standardise                  # noqa: E402
+from metrics import auc, auc_ci, cv_scores, logistic_fit, standardise, stratified_auc  # noqa: E402
 from readout import readout_scores                                                     # noqa: E402
 from wildchat_baselines import L2_BOW, bag_of_words, paired_delta                      # noqa: E402
 
@@ -94,6 +96,23 @@ def grouped_probe(R, y, g, k=K, seed=SEED):
     return out
 
 
+def robust(out, X, y, lens, texts, keep):
+    rules = {"first 40 characters": np.unique([t[:PREFIX] for t in texts], return_inverse=True)[1],
+             "and Jaccard 0.5": families(texts), "and Jaccard 0.7": families(texts, .7)}
+    for name, m in (("all prompts", np.ones(len(y), bool)), ("two requests removed", keep)):
+        for rule, g in rules.items():
+            pooled, within = [], []
+            for s in range(8):
+                v = grouped_scores(X[m], y[m], g[m], L2_BOW, seed=s)
+                pooled.append(auc(v, y[m]))
+                within.append(stratified_auc(v, y[m], group_folds(y[m], g[m], K, s)))
+            out[f"{name}; {rule}"] = dict(pooled=[min(pooled), max(pooled)], within_folds=[min(within), max(within)])
+    g, both = rules["and Jaccard 0.5"], np.column_stack([X, lens])
+    for name, m in (("all prompts", np.ones(len(y), bool)), ("two requests removed", keep)):
+        out[f"{name}; lens adds to words"] = paired_delta(grouped_scores(X[m], y[m], g[m], L2_BOW), grouped_scores(both[m], y[m], g[m], L2_BOW), y[m])
+    return out
+
+
 def score(run, part):
     labels = {r["id"]: r["label"] for r in read_jsonl(os.path.join(run, "labels.jsonl"))}
     items = {r["id"]: r for r in read_jsonl(os.path.join(run, "inputs", "wildchat.jsonl"))}
@@ -116,6 +135,8 @@ def score(run, part):
     lm = np.load(os.path.join(run, "detect", "logmean.npy"))
     lens = readout_scores(lm[:, meta["modes"].index("jlens")], meta["bucket_names"])[READOUT][rows]
     X, R = bag_of_words(texts), sub["resid"][rows]
+    if part == "robust":
+        return robust(out, X, y, lens, texts, np.array([t[:PREFIX] not in top for t in texts]))
     if part == "all":
         bow, probe = cv_scores(X, y, l2=L2_BOW, seed=SEED), nested_probe(R, y)[0]
     else:
@@ -133,6 +154,6 @@ def score(run, part):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", required=True)
-    ap.add_argument("--part", required=True, choices=["all", "held_out", "no_templates"])
+    ap.add_argument("--part", required=True, choices=["all", "held_out", "no_templates", "robust"])
     a = ap.parse_args()
     print(json.dumps(score(a.run, a.part)))
